@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Comms fix station</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&amp;family=Barlow:wght@500;700&amp;family=Luckiest+Guy&amp;family=VT323&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#05060d;font-family:'Barlow',sans-serif;color:#e9eef6}
+.scan{background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 2px,rgba(0,0,0,0) 2px 4px)}
+.flash{animation:flash .9s steps(1) infinite}
+@keyframes flash{0%{opacity:1}50%{opacity:0}}
+.hold-fill{transform-origin:0 50%;animation:holdfill 1s linear both}
+@keyframes holdfill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.fade-in{animation:fadein .25s ease-out both}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+.pop{animation:pop .5s ease-out .1s both}
+@keyframes pop{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.08);opacity:1}100%{transform:scale(1);opacity:1}}
+.push{cursor:pointer;transition:transform .1s}
+.push:hover{transform:translateY(-2px)}
+.push:active{transform:translateY(2px)}
+.push:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.push:focus-visible{outline:4px solid #6CF0B0;outline-offset:3px}
+.outlined{text-shadow:4px 0 0 #0b0e13,-4px 0 0 #0b0e13,0 4px 0 #0b0e13,0 -4px 0 #0b0e13,3px 3px 0 #0b0e13,-3px 3px 0 #0b0e13,3px -3px 0 #0b0e13,-3px -3px 0 #0b0e13,0 7px 0 #0b0e13}
+@media (prefers-reduced-motion:reduce){.flash,.fade-in,.pop{animation:none !important}.push{transition:none}}
+</style>
+</helmet>
+<div style="width: 1024px; height: 832px; position: relative; overflow: hidden; background: #05060d; color: #e9eef6; font-family: 'Barlow', sans-serif">
+  <div style="position: absolute; left: 0; top: 0; width: 1024px; height: 768px; overflow: hidden; background: #232a34">
+    <div style="position: absolute; left: 52px; top: 48px; width: 920px; height: 672px; box-sizing: border-box; padding: 20px 24px; display: flex; flex-direction: column; background: #4e5a6c; border: 7px solid #0b0e13; border-radius: 24px; box-shadow: inset 0 8px 0 #66758b, inset 0 -10px 0 #3a4454">
+      <div style="height: 382px; flex: none; display: flex; gap: 20px">
+        <div style="width: 572px; flex: none; display: flex; flex-direction: column; gap: 14px">
+          <div style="height: 56px; flex: none; display: flex; align-items: center; justify-content: space-between; gap: 16px">
+            <h1 style="margin: 0; flex: none; height: 56px; box-sizing: border-box; display: flex; align-items: center; padding: 0 14px 0 18px; background: #141a24; border: 4px solid #0b0e13; border-radius: 12px; font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 30px; line-height: 1; letter-spacing: 4px; white-space: nowrap; color: #e9eef6">COMMS RELAY</h1>
+            <sc-if value="{{ broken }}" hint-placeholder-val="{{ true }}">
+              <div style="flex: none; height: 40px; box-sizing: border-box; display: flex; align-items: center; padding: 0 12px; background: #10151f; border: 3px solid #0b0e13; border-radius: 10px">
+                <span class="flash" style="font-family: 'VT323', monospace; font-size: 26px; line-height: 1; white-space: nowrap; color: #ff3b30">[COMMS DOWN]</span>
+              </div>
+            </sc-if>
+          </div>
+          <div role="img" aria-label="The dish and the satellite, signal {{ pct }} percent" style="position: relative; flex: none; box-sizing: content-box; width: 560px; height: 300px; overflow: hidden; background: #0d1230; border: 6px solid #0b0e13; border-radius: 12px">
+            <svg viewBox="0 0 560 300" aria-hidden="true" style="position: absolute; left: 0; top: 0; width: 560px; height: 300px; display: block">
+              <path d="M60 40 h3 v3 h-3 Z M150 90 h2 v2 h-2 Z M230 30 h3 v3 h-3 Z M330 70 h2 v2 h-2 Z M420 36 h3 v3 h-3 Z M500 110 h2 v2 h-2 Z M96 150 h2 v2 h-2 Z M470 180 h3 v3 h-3 Z" fill="#ffffff" opacity="0.6"></path>
+              <path d="M50 262 A230 230 0 0 1 510 262" fill="none" stroke="#1f2a5e" stroke-width="3" stroke-dasharray="6 10"></path>
+              <g transform="rotate({{ target }} 280 262)">
+                <g transform="translate(280 32)">
+                  <rect x="-34" y="-9" width="22" height="18" fill="#3D7BF2" stroke="#0b0e13" stroke-width="4"></rect>
+                  <rect x="12" y="-9" width="22" height="18" fill="#3D7BF2" stroke="#0b0e13" stroke-width="4"></rect>
+                  <rect x="-12" y="-13" width="24" height="26" rx="5" fill="#c9d3e1" stroke="#0b0e13" stroke-width="4"></rect>
+                </g>
+              </g>
+              <g transform="rotate({{ angle }} 280 262)">
+                <path d="M280 236 L280 {{ beamEnd }}" stroke="{{ beam }}" stroke-width="6" stroke-linecap="round" stroke-dasharray="4 12" fill="none"></path>
+                <path d="M236 232 Q280 268 324 232 Z" fill="#c9d3e1" stroke="#0b0e13" stroke-width="6" stroke-linejoin="round"></path>
+                <path d="M280 248 L280 222" stroke="#0b0e13" stroke-width="5" stroke-linecap="round" fill="none"></path>
+                <circle cx="280" cy="220" r="6" fill="#FF4D6D" stroke="#0b0e13" stroke-width="3"></circle>
+              </g>
+              <path d="M262 300 L280 258 L298 300 Z" fill="#4e5a6c" stroke="#0b0e13" stroke-width="6" stroke-linejoin="round"></path>
+              <circle cx="280" cy="262" r="9" fill="#6b7a90" stroke="#0b0e13" stroke-width="4"></circle>
+            </svg>
+            <div class="scan" style="position: absolute; left: 0; top: 0; right: 0; bottom: 0"></div>
+          </div>
+        </div>
+        <div style="flex: 1; min-width: 0; box-sizing: border-box; height: 382px; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; background: #141a24; border: 3px solid #0b0e13; border-radius: 16px">
+          <div style="display: flex; flex-direction: column; gap: 12px">
+            <div role="img" aria-label="NO SIGNAL lamp {{ noSigState }}" style="display: flex; align-items: center; gap: 14px">
+              <div style="position: relative; flex: none; width: 48px; height: 48px; box-sizing: border-box; border-radius: 50%; background: {{ noSig }}; border: 4px solid #0b0e13">
+                <div style="position: absolute; left: 7px; top: 7px; width: 14px; height: 9px; border-radius: 50%; background: #ffffff; opacity: {{ noSigShine }}; transform: rotate(-35deg)"></div>
+              </div>
+              <span style="font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 24px; line-height: 1.2; letter-spacing: 2px; white-space: nowrap; color: {{ noSigText }}">NO SIGNAL</span>
+            </div>
+            <div role="img" aria-label="SIGNAL OK lamp {{ sigOkState }}" style="display: flex; align-items: center; gap: 14px">
+              <div style="position: relative; flex: none; width: 48px; height: 48px; box-sizing: border-box; border-radius: 50%; background: {{ sigOk }}; border: 4px solid #0b0e13">
+                <div style="position: absolute; left: 7px; top: 7px; width: 14px; height: 9px; border-radius: 50%; background: #ffffff; opacity: {{ sigOkShine }}; transform: rotate(-35deg)"></div>
+              </div>
+              <span style="font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 24px; line-height: 1.2; letter-spacing: 2px; white-space: nowrap; color: {{ sigOkText }}">SIGNAL OK</span>
+            </div>
+          </div>
+          <div style="position: relative; overflow: hidden; padding: 10px 14px 14px; display: flex; flex-direction: column; gap: 6px; background: #081a10; border: 4px solid #0b0e13; border-radius: 12px">
+            <span style="font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 18px; line-height: 1.2; letter-spacing: 3px; color: #a9b4c3">SIGNAL</span>
+            <span style="font-family: 'VT323', monospace; font-size: 56px; line-height: 1; color: #58f07a">{{ pct }}%</span>
+            <div style="display: flex; gap: 4px">
+              <sc-for list="{{ meter }}" as="m" hint-placeholder-count="10">
+                <div style="flex: 1; height: 14px; border-radius: 3px; background: {{m.bg}}"></div>
+              </sc-for>
+            </div>
+            <div class="scan" style="position: absolute; left: 0; top: 0; right: 0; bottom: 0"></div>
+          </div>
+          <div style="height: 72px; box-sizing: border-box; padding: 0 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; background: #10151f; border: 3px solid #0b0e13; border-radius: 12px">
+            <span role="status" style="font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 24px; line-height: 1.2; letter-spacing: 1px; white-space: nowrap; color: {{ statusColor }}">{{ status }}</span>
+            <sc-if value="{{ holding }}" hint-placeholder-val="{{ false }}">
+              <div style="align-self: stretch; height: 14px; box-sizing: border-box; overflow: hidden; background: #1a2130; border: 3px solid #0b0e13; border-radius: 7px">
+                <div class="hold-fill" style="width: 100%; height: 100%; background: #ffd400"></div>
+              </div>
+            </sc-if>
+          </div>
+        </div>
+      </div>
+      <div style="height: 220px; flex: none; margin-top: 16px; display: flex; align-items: center; gap: 28px">
+        <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+          <p style="margin: 0; font-family: 'Barlow', sans-serif; font-weight: 700; font-size: 20px; line-height: 1.35; color: #e9eef6; text-wrap: balance">Turn the dish until its beam hits the satellite, then hold it there for a second.</p>
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px">
+            <button class="push" onClick="{{ turnLeft }}" disabled="{{ leftOff }}" style="height: 64px; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 0 16px; background: #2b3445; border: 4px solid #0b0e13; border-radius: 14px; box-shadow: inset 0 -6px 0 #1f2633; font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 24px; letter-spacing: 2px; color: #e9eef6">
+              <svg viewBox="0 0 24 24" aria-hidden="true" style="width: 26px; height: 26px; display: block; flex: none">
+                <path d="M15 4 L7 12 L15 20" stroke="#e9eef6" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>
+              </svg>
+              <span>TURN LEFT</span>
+            </button>
+            <button class="push" onClick="{{ turnRight }}" disabled="{{ rightOff }}" style="height: 64px; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 0 16px; background: #2b3445; border: 4px solid #0b0e13; border-radius: 14px; box-shadow: inset 0 -6px 0 #1f2633; font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 24px; letter-spacing: 2px; color: #e9eef6">
+              <span>TURN RIGHT</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true" style="width: 26px; height: 26px; display: block; flex: none">
+                <path d="M9 4 L17 12 L9 20" stroke="#e9eef6" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+      <sc-if value="{{ fixed }}" hint-placeholder-val="{{ false }}">
+        <div class="fade-in" style="position: absolute; left: 0; top: 0; right: 0; bottom: 0; box-sizing: border-box; padding: 0 40px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; text-align: center; background: rgba(5, 20, 10, 0.92); border-radius: 17px">
+          <svg class="pop" viewBox="0 0 140 112" aria-hidden="true" style="width: 150px; height: 120px; display: block; flex: none">
+            <path d="M48.8 26.8 A30 30 0 0 0 48.8 69.2 M91.2 26.8 A30 30 0 0 1 91.2 69.2 M34.6 12.6 A50 50 0 0 0 34.6 83.4 M105.4 12.6 A50 50 0 0 1 105.4 83.4" stroke="#0b0e13" stroke-width="15" stroke-linecap="round" fill="none"></path>
+            <path d="M48.8 26.8 A30 30 0 0 0 48.8 69.2 M91.2 26.8 A30 30 0 0 1 91.2 69.2 M34.6 12.6 A50 50 0 0 0 34.6 83.4 M105.4 12.6 A50 50 0 0 1 105.4 83.4" stroke="#58f07a" stroke-width="6" stroke-linecap="round" fill="none"></path>
+            <path d="M70 58 L94 106 L46 106 Z" fill="#58f07a" stroke="#0b0e13" stroke-width="6" stroke-linejoin="round"></path>
+            <path d="M60 86 H80" stroke="#0b0e13" stroke-width="5" stroke-linecap="round" fill="none"></path>
+            <circle cx="70" cy="48" r="11" fill="#58f07a" stroke="#0b0e13" stroke-width="6"></circle>
+          </svg>
+          <h2 class="outlined pop" style="margin: 0; font-family: 'Luckiest Guy', sans-serif; font-weight: 400; font-size: 72px; line-height: 1.1; letter-spacing: 3px; color: #58f07a; animation-delay: 0.2s">COMMS RESTORED</h2>
+          <p style="margin: 0; font-family: 'Barlow', sans-serif; font-weight: 500; font-size: 22px; line-height: 1.4; color: #e9eef6">Cameras and task lists are back on every screen.</p>
+        </div>
+      </sc-if>
+    </div>
+  </div>
+  <div style="position: absolute; left: 0; top: 768px; width: 1024px; height: 64px; box-sizing: border-box; padding: 0 16px; display: flex; align-items: center; gap: 10px; background: #10151f; border-top: 3px solid #0b0e13; font-family: 'Barlow Condensed', sans-serif">
+    <span style="font-weight: 800; font-size: 17px; letter-spacing: 2px; color: #a9b4c3; margin-right: 6px">PREVIEW CONTROLS</span>
+    <button onClick="{{ reset }}" style="height: 44px; padding: 0 14px; border: 3px solid #0b0e13; border-radius: 10px; font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 19px; letter-spacing: 1px; text-transform: uppercase; background: #2b3445; color: #e9eef6; cursor: pointer">Reset</button>
+    <span style="font-weight: 600; font-size: 19px; color: #d5dde8; margin-left: 12px">The turn buttons stand in for dragging the dish on the real station</span>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1024,"height":832}}'>
+class Component extends DCLogic {
+  componentWillUnmount() {
+    clearTimeout(this.holdTimer);
+  }
+  rules() {
+    return { start: -50, target: 34, tolerance: 8, step: 12, min: -74, max: 74 };
+  }
+  snap() {
+    return Object.assign({ angle: this.rules().start, fixed: false, holding: false }, this.state || {});
+  }
+  commit(patch) {
+    this.setState(Object.assign(this.snap(), patch));
+  }
+  turnDish(dir) {
+    const r = this.rules();
+    const s = this.snap();
+    if (s.fixed) return;
+    const angle = Math.max(r.min, Math.min(r.max, s.angle + dir * r.step));
+    if (Math.abs(angle - r.target) <= r.tolerance) {
+      if (!s.holding) {
+        clearTimeout(this.holdTimer);
+        this.holdTimer = setTimeout(() => {
+          this.holdTimer = null;
+          const now = this.snap();
+          if (!now.fixed && Math.abs(now.angle - r.target) <= r.tolerance) this.commit({ fixed: true, holding: false });
+        }, 1000);
+      }
+      this.commit({ angle: angle, holding: true });
+    } else {
+      clearTimeout(this.holdTimer);
+      this.holdTimer = null;
+      this.commit({ angle: angle, holding: false });
+    }
+  }
+  resetStation() {
+    clearTimeout(this.holdTimer);
+    this.holdTimer = null;
+    this.setState({ angle: this.rules().start, fixed: false, holding: false });
+  }
+  renderVals() {
+    const r = this.rules();
+    const s = this.snap();
+    const clean = Math.max(0, 1 - Math.abs(s.angle - r.target) / 110);
+    const lit = Math.round(clean * 10);
+    const meter = [];
+    for (let i = 0; i < 10; i++) meter.push({ bg: i < lit ? '#58f07a' : '#12351f' });
+    const fixed = s.fixed;
+    const holding = s.holding && !fixed;
+    return {
+      angle: s.angle,
+      target: r.target,
+      beam: fixed || holding ? '#58f07a' : '#ffd400',
+      beamEnd: fixed || holding ? 52 : 120,
+      pct: Math.round(clean * 100),
+      meter: meter,
+      broken: !fixed,
+      fixed: fixed,
+      holding: holding,
+      noSig: fixed ? '#4a1414' : '#ff3b30',
+      noSigText: fixed ? '#a9b4c3' : '#e9eef6',
+      noSigShine: fixed ? '0.15' : '0.55',
+      noSigState: fixed ? 'off' : 'on',
+      sigOk: fixed ? '#43d15d' : '#14331c',
+      sigOkText: fixed ? '#e9eef6' : '#a9b4c3',
+      sigOkShine: fixed ? '0.55' : '0.15',
+      sigOkState: fixed ? 'on' : 'off',
+      status: fixed ? 'COMMS RESTORED' : holding ? 'HOLD IT...' : 'AIM THE DISH',
+      statusColor: fixed ? '#58f07a' : holding ? '#ffd400' : '#e9eef6',
+      leftOff: fixed || s.angle <= r.min,
+      rightOff: fixed || s.angle >= r.max,
+      turnLeft: () => this.turnDish(-1),
+      turnRight: () => this.turnDish(1),
+      reset: () => this.resetStation()
+    };
+  }
+}
+</script>
+</body>
+</html>

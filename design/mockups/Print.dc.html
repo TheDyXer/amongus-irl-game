@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Print sheets: badges, task spots and house rules</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&amp;family=Barlow:wght@500;700&amp;family=Luckiest+Guy&amp;family=Lilita+One&amp;family=VT323&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#05060d;font-family:'Barlow',sans-serif;color:#e9eef6}
+a{color:#6CF0B0}a:hover{color:#c9ffff}
+.sheet{display:flex;gap:40px;align-items:flex-start;background:#05060d}
+.col{flex:none;display:flex;flex-direction:column;gap:12px;width:390px}
+.cap{height:32px;overflow:hidden;white-space:nowrap;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:22px;line-height:32px;letter-spacing:2px;color:#a9b4c3}
+.ph{width:390px;height:844px;box-sizing:border-box;position:relative;overflow:hidden;box-shadow:0 0 0 2px #1f2733;padding:18px 16px;display:flex;flex-direction:column;gap:14px;background:#0b0f16;color:#e9eef6}
+.card{box-sizing:border-box;background:#141a24;border:3px solid #0b0e13;border-radius:16px;padding:14px 16px}
+.stack{display:flex;flex-direction:column;gap:10px}
+.row{display:flex;align-items:center;gap:12px}
+.mid{align-items:center;text-align:center}
+.push{margin-top:auto}
+.h2{margin:0;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:22px;line-height:1.1;letter-spacing:2px;color:#e9eef6}
+.lbl{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:15px;line-height:1.2;letter-spacing:2px;color:#d5dde8}
+.p{margin:0;font-weight:500;font-size:17px;line-height:1.35;color:#d5dde8;text-wrap:pretty}
+.sm{margin:0;font-weight:500;font-size:15px;line-height:1.35;color:#a9b4c3;text-wrap:pretty}
+.b{font-weight:700;color:#e9eef6}
+.mono{font-family:'VT323',monospace;font-weight:400}
+.timer{font-family:'VT323',monospace;font-weight:400;line-height:1;color:#ffd400}
+.name{margin:0;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:30px;line-height:1;letter-spacing:1px;color:#e9eef6}
+.pname{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:20px;line-height:1;letter-spacing:1px;white-space:nowrap;color:#e9eef6}
+.pill{display:inline-block;padding:3px 12px 3px 14px;border:2px solid #6CF0B0;border-radius:999px;background:#0e2a33;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:16px;line-height:1.2;letter-spacing:2px;color:#6CF0B0;white-space:nowrap}
+.pill-red{border-color:#FF4D6D;background:#2a0b0b;color:#FF4D6D}
+.pill-grey{border-color:#6b7a90;background:#10151f;color:#c9d3e1}
+.tag{padding:2px 5px;border-radius:6px;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:12px;line-height:14px;letter-spacing:.5px;white-space:nowrap}
+.plate{align-self:flex-start;padding:2px 7px;background:#10151f;border:2px solid #0b0e13;border-radius:6px;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:13px;line-height:1.2;letter-spacing:2px;color:#c9d3e1}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;box-sizing:border-box;margin:0;padding:0 16px 4px;border:3px solid #0b0e13;border-radius:12px;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:24px;line-height:1;letter-spacing:2px;cursor:pointer;box-shadow:inset 0 -5px 0 rgba(0,0,0,.24);transition:transform .12s}
+.btn:active{transform:translateY(2px)}
+.btn:disabled{cursor:default;opacity:.5}
+.btn:focus-visible,.field:focus-visible,.key:focus-visible{outline:3px solid #ffffff;outline-offset:2px}
+.b-cyan{background:#6CF0B0;color:#07131a}
+.b-neutral{background:#2b3445;color:#e9eef6}
+.b-green{background:#43d15d;color:#07210e}
+.b-red{background:#ff3b30;color:#1a0503}
+.b-orange{background:#F07D0D;color:#1a0d02}
+.b-yellow{background:#ffd400;color:#1a1400}
+.field{box-sizing:border-box;height:52px;margin:0;padding:0 14px;background:#0b0f16;border:3px solid #0b0e13;border-radius:10px;color:#e9eef6;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:26px;letter-spacing:1px}
+.splash{margin:0;font-family:'Luckiest Guy','Lilita One',sans-serif;font-weight:400;color:#ffffff}
+.lilita{margin:0;font-family:'Lilita One',sans-serif;font-weight:400;color:#ffffff}
+.outlined{text-shadow:3px 0 0 #0b0e13,-3px 0 0 #0b0e13,0 3px 0 #0b0e13,0 -3px 0 #0b0e13,2px 2px 0 #0b0e13,-2px 2px 0 #0b0e13,2px -2px 0 #0b0e13,-2px -2px 0 #0b0e13,0 6px 0 #0b0e13}
+.c26{display:block;flex:none;width:26px;height:32px}
+.c36{display:block;flex:none;width:36px;height:45px}
+.c56{display:block;flex:none;width:56px;height:69px}
+.c96{display:block;flex:none;width:96px;height:119px}
+.c150{display:block;flex:none;width:150px;height:186px}
+.bar{height:26px;box-sizing:border-box;background:#1c2b20;border:3px solid #0b0e13;border-radius:6px;overflow:hidden}
+.bar-fill{height:100%;box-sizing:border-box;background:#43d15d;border-right:3px solid #0b0e13;border-top:4px solid #58f07a}
+.scanbar{position:absolute;left:0;right:0;bottom:0;box-sizing:border-box;padding:12px 16px 16px;background:#10151f;border-top:3px solid #0b0e13}
+.trow{display:flex;align-items:flex-start;gap:12px;padding:10px 0;border-top:2px solid #0b0e13}
+.tname{font-weight:700;font-size:18px;line-height:1.2;color:#e9eef6}
+.dot{flex:none;display:block;width:26px;height:26px;box-sizing:border-box;border-radius:50%;border:3px solid #6b7a90}
+.dot-done{background:#43d15d;border-color:#0b0e13}
+.dot-doing{border-color:#ffd400;border-width:4px;background:#2b2709}
+.blink{animation:blink 1s steps(2,jump-none) infinite}
+@keyframes blink{from{opacity:1}to{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.btn{transition:none}.blink{animation:none}}
+.page{width:794px;height:1123px;box-sizing:border-box;position:relative;overflow:hidden;background:#ffffff;color:#0b0e13;font-family:'Barlow',sans-serif;font-weight:500}
+.cond{font-family:'Barlow Condensed',sans-serif;font-weight:800}
+.badge{width:302px;height:378px;box-sizing:border-box;padding:16px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;border:2px dashed #8a939e;border-radius:12px}
+.block{height:520px;box-sizing:border-box;padding:38px;display:flex;align-items:center;gap:34px}
+.blackplate{align-self:flex-start;padding:4px 14px 5px;background:#0b0e13;border-radius:8px;color:#ffffff;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:30px;line-height:1.15;letter-spacing:3px}
+.rule{display:flex;align-items:flex-start;gap:16px;font-size:19px;line-height:1.4}
+.num{flex:none;width:38px;height:38px;box-sizing:border-box;border:3px solid #0b0e13;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:22px;line-height:1}
+</style>
+</helmet>
+<div class="sheet" style="width: 2462px; height: 1167px">
+
+  <div class="col" style="width: 794px">
+    <div class="cap">1 · BADGE SHEET (A4, four badges of 8 × 10 cm; four pages for all 15)</div>
+    <div class="page" style="padding: 38px 76px">
+      <div class="row" style="justify-content: space-between; align-items: baseline; padding-bottom: 22px">
+        <span class="cond" style="font-size: 20px; letter-spacing: 3px">SUS HOUSE · BADGES 5 TO 8</span>
+        <span style="font-size: 16px">Cut along the dashed lines. Page 2 of 4.</span>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(2, 302px); gap: 38px; justify-content: center">
+        <sc-for list="{{ badges }}" as="b" hint-placeholder-count="4">
+          <div class="badge">
+            <div class="row cond" style="align-self: stretch; justify-content: space-between; font-size: 14px; letter-spacing: 2px"><span>SUS HOUSE</span><span>BADGE</span></div>
+            <div class="row" style="gap: 10px">
+              <svg viewBox="0 0 100 124" aria-hidden="true" style="width: 44px; height: 55px; flex: none; overflow: visible">
+                <path d="M50 20 L50 9" stroke="#0b0e13" stroke-width="5" stroke-linecap="round" fill="none"></path>
+                <circle cx="50" cy="7" r="5" fill="#ffffff" stroke="#0b0e13" stroke-width="4"></circle>
+                <rect x="7" y="34" width="12" height="16" rx="4" fill="#ffffff" stroke="#0b0e13" stroke-width="5"></rect>
+                <rect x="81" y="34" width="12" height="16" rx="4" fill="#ffffff" stroke="#0b0e13" stroke-width="5"></rect>
+                <rect x="29" y="100" width="17" height="18" rx="7" fill="#ffffff" stroke="#0b0e13" stroke-width="5"></rect>
+                <rect x="54" y="100" width="17" height="18" rx="7" fill="#ffffff" stroke="#0b0e13" stroke-width="5"></rect>
+                <rect x="12" y="70" width="14" height="26" rx="7" fill="#ffffff" stroke="#0b0e13" stroke-width="5"></rect>
+                <rect x="74" y="70" width="14" height="26" rx="7" fill="#ffffff" stroke="#0b0e13" stroke-width="5"></rect>
+                <rect x="24" y="62" width="52" height="44" rx="14" fill="#ffffff" stroke="#0b0e13" stroke-width="6"></rect>
+                <circle cx="50" cy="81" r="6" fill="#ffffff" stroke="#0b0e13" stroke-width="4"></circle>
+                <rect x="15" y="18" width="70" height="50" rx="20" fill="#ffffff" stroke="#0b0e13" stroke-width="6"></rect>
+                <rect x="25" y="28" width="50" height="30" rx="12" fill="#ffffff" stroke="#0b0e13" stroke-width="4"></rect>
+                <rect x="35" y="36" width="9" height="14" rx="4.5" fill="#0b0e13"></rect>
+                <rect x="56" y="36" width="9" height="14" rx="4.5" fill="#0b0e13"></rect>
+              </svg>
+              <span class="splash" style="font-size: 72px; line-height: 1; color: #0b0e13">{{ b.n }}</span>
+            </div>
+            <svg viewBox="-2 -2 33 33" shape-rendering="crispEdges" role="img" aria-label="QR code of badge {{b.n}}" style="width: 196px; height: 196px; flex: none">
+              <path d="{{ b.qr }}" fill="#0b0e13"></path>
+            </svg>
+            <div style="font-weight: 700; font-size: 13px; text-align: center">Wear on your back. No photos of badges.</div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+
+  <div class="col" style="width: 794px">
+    <div class="cap">2 · TASK SHEET (A4, two task codes per page)</div>
+    <div class="page">
+      <sc-for list="{{ spots }}" as="t" hint-placeholder-count="2">
+        <div class="block" style="border-bottom: {{t.cut}}">
+          <svg viewBox="-2 -2 33 33" shape-rendering="crispEdges" role="img" aria-label="QR code of this task spot" style="width: 320px; height: 320px; flex: none">
+            <path d="{{ t.qr }}" fill="#0b0e13"></path>
+          </svg>
+          <div class="stack" style="gap: 14px; min-width: 0">
+            <span class="cond" style="font-size: 18px; letter-spacing: 3px">SUS HOUSE · TASK</span>
+            <span class="cond" style="font-size: 60px; line-height: 0.95; letter-spacing: 1px">{{ t.name }}</span>
+            <span class="blackplate">{{ t.room }}</span>
+            <p style="margin: 0; font-size: 19px; line-height: 1.35">{{ t.how }}</p>
+            <span class="mono" style="font-size: 20px; color: #4e5a6c">{{ t.id }}</span>
+          </div>
+        </div>
+      </sc-for>
+      <p style="position: absolute; left: 38px; right: 38px; bottom: 26px; margin: 0; font-size: 15px; color: #4e5a6c">Stick each half where the task happens, at about chest height. Cut along the dashed line.</p>
+    </div>
+  </div>
+
+  <div class="col" style="width: 794px">
+    <div class="cap">3 · HOUSE RULES (A4, one copy for the wall)</div>
+    <div class="page" style="padding: 56px 64px">
+      <div class="row" style="gap: 20px; padding-bottom: 26px; border-bottom: 5px solid #0b0e13">
+        <svg viewBox="0 0 100 124" aria-hidden="true" style="width: 70px; height: 87px; flex: none; overflow: visible">
+          <path d="M50 20 L50 9" stroke="#0b0e13" stroke-width="5" stroke-linecap="round" fill="none"></path>
+          <circle cx="50" cy="7" r="5" fill="#ffffff" stroke="#0b0e13" stroke-width="4"></circle>
+          <rect x="7" y="34" width="12" height="16" rx="4" fill="#ffffff" stroke="#0b0e13" stroke-width="5"></rect>
+          <rect x="81" y="34" width="12" height="16" rx="4" fill="#ffffff" stroke="#0b0e13" stroke-width="5"></rect>
+          <rect x="29" y="100" width="17" height="18" rx="7" fill="#ffffff" stroke="#0b0e13" stroke-width="5"></rect>
+          <rect x="54" y="100" width="17" height="18" rx="7" fill="#ffffff" stroke="#0b0e13" stroke-width="5"></rect>
+          <rect x="12" y="70" width="14" height="26" rx="7" fill="#ffffff" stroke="#0b0e13" stroke-width="5"></rect>
+          <rect x="74" y="70" width="14" height="26" rx="7" fill="#ffffff" stroke="#0b0e13" stroke-width="5"></rect>
+          <rect x="24" y="62" width="52" height="44" rx="14" fill="#ffffff" stroke="#0b0e13" stroke-width="6"></rect>
+          <circle cx="50" cy="81" r="6" fill="#ffffff" stroke="#0b0e13" stroke-width="4"></circle>
+          <rect x="15" y="18" width="70" height="50" rx="20" fill="#ffffff" stroke="#0b0e13" stroke-width="6"></rect>
+          <rect x="25" y="28" width="50" height="30" rx="12" fill="#ffffff" stroke="#0b0e13" stroke-width="4"></rect>
+          <rect x="35" y="36" width="9" height="14" rx="4.5" fill="#0b0e13"></rect>
+          <rect x="56" y="36" width="9" height="14" rx="4.5" fill="#0b0e13"></rect>
+        </svg>
+        <div class="stack" style="gap: 2px">
+          <h1 class="splash" style="font-size: 66px; line-height: 1; color: #0b0e13">HOUSE RULES</h1>
+          <span class="cond" style="font-size: 20px; letter-spacing: 3px">SUS HOUSE</span>
+        </div>
+      </div>
+      <div class="stack" style="gap: 20px; padding-top: 30px">
+        <sc-for list="{{ rules }}" as="r" hint-placeholder-count="9">
+          <div class="rule"><span class="num">{{ r.n }}</span><span><strong style="font-weight: 700">{{ r.lead }}</strong> {{ r.rest }}</span></div>
+        </sc-for>
+      </div>
+      <p class="cond" style="position: absolute; left: 64px; right: 64px; bottom: 52px; margin: 0; padding-top: 18px; border-top: 5px solid #0b0e13; font-size: 26px; letter-spacing: 2px; text-align: center">THE GAME MASTER'S WORD IS FINAL</p>
+    </div>
+  </div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":2462,"height":1167}}'>
+class Component extends DCLogic {
+  qr(seed) {
+    let x = seed;
+    const rnd = () => { x = (x * 16807) % 2147483647; return (x - 1) / 2147483646; };
+    const n = 29;
+    const corners = [[0, 0], [n - 7, 0], [0, n - 7]];
+    let d = '';
+    for (let cy = 0; cy < n; cy++) {
+      for (let cx = 0; cx < n; cx++) {
+        let on = rnd() < 0.48;
+        for (const c of corners) {
+          const fx = cx - c[0];
+          const fy = cy - c[1];
+          if (fx >= -1 && fx <= 7 && fy >= -1 && fy <= 7) {
+            const ring = fx === 0 || fx === 6 || fy === 0 || fy === 6;
+            const core = fx >= 2 && fx <= 4 && fy >= 2 && fy <= 4;
+            on = fx >= 0 && fx <= 6 && fy >= 0 && fy <= 6 && (ring || core);
+          }
+        }
+        if (on) d += 'M' + cx + ' ' + cy + 'h1v1h-1Z';
+      }
+    }
+    return d;
+  }
+  renderVals() {
+    const badges = ['05', '06', '07', '08'].map((n, i) => ({ n: n, qr: this.qr(101 + i * 37) }));
+    const spots = [
+      { name: 'SORT THE CARGO', room: 'GARAGE', how: 'Scan this code with the game open on your phone.', id: 'spot 3f9a2c', qr: this.qr(977), cut: '2px dashed #8a939e' },
+      { name: 'PACK A PARCEL', room: 'KITCHEN', how: 'Scan this code with the game open on your phone. Step 1 of 2: afterwards, deliver it in the HALL.', id: 'spot b71e04', qr: this.qr(455), cut: '0' }
+    ];
+    const rules = [
+      ['Badge on your back,', 'where a phone can reach it. No photos of badges.'],
+      ['Keep the game open on your phone.', 'SCAN reads badges and task codes.'],
+      ['Saboteurs kill by scanning a crew badge.', 'That player drops 10 to 20 seconds later.'],
+      ['Your phone says you were killed?', 'Stay where you are, badge visible, and say nothing.'],
+      ['Found a body?', 'Scan its badge. That calls a meeting.'],
+      ['A meeting is called:', 'everyone walks to the meeting spot. Dead players come too and stay silent.'],
+      ['Talk during the discussion, vote on your phone.', 'Votes are final.'],
+      ['Ghosts finish their tasks.', 'They do not talk, vote, report or call meetings.'],
+      ['No running on the stairs.', 'Look after the house and each other.']
+    ].map((r, i) => ({ n: String(i + 1), lead: r[0], rest: r[1] }));
+    return { badges: badges, spots: spots, rules: rules };
+  }
+}
+</script>
+</body>
+</html>

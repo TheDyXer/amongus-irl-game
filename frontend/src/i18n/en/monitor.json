@@ -1,0 +1,15 @@
+{
+  "title": "Security cameras",
+  "security": "Security",
+  "watch": "WATCH",
+  "watch_hint": "Tap WATCH to see the cameras",
+  "close": "Close cameras",
+  "cam": "CAM {n}",
+  "live": "Live",
+  "signal_lost": "SIGNAL LOST",
+  "no_signal": "No signal",
+  "cams_off": "Cameras off",
+  "comms_down": "[COMMS DOWN]",
+  "meeting": "Meeting in progress",
+  "meeting_hint": "Cameras are off until the meeting ends"
+}

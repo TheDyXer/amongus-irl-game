@@ -1,0 +1,291 @@
+/* Kiosk start button, Security station and Spectator wall. --u comes from monitor/monitor.css:
+   one pixel of the 1280 × 720 sheets. */
+
+/* TAP TO START */
+.kiosk {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(12px, 3vmin, 32px);
+  border: 0;
+  color: var(--c-text);
+  text-align: center;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.kiosk:focus-visible {
+  outline-offset: -8px;
+}
+
+.kiosk__bot {
+  width: clamp(96px, 20vmin, 220px);
+}
+
+.kiosk__bot svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.kiosk__bot--float {
+  animation: kiosk-float 3.2s ease-in-out infinite alternate;
+}
+
+.kiosk__title {
+  font-size: clamp(48px, 13vmin, 140px);
+  letter-spacing: 3px;
+}
+
+.kiosk__start {
+  padding: 12px 32px;
+  background: var(--c-accent);
+  border: 4px solid var(--c-ink);
+  border-radius: 14px;
+  box-shadow: inset 0 -4px 0 rgb(0 0 0 / 0.24);
+  color: var(--c-accent-ink);
+  font-family: var(--f-ui);
+  font-size: clamp(24px, 6vmin, 60px);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.kiosk__hint {
+  color: var(--c-muted);
+  font-size: clamp(16px, 2.6vmin, 28px);
+}
+
+@keyframes kiosk-float {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-6px);
+  }
+}
+
+/* Spectator */
+.spectator {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+/* Security: the empty room */
+.security {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #2f3946;
+}
+
+.room__floor {
+  position: absolute;
+  inset: calc(100% * 430 / 720) 0 0;
+  background: #56616d;
+}
+
+.room__floor::before {
+  content: '';
+  position: absolute;
+  inset: calc(-8 * var(--u)) 0 auto;
+  height: calc(14 * var(--u));
+  background: #1c232c;
+}
+
+.room__floor svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.room__console {
+  position: absolute;
+  left: 50%;
+  top: calc(100% * 430 / 720 - 300 * var(--u));
+  width: calc(760 * var(--u));
+  height: calc(360 * var(--u));
+  margin-left: calc(-380 * var(--u));
+}
+
+.room .room__plate {
+  position: absolute;
+  left: calc(40 * var(--u));
+  top: calc(36 * var(--u));
+  padding: 8px max(12px, calc(22 * var(--u)));
+  background: var(--c-card);
+  border-width: 4px;
+  border-radius: 12px;
+  font-size: max(24px, calc(40 * var(--u)));
+  line-height: 1.2;
+  letter-spacing: calc(6 * var(--u));
+}
+
+.room__hint {
+  position: absolute;
+  left: calc(40 * var(--u));
+  right: calc(260 * var(--u));
+  bottom: calc(44 * var(--u));
+  margin: 0;
+  color: var(--c-text-2);
+  font-size: max(18px, calc(26 * var(--u)));
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.room__watch {
+  position: absolute;
+  right: calc(48 * var(--u));
+  bottom: calc(34 * var(--u));
+  min-width: calc(190 * var(--u));
+  height: calc(210 * var(--u));
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.12s;
+}
+
+.room__watch svg {
+  width: calc(140 * var(--u));
+  height: calc(117 * var(--u));
+}
+
+.room__watch-label {
+  font-size: max(28px, calc(56 * var(--u)));
+}
+
+@media (hover: hover) {
+  .room__watch:hover {
+    transform: scale(1.05);
+  }
+}
+
+.room__watch:active {
+  transform: scale(0.95);
+}
+
+/* Security: the open monitor */
+.viewer {
+  position: absolute;
+  inset: 0;
+  background: #000000;
+  animation: fadein 0.25s ease-out both;
+}
+
+.viewer__tv {
+  height: 100%;
+  display: grid;
+  place-items: center;
+  animation: poweron 0.25s ease-out 0.2s both;
+}
+
+/* Keyframes of their own: the same name with new timing would not start again. */
+.viewer--closing {
+  animation: viewer-fade 0.3s ease-in 0.1s both;
+}
+
+.viewer--closing .viewer__tv {
+  animation: viewer-off 0.1s ease-in both;
+}
+
+@keyframes viewer-fade {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes viewer-off {
+  to {
+    transform: scaleY(0.02);
+    opacity: 0;
+  }
+}
+
+.viewer__close {
+  position: absolute;
+  left: calc(20 * var(--u));
+  top: calc(20 * var(--u));
+  width: max(44px, calc(60 * var(--u)));
+  height: max(44px, calc(60 * var(--u)));
+  padding: 0;
+  display: grid;
+  place-items: center;
+  background: var(--c-neutral);
+  border: 4px solid var(--c-ink);
+  border-radius: 12px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.viewer__close svg {
+  width: 50%;
+  height: 50%;
+}
+
+.ask {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(520px, calc(100% - 32px));
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  background: var(--c-panel);
+  border: 6px solid var(--c-ink);
+  border-radius: 18px;
+  text-align: center;
+  transform: translate(-50%, -50%);
+}
+
+.ask__title {
+  margin: 0;
+  color: #ffffff;
+  font-family: var(--f-ui);
+  font-size: 44px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+}
+
+.ask__body {
+  margin: 0;
+  color: var(--c-text-2);
+  font-size: 22px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kiosk__bot--float,
+  .viewer,
+  .viewer .viewer__tv {
+    animation: none;
+  }
+
+  .viewer--closing {
+    visibility: hidden;
+  }
+
+  .room__watch {
+    transition: none;
+  }
+}

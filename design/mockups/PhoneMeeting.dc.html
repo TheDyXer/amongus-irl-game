@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Phone: meeting, results, voted out and the end of a round</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&amp;family=Barlow:wght@500;700&amp;family=Luckiest+Guy&amp;family=Lilita+One&amp;family=VT323&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#05060d;font-family:'Barlow',sans-serif;color:#e9eef6}
+a{color:#6CF0B0}a:hover{color:#c9ffff}
+.sheet{display:flex;gap:40px;align-items:flex-start;background:#05060d}
+.col{flex:none;display:flex;flex-direction:column;gap:12px;width:390px}
+.cap{height:32px;overflow:hidden;white-space:nowrap;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:22px;line-height:32px;letter-spacing:2px;color:#a9b4c3}
+.ph{width:390px;height:844px;box-sizing:border-box;position:relative;overflow:hidden;box-shadow:0 0 0 2px #1f2733;padding:18px 16px;display:flex;flex-direction:column;gap:14px;background:#0b0f16;color:#e9eef6}
+.card{box-sizing:border-box;background:#141a24;border:3px solid #0b0e13;border-radius:16px;padding:14px 16px}
+.stack{display:flex;flex-direction:column;gap:10px}
+.row{display:flex;align-items:center;gap:12px}
+.mid{align-items:center;text-align:center}
+.push{margin-top:auto}
+.h2{margin:0;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:22px;line-height:1.1;letter-spacing:2px;color:#e9eef6}
+.lbl{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:15px;line-height:1.2;letter-spacing:2px;color:#d5dde8}
+.p{margin:0;font-weight:500;font-size:17px;line-height:1.35;color:#d5dde8;text-wrap:pretty}
+.sm{margin:0;font-weight:500;font-size:15px;line-height:1.35;color:#a9b4c3;text-wrap:pretty}
+.b{font-weight:700;color:#e9eef6}
+.mono{font-family:'VT323',monospace;font-weight:400}
+.timer{font-family:'VT323',monospace;font-weight:400;line-height:1;color:#ffd400}
+.name{margin:0;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:30px;line-height:1;letter-spacing:1px;color:#e9eef6}
+.pname{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:20px;line-height:1;letter-spacing:1px;white-space:nowrap;color:#e9eef6}
+.pill{display:inline-block;padding:3px 12px 3px 14px;border:2px solid #6CF0B0;border-radius:999px;background:#0e2a33;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:16px;line-height:1.2;letter-spacing:2px;color:#6CF0B0;white-space:nowrap}
+.pill-red{border-color:#FF4D6D;background:#2a0b0b;color:#FF4D6D}
+.pill-grey{border-color:#6b7a90;background:#10151f;color:#c9d3e1}
+.tag{padding:2px 5px;border-radius:6px;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:12px;line-height:14px;letter-spacing:.5px;white-space:nowrap}
+.plate{align-self:flex-start;padding:2px 7px;background:#10151f;border:2px solid #0b0e13;border-radius:6px;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:13px;line-height:1.2;letter-spacing:2px;color:#c9d3e1}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;box-sizing:border-box;margin:0;padding:0 16px 4px;border:3px solid #0b0e13;border-radius:12px;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:24px;line-height:1;letter-spacing:2px;cursor:pointer;box-shadow:inset 0 -5px 0 rgba(0,0,0,.24);transition:transform .12s}
+.btn:active{transform:translateY(2px)}
+.btn:disabled{cursor:default;opacity:.5}
+.btn:focus-visible,.field:focus-visible,.key:focus-visible{outline:3px solid #ffffff;outline-offset:2px}
+.b-cyan{background:#6CF0B0;color:#07131a}
+.b-neutral{background:#2b3445;color:#e9eef6}
+.b-green{background:#43d15d;color:#07210e}
+.b-red{background:#ff3b30;color:#1a0503}
+.b-orange{background:#F07D0D;color:#1a0d02}
+.b-yellow{background:#ffd400;color:#1a1400}
+.field{box-sizing:border-box;height:52px;margin:0;padding:0 14px;background:#0b0f16;border:3px solid #0b0e13;border-radius:10px;color:#e9eef6;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:26px;letter-spacing:1px}
+.splash{margin:0;font-family:'Luckiest Guy','Lilita One',sans-serif;font-weight:400;color:#ffffff}
+.lilita{margin:0;font-family:'Lilita One',sans-serif;font-weight:400;color:#ffffff}
+.outlined{text-shadow:3px 0 0 #0b0e13,-3px 0 0 #0b0e13,0 3px 0 #0b0e13,0 -3px 0 #0b0e13,2px 2px 0 #0b0e13,-2px 2px 0 #0b0e13,2px -2px 0 #0b0e13,-2px -2px 0 #0b0e13,0 6px 0 #0b0e13}
+.c26{display:block;flex:none;width:26px;height:32px}
+.c36{display:block;flex:none;width:36px;height:45px}
+.c56{display:block;flex:none;width:56px;height:69px}
+.c96{display:block;flex:none;width:96px;height:119px}
+.c150{display:block;flex:none;width:150px;height:186px}
+.bar{height:26px;box-sizing:border-box;background:#1c2b20;border:3px solid #0b0e13;border-radius:6px;overflow:hidden}
+.bar-fill{height:100%;box-sizing:border-box;background:#43d15d;border-right:3px solid #0b0e13;border-top:4px solid #58f07a}
+.scanbar{position:absolute;left:0;right:0;bottom:0;box-sizing:border-box;padding:12px 16px 16px;background:#10151f;border-top:3px solid #0b0e13}
+.trow{display:flex;align-items:flex-start;gap:12px;padding:10px 0;border-top:2px solid #0b0e13}
+.tname{font-weight:700;font-size:18px;line-height:1.2;color:#e9eef6}
+.dot{flex:none;display:block;width:26px;height:26px;box-sizing:border-box;border-radius:50%;border:3px solid #6b7a90}
+.dot-done{background:#43d15d;border-color:#0b0e13}
+.dot-doing{border-color:#ffd400;border-width:4px;background:#2b2709}
+.blink{animation:blink 1s steps(2,jump-none) infinite}
+@keyframes blink{from{opacity:1}to{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.btn{transition:none}.blink{animation:none}}
+.pcard{min-width:0;box-sizing:border-box;display:flex;align-items:center;gap:10px;min-height:64px;padding:8px 10px;background:#141a24;border:3px solid #0b0e13;border-radius:14px}
+.stamp{display:block;font-family:'Barlow Condensed',sans-serif;font-weight:800;line-height:1.1;letter-spacing:4px;color:#FF4D6D;border:5px solid #FF4D6D;border-radius:10px;background:rgba(13,18,48,.6);white-space:nowrap}
+</style>
+</helmet>
+<div class="sheet" style="width: 4260px; height: 888px">
+
+  <sc-for list="{{ starts }}" as="m" hint-placeholder-count="2">
+    <div class="col">
+      <div class="cap">{{ m.cap }}</div>
+      <div class="ph mid" style="padding: 0; gap: 0; background: #05060d">
+        <div style="position: relative; width: 390px; height: 330px; flex: none; margin-top: 70px">
+          <div aria-hidden="true" style="position: absolute; left: 0; top: 0; width: 390px; height: 330px; background: repeating-linear-gradient(135deg, #ffd400 0 20px, #0b0e13 20px 40px)"></div>
+          <div aria-hidden="true" style="position: absolute; left: 0; top: 18px; width: 390px; height: 294px; background: #141a24"></div>
+          <div class="row" style="position: absolute; left: 0; right: 0; top: 40px; justify-content: center; gap: 18px">
+            <span class="c96"><dc-import name="Crew" c="{{ m.ac }}" s="{{ m.as }}" w="96" hint-size="96px,119px"></dc-import></span>
+            <sc-if value="{{ m.hasBody }}" hint-placeholder-val="{{ false }}">
+              <span class="c96"><dc-import name="Crew" c="{{ m.bc }}" s="{{ m.bs }}" w="96" dead="true" hint-size="96px,119px"></dc-import></span>
+            </sc-if>
+          </div>
+          <h1 class="splash outlined" style="position: absolute; left: 0; right: 0; top: 172px; font-size: 46px; line-height: 1.05; letter-spacing: 1px; color: #ffd400"><span style="display: block">{{ m.t1 }}</span> <span style="display: block">{{ m.t2 }}</span></h1>
+        </div>
+        <p class="p b" style="margin-top: 22px; font-size: 19px">{{ m.who }}</p>
+        <div class="card stack mid" style="align-self: stretch; margin: 22px 16px 0; gap: 6px; padding: 18px 16px">
+          <h2 class="h2" style="font-size: 28px">GO TO THE MEETING SPOT</h2>
+          <span class="lbl" style="color: #a9b4c3">DISCUSSION STARTS IN</span>
+          <span class="timer" style="font-size: 84px">0:38</span>
+        </div>
+        <p class="sm" style="margin-top: auto; padding: 0 16px 24px">Nobody can scan, kill or do tasks during a meeting.</p>
+      </div>
+    </div>
+  </sc-for>
+
+  <div class="col">
+    <div class="cap">3 · DISCUSSION</div>
+    <div class="ph">
+      <h1 class="splash outlined" style="font-size: 40px; line-height: 1.1; text-align: center">DISCUSS!</h1>
+      <div class="row" style="justify-content: center; align-items: baseline; gap: 10px">
+        <span class="lbl">VOTING OPENS IN</span>
+        <span class="timer" style="font-size: 36px">1:12</span>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+        <sc-for list="{{ players }}" as="p" hint-placeholder-count="8">
+          <div class="pcard" style="opacity: {{p.op}}">
+            <span class="c36"><dc-import name="Crew" c="{{ p.c }}" s="{{ p.s }}" w="36" dead="{{ p.dead }}" hint-size="36px,45px"></dc-import></span>
+            <span class="stack" style="align-items: flex-start; gap: 5px; min-width: 0">
+              <span class="pname">{{ p.name }}</span>
+              <span class="tag" style="background: {{p.tagBg}}; color: {{p.tagFg}}">{{ p.tag }}</span>
+            </span>
+          </div>
+        </sc-for>
+      </div>
+      <div class="card stack" style="margin-top: auto; gap: 4px">
+        <p class="p"><span class="b">PLAYER 3</span> reported the body of <span class="b">PLAYER 4</span>.</p>
+        <p class="sm">Talk it out. You vote on this phone when the timer ends.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="col">
+    <div class="cap">4 · RESULTS (who voted for whom)</div>
+    <div class="ph">
+      <h1 class="splash outlined" style="font-size: 36px; line-height: 1.1; text-align: center">VOTING RESULTS</h1>
+      <div class="stack" style="gap: 8px">
+        <sc-for list="{{ tally }}" as="v" hint-placeholder-count="6">
+          <div class="pcard" style="min-height: 60px; border-color: {{v.border}}; opacity: {{v.op}}">
+            <sc-if value="{{ v.isPlayer }}" hint-placeholder-val="{{ true }}">
+              <span class="c36"><dc-import name="Crew" c="{{ v.c }}" s="{{ v.s }}" w="36" dead="{{ v.dead }}" hint-size="36px,45px"></dc-import></span>
+            </sc-if>
+            <span class="pname" style="flex: none; width: 96px">{{ v.name }}</span>
+            <span class="row" style="flex: 1; min-width: 0; flex-wrap: wrap; gap: 4px">
+              <sc-for list="{{ v.voters }}" as="w" hint-placeholder-count="2">
+                <span class="c26"><dc-import name="Crew" c="{{ w.c }}" s="{{ w.s }}" w="26" hint-size="26px,32px"></dc-import></span>
+              </sc-for>
+            </span>
+            <span class="mono" style="flex: none; font-size: 34px; line-height: 1; color: {{v.ink}}">{{ v.count }}</span>
+          </div>
+        </sc-for>
+      </div>
+      <p class="sm" style="margin-top: auto; text-align: center">The small figures are the players who voted for that row. With anonymous votes on, they are all grey.</p>
+    </div>
+  </div>
+
+  <sc-for list="{{ voteOuts }}" as="e" hint-placeholder-count="4">
+    <div class="col">
+      <div class="cap">{{ e.cap }}</div>
+      <div class="ph mid" style="padding: 0 20px; justify-content: center; gap: 16px; background: #0d1230">
+        <div style="position: relative; width: 300px; height: 250px; flex: none">
+          <svg aria-hidden="true" viewBox="0 0 300 250" style="position: absolute; left: 0; top: 0; width: 300px; height: 250px">
+            <ellipse cx="150" cy="204" rx="132" ry="36" fill="#18205a" stroke="#ffd400" stroke-width="4" stroke-dasharray="14 10"></ellipse>
+          </svg>
+          <sc-if value="{{ e.hasCrew }}" hint-placeholder-val="{{ true }}">
+            <span class="c150" style="position: absolute; left: 75px; top: 20px"><dc-import name="Crew" c="{{ e.c }}" s="{{ e.s }}" w="150" hint-size="150px,186px"></dc-import></span>
+            <span class="stamp" style="position: absolute; left: 36px; top: 96px; padding: 2px 14px; font-size: 44px; transform: rotate(-10deg)">VOTED OUT</span>
+          </sc-if>
+        </div>
+        <p class="p b" style="position: relative; font-size: 30px; line-height: 1.2; color: #ffffff; text-wrap: balance">{{ e.line1 }}</p>
+        <p class="p" style="position: relative; font-size: 22px; color: #c9d3e1">{{ e.line2 }}</p>
+      </div>
+    </div>
+  </sc-for>
+
+  <sc-for list="{{ ends }}" as="w" hint-placeholder-count="2">
+    <div class="col">
+      <div class="cap">{{ w.cap }}</div>
+      <div class="ph mid" style="padding: 36px 16px 24px; background: #0d1230">
+        <h1 class="splash outlined" style="margin-top: 90px; font-size: 72px; line-height: 1; letter-spacing: 2px; color: {{w.ink}}">{{ w.title }}</h1>
+        <span class="lbl" style="font-size: 17px; text-wrap: balance">{{ w.sub }}</span>
+        <div class="card" style="align-self: stretch; text-align: left; padding: 14px 16px 10px">
+          <h2 class="h2" style="padding-bottom: 10px">WHO WAS WHAT</h2>
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px">
+            <sc-for list="{{ roles }}" as="p" hint-placeholder-count="8">
+              <div class="row" style="gap: 8px; min-width: 0; min-height: 44px">
+                <span class="c26"><dc-import name="Crew" c="{{ p.c }}" s="{{ p.s }}" w="26" hint-size="26px,32px"></dc-import></span>
+                <span class="stack" style="align-items: flex-start; gap: 3px; min-width: 0">
+                  <span class="pname" style="font-size: 18px">{{ p.name }}</span>
+                  <span class="tag" style="background: {{p.roleBg}}; color: {{p.roleFg}}">{{ p.role }}</span>
+                </span>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+        <p class="sm push">Waiting for the game master to open a new lobby.</p>
+      </div>
+    </div>
+  </sc-for>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":4260,"height":888}}'>
+class Component extends DCLogic {
+  renderVals() {
+    let seed = 11;
+    const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+    const col = {
+      red: ['#E5484D', '#A32A35'], blue: ['#3D7BF2', '#2450B0'], lime: ['#9BDB3A', '#5F9A1E'], pink: ['#F06CB4', '#B03F82'],
+      orange: ['#F58A1F', '#B45A0C'], yellow: ['#F2D13A', '#B8961A'], cyan: ['#2CC7C0', '#178A86'], white: ['#E8ECF2', '#A9B2C0']
+    };
+    const who = (k) => ({ c: col[k][0], s: col[k][1] });
+    const roster = [
+      ['PLAYER 1', 'red', ''], ['PLAYER 2', 'blue', ''], ['PLAYER 3', 'lime', 'YOU'], ['PLAYER 4', 'pink', 'DEAD'],
+      ['PLAYER 5', 'orange', ''], ['PLAYER 6', 'yellow', ''], ['PLAYER 7', 'cyan', ''], ['PLAYER 8', 'white', '']
+    ];
+    const players = roster.map((r) => Object.assign(who(r[1]), {
+      name: r[0],
+      dead: r[2] === 'DEAD',
+      op: r[2] === 'DEAD' ? 0.5 : 1,
+      tag: r[2] === '' ? 'ALIVE' : r[2],
+      tagBg: r[2] === 'YOU' ? '#0e2a33' : r[2] === 'DEAD' ? '#2a0b0b' : '#10151f',
+      tagFg: r[2] === 'YOU' ? '#6CF0B0' : r[2] === 'DEAD' ? '#ff6b61' : '#a9b4c3'
+    }));
+    const row = (name, key, voters, top) => Object.assign(key ? who(key) : { c: '', s: '' }, {
+      name: name,
+      isPlayer: key !== null,
+      dead: false,
+      voters: voters.map(who),
+      count: String(voters.length),
+      border: top ? '#ff3b30' : '#0b0e13',
+      ink: top ? '#ff3b30' : '#e9eef6',
+      op: 1
+    });
+    const tally = [
+      row('PLAYER 5', 'orange', ['red', 'blue', 'lime', 'yellow'], true),
+      row('PLAYER 2', 'blue', ['orange'], false),
+      row('PLAYER 1', 'red', [], false),
+      row('PLAYER 3', 'lime', [], false),
+      row('PLAYER 6', 'yellow', [], false),
+      row('SKIPPED', null, ['cyan', 'white'], false)
+    ];
+    const saboteurs = ['PLAYER 2', 'PLAYER 5'];
+    const roles = roster.map((r) => {
+      const imp = saboteurs.indexOf(r[0]) !== -1;
+      return Object.assign(who(r[1]), {
+        name: r[0],
+        role: imp ? 'SABOTEUR' : 'CREW',
+        roleBg: imp ? '#2a0b0b' : '#0e2a33',
+        roleFg: imp ? '#FF4D6D' : '#6CF0B0'
+      });
+    });
+    return {
+      players: players,
+      tally: tally,
+      roles: roles,
+      starts: [
+        { cap: '1 · MEETING CALLED: BUTTON', t1: 'MEETING', t2: 'CALLED!', who: 'Called by PLAYER 6', ac: col.yellow[0], as: col.yellow[1], hasBody: false, bc: '', bs: '' },
+        { cap: '2 · MEETING CALLED: BODY', t1: 'BODY', t2: 'FOUND!', who: 'PLAYER 3 found PLAYER 4', ac: col.lime[0], as: col.lime[1], hasBody: true, bc: col.pink[0], bs: col.pink[1] }
+      ],
+      voteOuts: [
+        Object.assign(who('orange'), { cap: '5 · VOTED OUT: A SABOTEUR', hasCrew: true, line1: 'PLAYER 5 was a Saboteur.', line2: '1 Saboteur is still on board.' }),
+        Object.assign(who('red'), { cap: '6 · VOTED OUT: CREW', hasCrew: true, line1: 'PLAYER 1 was Crew.', line2: '2 Saboteurs are still on board.' }),
+        { cap: '7 · NOBODY: SKIPPED', hasCrew: false, c: '', s: '', line1: 'Nobody was voted out. (Skipped)', line2: '2 Saboteurs are still on board.' },
+        { cap: '8 · NOBODY: TIE', hasCrew: false, c: '', s: '', line1: 'Nobody was voted out. (Tie)', line2: '2 Saboteurs are still on board.' }
+      ],
+      ends: [
+        { cap: '9 · THE END: YOUR SIDE WON', title: 'VICTORY', ink: '#6CF0B0', sub: 'THE CREW WINS · ALL TASKS DONE' },
+        { cap: '10 · THE END: YOUR SIDE LOST', title: 'DEFEAT', ink: '#FF4D6D', sub: 'THE SABOTEURS WIN · THEY MATCH THE LIVING CREW' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

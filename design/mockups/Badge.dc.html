@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Printable QR badge</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&amp;family=Barlow:wght@500;700&amp;family=Luckiest+Guy&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#ffffff;font-family:'Barlow',sans-serif;color:#0b0e13}
+</style>
+</helmet>
+<div style="width: 480px; height: 600px; position: relative; overflow: hidden; box-sizing: border-box; padding: 26px; background: #ffffff; border: 3px dashed #8a939e; border-radius: 18px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 14px; color: #0b0e13; font-family: 'Barlow', sans-serif">
+  <div style="align-self: stretch; display: flex; justify-content: space-between; align-items: baseline; font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 22px; letter-spacing: 3px">
+    <span>SUS HOUSE</span>
+    <span style="margin-right: -3px">BADGE</span>
+  </div>
+  <div style="display: flex; align-items: center; gap: 14px">
+    <svg viewBox="0 0 100 124" aria-hidden="true" style="width: 72px; height: 89px; display: block; flex: none; overflow: visible">
+      <path d="M50 20 L50 9" stroke="#0b0e13" stroke-width="5" stroke-linecap="round" fill="none"></path><circle cx="50" cy="7" r="5" fill="#d9dde3" stroke="#0b0e13" stroke-width="4"></circle><rect x="7" y="34" width="12" height="16" rx="4" fill="#d9dde3" stroke="#0b0e13" stroke-width="5"></rect><rect x="81" y="34" width="12" height="16" rx="4" fill="#d9dde3" stroke="#0b0e13" stroke-width="5"></rect><rect x="29" y="100" width="17" height="18" rx="7" fill="#d9dde3" stroke="#0b0e13" stroke-width="5"></rect><rect x="54" y="100" width="17" height="18" rx="7" fill="#d9dde3" stroke="#0b0e13" stroke-width="5"></rect><rect x="12" y="70" width="14" height="26" rx="7" fill="#ffffff" stroke="#0b0e13" stroke-width="5"></rect><rect x="74" y="70" width="14" height="26" rx="7" fill="#ffffff" stroke="#0b0e13" stroke-width="5"></rect><rect x="24" y="62" width="52" height="44" rx="14" fill="#ffffff"></rect><path d="M24 92 H76 Q76 106 62 106 H38 Q24 106 24 92 Z" fill="#d9dde3"></path><rect x="24" y="62" width="52" height="44" rx="14" fill="none" stroke="#0b0e13" stroke-width="6"></rect><circle cx="50" cy="81" r="6" fill="#ffe27a" stroke="#0b0e13" stroke-width="4"></circle><rect x="15" y="18" width="70" height="50" rx="20" fill="#ffffff" stroke="#0b0e13" stroke-width="6"></rect><rect x="25" y="28" width="50" height="30" rx="12" fill="#14212e" stroke="#0b0e13" stroke-width="4"></rect><rect x="35" y="36" width="9" height="14" rx="4.5" fill="#b8ffea"></rect><rect x="56" y="36" width="9" height="14" rx="4.5" fill="#b8ffea"></rect>
+    </svg>
+    <div style="font-family: 'Luckiest Guy', sans-serif; font-size: 116px; line-height: 1; color: #0b0e13">07</div>
+  </div>
+  <svg viewBox="-2 -2 33 33" shape-rendering="crispEdges" role="img" aria-label="QR code for badge 07" style="width: 297px; height: 297px; display: block; flex: none">
+    <path d="{{ qr }}" fill="#0b0e13"></path>
+  </svg>
+  <div style="font-family: 'Barlow', sans-serif; font-weight: 700; font-size: 18px; text-align: center">Wear on your back. No photos of badges.</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":480,"height":600}}'>
+class Component extends DCLogic {
+  rng(seed) {
+    let x = seed;
+    return () => {
+      x = (x * 16807) % 2147483647;
+      return (x - 1) / 2147483646;
+    };
+  }
+  qrPath(seed) {
+    const n = 29;
+    const r = this.rng(seed);
+    const cells = [];
+    const finder = (r0, c0) => {
+      for (let i = 0; i < 7; i++) {
+        for (let j = 0; j < 7; j++) {
+          const edge = i === 0 || i === 6 || j === 0 || j === 6;
+          const core = i >= 2 && i <= 4 && j >= 2 && j <= 4;
+          if (edge || core) cells.push([r0 + i, c0 + j]);
+        }
+      }
+    };
+    finder(0, 0);
+    finder(0, n - 7);
+    finder(n - 7, 0);
+    const reserved = (i, j) => (i < 8 && j < 8) || (i < 8 && j >= n - 8) || (i >= n - 8 && j < 8);
+    for (let i = 0; i < n; i++) {
+      for (let j = 0; j < n; j++) {
+        if (reserved(i, j)) continue;
+        if (i === 6 || j === 6) {
+          if ((i + j) % 2 === 0) cells.push([i, j]);
+          continue;
+        }
+        if (r() < 0.48) cells.push([i, j]);
+      }
+    }
+    return cells.map((c) => 'M' + c[1] + ' ' + c[0] + 'h1v1h-1z').join('');
+  }
+  renderVals() {
+    return {
+      qr: this.qrPath(23)
+    };
+  }
+}
+</script>
+</body>
+</html>

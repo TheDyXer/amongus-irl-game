@@ -1,0 +1,17 @@
+{
+  "title": "Képernyő párosítása",
+  "step_console": "A játékmester megnyitja a konzolt a saját eszközén",
+  "step_screens": "A Képernyők résznél megkeresi ezt a kódot",
+  "step_approve": "Kiválasztja, mit mutasson ez a képernyő",
+  "closed_title": "A párosítás zárva van",
+  "closed_text": "Kérd meg a játékmestert, hogy nyissa meg a párosítást.",
+  "closed_hint": "A kód magától megjelenik itt.",
+  "offline": "A szerver nem érhető el. Újrapróbálás…",
+  "soon_player": "A telefonos csatlakozás a játék frissítésével érkezik.",
+  "soon_badge": "A kitűzők a játék frissítése után működnek.",
+  "soon_task": "A feladathelyek a játék frissítése után működnek.",
+  "soon_comms": "A kommunikációs pult a játék frissítésével érkezik.",
+  "soon_emergency": "A vészgomb a játék frissítésével érkezik.",
+  "missing_title": "Nincs ilyen oldal",
+  "soon_missing": "Ezen a címen nincs semmi."
+}

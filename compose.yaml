@@ -1,0 +1,33 @@
+name: amongus-irl
+services:
+  app:
+    build: .
+    image: amongus-irl:local
+    # The phones are found over mDNS, and the server needs the real client addresses.
+    network_mode: host
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      AUI_RELAY_MODE: real
+      AUI_DATA_DIR: /app/data
+      AUI_STATIC_DIR: /app/static
+      AUI_LAN_BIND: 0.0.0.0:8740
+      AUI_PUBLIC_BIND: 127.0.0.1:8741
+      # From .env; without it there are no push messages.
+      AUI_VAPID_SUBJECT: ${AUI_VAPID_SUBJECT:-}
+    volumes:
+      - data:/app/data
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    mem_limit: 256m
+    healthcheck:
+      test: [CMD, /app/aui-server, health]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    logging:
+      driver: json-file
+      options: {max-size: 5m, max-file: '3'}
+volumes:
+  data:

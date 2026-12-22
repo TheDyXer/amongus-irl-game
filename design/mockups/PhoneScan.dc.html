@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Phone: scanner, scan results and the killed screen</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&amp;family=Barlow:wght@500;700&amp;family=Luckiest+Guy&amp;family=Lilita+One&amp;family=VT323&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#05060d;font-family:'Barlow',sans-serif;color:#e9eef6}
+a{color:#6CF0B0}a:hover{color:#c9ffff}
+.sheet{display:flex;gap:40px;align-items:flex-start;background:#05060d}
+.col{flex:none;display:flex;flex-direction:column;gap:12px;width:390px}
+.cap{height:32px;overflow:hidden;white-space:nowrap;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:22px;line-height:32px;letter-spacing:2px;color:#a9b4c3}
+.ph{width:390px;height:844px;box-sizing:border-box;position:relative;overflow:hidden;box-shadow:0 0 0 2px #1f2733;padding:18px 16px;display:flex;flex-direction:column;gap:14px;background:#0b0f16;color:#e9eef6}
+.card{box-sizing:border-box;background:#141a24;border:3px solid #0b0e13;border-radius:16px;padding:14px 16px}
+.stack{display:flex;flex-direction:column;gap:10px}
+.row{display:flex;align-items:center;gap:12px}
+.mid{align-items:center;text-align:center}
+.push{margin-top:auto}
+.h2{margin:0;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:22px;line-height:1.1;letter-spacing:2px;color:#e9eef6}
+.lbl{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:15px;line-height:1.2;letter-spacing:2px;color:#d5dde8}
+.p{margin:0;font-weight:500;font-size:17px;line-height:1.35;color:#d5dde8;text-wrap:pretty}
+.sm{margin:0;font-weight:500;font-size:15px;line-height:1.35;color:#a9b4c3;text-wrap:pretty}
+.b{font-weight:700;color:#e9eef6}
+.mono{font-family:'VT323',monospace;font-weight:400}
+.timer{font-family:'VT323',monospace;font-weight:400;line-height:1;color:#ffd400}
+.name{margin:0;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:30px;line-height:1;letter-spacing:1px;color:#e9eef6}
+.pname{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:20px;line-height:1;letter-spacing:1px;white-space:nowrap;color:#e9eef6}
+.pill{display:inline-block;padding:3px 12px 3px 14px;border:2px solid #6CF0B0;border-radius:999px;background:#0e2a33;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:16px;line-height:1.2;letter-spacing:2px;color:#6CF0B0;white-space:nowrap}
+.pill-red{border-color:#FF4D6D;background:#2a0b0b;color:#FF4D6D}
+.pill-grey{border-color:#6b7a90;background:#10151f;color:#c9d3e1}
+.tag{padding:2px 5px;border-radius:6px;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:12px;line-height:14px;letter-spacing:.5px;white-space:nowrap}
+.plate{align-self:flex-start;padding:2px 7px;background:#10151f;border:2px solid #0b0e13;border-radius:6px;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:13px;line-height:1.2;letter-spacing:2px;color:#c9d3e1}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;box-sizing:border-box;margin:0;padding:0 16px 4px;border:3px solid #0b0e13;border-radius:12px;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:24px;line-height:1;letter-spacing:2px;cursor:pointer;box-shadow:inset 0 -5px 0 rgba(0,0,0,.24);transition:transform .12s}
+.btn:active{transform:translateY(2px)}
+.btn:disabled{cursor:default;opacity:.5}
+.btn:focus-visible,.field:focus-visible,.key:focus-visible{outline:3px solid #ffffff;outline-offset:2px}
+.b-cyan{background:#6CF0B0;color:#07131a}
+.b-neutral{background:#2b3445;color:#e9eef6}
+.b-green{background:#43d15d;color:#07210e}
+.b-red{background:#ff3b30;color:#1a0503}
+.b-orange{background:#F07D0D;color:#1a0d02}
+.b-yellow{background:#ffd400;color:#1a1400}
+.field{box-sizing:border-box;height:52px;margin:0;padding:0 14px;background:#0b0f16;border:3px solid #0b0e13;border-radius:10px;color:#e9eef6;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:26px;letter-spacing:1px}
+.splash{margin:0;font-family:'Luckiest Guy','Lilita One',sans-serif;font-weight:400;color:#ffffff}
+.lilita{margin:0;font-family:'Lilita One',sans-serif;font-weight:400;color:#ffffff}
+.outlined{text-shadow:3px 0 0 #0b0e13,-3px 0 0 #0b0e13,0 3px 0 #0b0e13,0 -3px 0 #0b0e13,2px 2px 0 #0b0e13,-2px 2px 0 #0b0e13,2px -2px 0 #0b0e13,-2px -2px 0 #0b0e13,0 6px 0 #0b0e13}
+.c26{display:block;flex:none;width:26px;height:32px}
+.c36{display:block;flex:none;width:36px;height:45px}
+.c56{display:block;flex:none;width:56px;height:69px}
+.c96{display:block;flex:none;width:96px;height:119px}
+.c150{display:block;flex:none;width:150px;height:186px}
+.bar{height:26px;box-sizing:border-box;background:#1c2b20;border:3px solid #0b0e13;border-radius:6px;overflow:hidden}
+.bar-fill{height:100%;box-sizing:border-box;background:#43d15d;border-right:3px solid #0b0e13;border-top:4px solid #58f07a}
+.scanbar{position:absolute;left:0;right:0;bottom:0;box-sizing:border-box;padding:12px 16px 16px;background:#10151f;border-top:3px solid #0b0e13}
+.trow{display:flex;align-items:flex-start;gap:12px;padding:10px 0;border-top:2px solid #0b0e13}
+.tname{font-weight:700;font-size:18px;line-height:1.2;color:#e9eef6}
+.dot{flex:none;display:block;width:26px;height:26px;box-sizing:border-box;border-radius:50%;border:3px solid #6b7a90}
+.dot-done{background:#43d15d;border-color:#0b0e13}
+.dot-doing{border-color:#ffd400;border-width:4px;background:#2b2709}
+.blink{animation:blink 1s steps(2,jump-none) infinite}
+@keyframes blink{from{opacity:1}to{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.btn{transition:none}.blink{animation:none}}
+.sweep{animation:sweep 1.6s ease-in-out infinite alternate}
+@keyframes sweep{from{transform:translateY(-100px)}to{transform:translateY(100px)}}
+.disc{display:flex;align-items:center;justify-content:center;flex:none;width:112px;height:112px;box-sizing:border-box;border-radius:50%;border:4px solid #0b0e13}
+@media (prefers-reduced-motion:reduce){.sweep{animation:none}}
+</style>
+</helmet>
+<div class="sheet" style="width: 4260px; height: 888px">
+
+  <div class="col">
+    <div class="cap">1 · SCANNER (after tapping SCAN)</div>
+    <div class="ph" style="padding: 0; background: #232b3a">
+      <svg aria-hidden="true" viewBox="0 0 390 844" style="position: absolute; left: 0; top: 0; width: 390px; height: 844px">
+        <rect width="390" height="844" fill="#232b3a"></rect>
+        <rect x="0" y="560" width="390" height="284" fill="#1a2130"></rect>
+        <circle cx="195" cy="146" r="82" fill="#4a3526" stroke="#0b0e13" stroke-width="8"></circle>
+        <path d="M34 844 L34 350 Q34 236 195 236 Q356 236 356 350 L356 844 Z" fill="#F58A1F" stroke="#0b0e13" stroke-width="8" stroke-linejoin="round"></path>
+        <path d="M150 240 Q195 290 240 240" fill="none" stroke="#B45A0C" stroke-width="10" stroke-linecap="round"></path>
+        <path d="M168 300 L195 262 L222 300" fill="none" stroke="#4e5a6c" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"></path>
+        <rect x="112" y="296" width="166" height="214" rx="14" fill="#e9eef6" stroke="#0b0e13" stroke-width="7"></rect>
+        <path d="M134 318 H178 V362 H134 Z M212 318 H256 V362 H212 Z M134 396 H178 V440 H134 Z" fill="none" stroke="#0b0e13" stroke-width="9"></path>
+        <path d="M148 332 H164 V348 H148 Z M226 332 H242 V348 H226 Z M148 410 H164 V426 H148 Z M190 318 H202 V330 H190 Z M190 342 H202 V366 H190 Z M134 374 H146 V386 H134 Z M158 374 H182 V386 H158 Z M194 378 H218 V390 H194 Z M230 374 H256 V386 H230 Z M194 402 H206 V414 H194 Z M218 398 H242 V410 H218 Z M244 418 H256 V440 H244 Z M194 426 H230 V440 H194 Z" fill="#0b0e13"></path>
+        <rect x="150" y="458" width="90" height="36" rx="8" fill="#0b0e13"></rect>
+        <path d="M0 0 H390 V230 H0 Z M0 580 H390 V844 H0 Z M0 230 H20 V580 H0 Z M370 230 H390 V580 H370 Z" fill="#05060d" opacity="0.62"></path>
+        <path d="M20 280 V250 Q20 230 40 230 H70 M320 230 H350 Q370 230 370 250 V280 M370 530 V560 Q370 580 350 580 H320 M70 580 H40 Q20 580 20 560 V530" fill="none" stroke="#6CF0B0" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"></path>
+        <path class="sweep" d="M44 405 H346" fill="none" stroke="#6CF0B0" stroke-width="4" stroke-linecap="round"></path>
+      </svg>
+      <span class="mono" style="position: absolute; left: 150px; top: 458px; width: 90px; height: 36px; font-size: 34px; line-height: 36px; text-align: center; color: #e9eef6">07</span>
+      <div class="row" style="position: absolute; left: 16px; right: 16px; top: 18px; justify-content: space-between">
+        <button type="button" class="btn b-neutral" aria-label="Close the scanner" style="width: 52px; min-height: 52px; padding: 0">
+          <svg viewBox="0 0 24 24" aria-hidden="true" style="width: 24px; height: 24px"><path d="M5 5 L19 19 M19 5 L5 19" stroke="#e9eef6" stroke-width="4" stroke-linecap="round" fill="none"></path></svg>
+        </button>
+        <span class="h2 outlined" style="font-size: 24px">SCAN A CODE</span>
+        <span style="display: block; width: 52px"></span>
+      </div>
+      <div class="card" style="position: absolute; left: 16px; right: 16px; bottom: 24px">
+        <p class="p">Point the camera at a <span class="b">badge</span> or a <span class="b">task code</span>. It reads the code by itself.</p>
+      </div>
+    </div>
+  </div>
+
+  <sc-for list="{{ results }}" as="r" hint-placeholder-count="7">
+    <div class="col">
+      <div class="cap">{{ r.cap }}</div>
+      <div class="ph mid" style="justify-content: center; gap: 18px; padding: 24px 20px; background: {{r.bg}}">
+        <div class="disc" style="background: {{r.disc}}">
+          <sc-if value="{{ r.isKnife }}" hint-placeholder-val="{{ true }}">
+            <svg viewBox="0 0 48 48" aria-hidden="true" style="width: 72px; height: 72px">
+              <g transform="translate(3 -1) rotate(40 24 24)">
+                <path d="M19 29 L19 7 Q19 3 21.5 3 Q29 8 29 17 L29 29 Z" fill="#ffffff" stroke="#0b0e13" stroke-width="3" stroke-linejoin="round"></path>
+                <rect x="19" y="33.5" width="10" height="12" rx="3" fill="#ffffff" stroke="#0b0e13" stroke-width="3"></rect>
+                <rect x="15.5" y="28.5" width="17" height="5" rx="2" fill="#ffffff" stroke="#0b0e13" stroke-width="3"></rect>
+              </g>
+            </svg>
+          </sc-if>
+          <sc-if value="{{ r.isClock }}" hint-placeholder-val="{{ false }}">
+            <svg viewBox="0 0 48 48" aria-hidden="true" style="width: 72px; height: 72px">
+              <circle cx="24" cy="24" r="17" fill="#ffffff" stroke="#0b0e13" stroke-width="4"></circle>
+              <path d="M24 13 V24 L32 29" fill="none" stroke="#0b0e13" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+          </sc-if>
+          <sc-if value="{{ r.isDash }}" hint-placeholder-val="{{ false }}">
+            <svg viewBox="0 0 48 48" aria-hidden="true" style="width: 72px; height: 72px">
+              <path d="M12 24 H36" fill="none" stroke="#0b0e13" stroke-width="12" stroke-linecap="round"></path>
+              <path d="M12 24 H36" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round"></path>
+            </svg>
+          </sc-if>
+          <sc-if value="{{ r.isHorn }}" hint-placeholder-val="{{ false }}">
+            <svg viewBox="0 0 24 24" aria-hidden="true" style="width: 72px; height: 72px">
+              <path d="M8 16.5 L9.5 21 L12.2 21 L11.2 17.6 Z" fill="#ffffff" stroke="#0b0e13" stroke-width="1.4" stroke-linejoin="round"></path>
+              <path d="M2.5 10 Q2.5 8.8 3.7 8.8 L6.5 8.8 L6.5 15.2 L3.7 15.2 Q2.5 15.2 2.5 14 Z" fill="#ffffff" stroke="#0b0e13" stroke-width="1.4"></path>
+              <path d="M6.5 8.8 L15 4.2 L15 19.8 L6.5 15.2 Z" fill="#ffffff" stroke="#0b0e13" stroke-width="1.4" stroke-linejoin="round"></path>
+              <path d="M18 9 Q20.5 12 18 15 M20.5 6.2 Q24 12 20.5 17.8" stroke="#ffffff" stroke-width="2" stroke-linecap="round" fill="none"></path>
+            </svg>
+          </sc-if>
+          <sc-if value="{{ r.isCheck }}" hint-placeholder-val="{{ false }}">
+            <svg viewBox="0 0 48 48" aria-hidden="true" style="width: 72px; height: 72px">
+              <path d="M10 25 L20 35 L38 13" fill="none" stroke="#0b0e13" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"></path>
+              <path d="M10 25 L20 35 L38 13" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+          </sc-if>
+          <sc-if value="{{ r.isCross }}" hint-placeholder-val="{{ false }}">
+            <svg viewBox="0 0 48 48" aria-hidden="true" style="width: 72px; height: 72px">
+              <path d="M13 13 L35 35 M35 13 L13 35" fill="none" stroke="#0b0e13" stroke-width="13" stroke-linecap="round"></path>
+              <path d="M13 13 L35 35 M35 13 L13 35" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round"></path>
+            </svg>
+          </sc-if>
+        </div>
+        <h1 class="lilita outlined" style="font-size: 38px; line-height: 1.1; text-wrap: balance; color: {{r.ink}}">{{ r.title }}</h1>
+        <sc-if value="{{ r.hasCrew }}" hint-placeholder-val="{{ true }}">
+          <div class="row" style="justify-content: center">
+            <span class="c56"><dc-import name="Crew" c="{{ r.c }}" s="{{ r.s }}" w="56" dead="{{ r.dead }}" hint-size="56px,69px"></dc-import></span>
+            <span class="stack" style="align-items: flex-start; gap: 6px">
+              <span class="name">{{ r.who }}</span>
+              <sc-if value="{{ r.isMate }}" hint-placeholder-val="{{ false }}"><span class="pill pill-red">SABOTEUR</span></sc-if>
+            </span>
+          </div>
+        </sc-if>
+        <p class="p" style="font-size: 19px">{{ r.body }}</p>
+        <sc-if value="{{ r.hasTimer }}" hint-placeholder-val="{{ false }}">
+          <div class="stack mid" style="gap: 2px">
+            <span class="lbl">{{ r.timerLabel }}</span>
+            <span class="timer" style="font-size: 64px">{{ r.timer }}</span>
+          </div>
+        </sc-if>
+        <button type="button" class="btn b-neutral" style="margin-top: 8px">OK</button>
+      </div>
+    </div>
+  </sc-for>
+
+  <div class="col">
+    <div class="cap">9 · YOU WERE KILLED</div>
+    <div class="ph mid" style="justify-content: center; gap: 18px; padding: 24px 20px; background: #000000">
+      <span class="c150"><dc-import name="Crew" c="#2CC7C0" s="#178A86" w="150" dead="true" hint-size="150px,186px"></dc-import></span>
+      <h1 class="splash outlined" style="font-size: 54px; line-height: 1.05; letter-spacing: 1px; color: #ff3b30"><span style="display: block">YOU WERE</span> <span style="display: block">KILLED</span></h1>
+      <div class="card stack" style="align-self: stretch; text-align: left; gap: 8px">
+        <p class="p"><span class="b">Stay where you are</span>, badge visible, until someone reports your body.</p>
+        <p class="p">Say nothing about who did it.</p>
+      </div>
+      <button type="button" class="btn b-neutral">I UNDERSTAND</button>
+      <p class="sm">After that you carry on as a ghost.</p>
+    </div>
+  </div>
+
+  <div class="col">
+    <div class="cap">10 · NO CAMERA IN THIS BROWSER</div>
+    <div class="ph" style="justify-content: flex-end; background: #05060d">
+      <div class="card stack mid" style="gap: 12px; padding: 20px 16px">
+        <svg viewBox="0 0 64 64" aria-hidden="true" style="width: 72px; height: 72px">
+          <rect x="6" y="18" width="52" height="36" rx="8" fill="#4e5a6c" stroke="#0b0e13" stroke-width="5"></rect>
+          <rect x="22" y="10" width="20" height="12" rx="4" fill="#4e5a6c" stroke="#0b0e13" stroke-width="5"></rect>
+          <circle cx="32" cy="36" r="10" fill="#9BD8FF" stroke="#0b0e13" stroke-width="5"></circle>
+          <path d="M10 8 L54 58" fill="none" stroke="#0b0e13" stroke-width="12" stroke-linecap="round"></path>
+          <path d="M10 8 L54 58" fill="none" stroke="#ff3b30" stroke-width="6" stroke-linecap="round"></path>
+        </svg>
+        <h2 class="h2" style="font-size: 28px">USE YOUR CAMERA APP</h2>
+        <p class="p">This browser can't open the camera here. Scan the code with your phone's own camera app: it opens in this game.</p>
+        <button type="button" class="btn b-cyan">OK</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":4260,"height":888}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const base = { hasCrew: false, dead: false, isMate: false, hasTimer: false, timerLabel: '', timer: '', c: '#000000', s: '#000000', who: '' };
+    const defs = [
+      { cap: '2 · SABOTEUR: KILL STARTED', icon: 'knife', bg: '#2a0b0b', disc: '#c01818', ink: '#ffffff', title: 'KILL STARTED',
+        hasCrew: true, c: '#9BDB3A', s: '#5F9A1E', who: 'PLAYER 3',
+        body: 'PLAYER 3 will drop in a few seconds. Walk away now.', hasTimer: true, timerLabel: 'NEXT KILL IN', timer: '1:00' },
+      { cap: '3 · SABOTEUR: KILL NOT READY', icon: 'clock', bg: '#0b0f16', disc: '#2b3445', ink: '#ffffff', title: 'KILL NOT READY',
+        hasCrew: true, c: '#9BDB3A', s: '#5F9A1E', who: 'PLAYER 3',
+        body: 'You scanned PLAYER 3. Nothing happened.', hasTimer: true, timerLabel: 'KILL READY IN', timer: '0:23' },
+      { cap: '4 · SABOTEUR: A TEAMMATE', icon: 'cross', bg: '#0b0f16', disc: '#c01818', ink: '#ffffff', title: 'THAT IS YOUR TEAMMATE',
+        hasCrew: true, isMate: true, c: '#3D7BF2', s: '#2450B0', who: 'PLAYER 2',
+        body: 'Nothing happened. Your kill is still ready.' },
+      { cap: '5 · NOTHING HAPPENS', icon: 'dash', bg: '#0b0f16', disc: '#2b3445', ink: '#ffffff', title: 'NOTHING HAPPENS',
+        body: 'That code does nothing for you right now.' },
+      { cap: '6 · BODY REPORTED', icon: 'horn', bg: '#2a0b0b', disc: '#c01818', ink: '#ff3b30', title: 'BODY REPORTED',
+        hasCrew: true, dead: true, c: '#F06CB4', s: '#B03F82', who: 'PLAYER 4',
+        body: 'You found PLAYER 4. Everyone is called to the meeting spot.' },
+      { cap: '7 · LOBBY: BADGE LINKED', icon: 'check', bg: '#0b0f16', disc: '#1f8f3a', ink: '#6CF0B0', title: 'BADGE 07 IS YOURS',
+        body: 'Wear it on your back so other players can scan it.' },
+      { cap: '8 · LOBBY: BADGE TAKEN', icon: 'cross', bg: '#0b0f16', disc: '#8a6d00', ink: '#ffd400', title: 'BADGE 07 IS TAKEN',
+        hasCrew: true, c: '#E5484D', s: '#A32A35', who: 'MAX',
+        body: 'MAX already has this badge. Take another one.' }
+    ];
+    const results = defs.map((d) => Object.assign({}, base, d, {
+      isKnife: d.icon === 'knife',
+      isClock: d.icon === 'clock',
+      isDash: d.icon === 'dash',
+      isHorn: d.icon === 'horn',
+      isCheck: d.icon === 'check',
+      isCross: d.icon === 'cross'
+    }));
+    return { results: results };
+  }
+}
+</script>
+</body>
+</html>

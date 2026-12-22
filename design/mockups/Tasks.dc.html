@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Phone: task mini-games and task results</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&amp;family=Barlow:wght@500;700&amp;family=Luckiest+Guy&amp;family=Lilita+One&amp;family=VT323&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#05060d;font-family:'Barlow',sans-serif;color:#e9eef6}
+a{color:#6CF0B0}a:hover{color:#c9ffff}
+.sheet{display:flex;gap:40px;align-items:flex-start;background:#05060d}
+.col{flex:none;display:flex;flex-direction:column;gap:12px;width:390px}
+.cap{height:32px;overflow:hidden;white-space:nowrap;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:22px;line-height:32px;letter-spacing:2px;color:#a9b4c3}
+.ph{width:390px;height:844px;box-sizing:border-box;position:relative;overflow:hidden;box-shadow:0 0 0 2px #1f2733;padding:18px 16px;display:flex;flex-direction:column;gap:14px;background:#0b0f16;color:#e9eef6}
+.card{box-sizing:border-box;background:#141a24;border:3px solid #0b0e13;border-radius:16px;padding:14px 16px}
+.stack{display:flex;flex-direction:column;gap:10px}
+.row{display:flex;align-items:center;gap:12px}
+.mid{align-items:center;text-align:center}
+.push{margin-top:auto}
+.h2{margin:0;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:22px;line-height:1.1;letter-spacing:2px;color:#e9eef6}
+.lbl{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:15px;line-height:1.2;letter-spacing:2px;color:#d5dde8}
+.p{margin:0;font-weight:500;font-size:17px;line-height:1.35;color:#d5dde8;text-wrap:pretty}
+.sm{margin:0;font-weight:500;font-size:15px;line-height:1.35;color:#a9b4c3;text-wrap:pretty}
+.b{font-weight:700;color:#e9eef6}
+.mono{font-family:'VT323',monospace;font-weight:400}
+.timer{font-family:'VT323',monospace;font-weight:400;line-height:1;color:#ffd400}
+.name{margin:0;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:30px;line-height:1;letter-spacing:1px;color:#e9eef6}
+.pname{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:20px;line-height:1;letter-spacing:1px;white-space:nowrap;color:#e9eef6}
+.pill{display:inline-block;padding:3px 12px 3px 14px;border:2px solid #6CF0B0;border-radius:999px;background:#0e2a33;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:16px;line-height:1.2;letter-spacing:2px;color:#6CF0B0;white-space:nowrap}
+.pill-red{border-color:#FF4D6D;background:#2a0b0b;color:#FF4D6D}
+.pill-grey{border-color:#6b7a90;background:#10151f;color:#c9d3e1}
+.tag{padding:2px 5px;border-radius:6px;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:12px;line-height:14px;letter-spacing:.5px;white-space:nowrap}
+.plate{align-self:flex-start;padding:2px 7px;background:#10151f;border:2px solid #0b0e13;border-radius:6px;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:13px;line-height:1.2;letter-spacing:2px;color:#c9d3e1}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;box-sizing:border-box;margin:0;padding:0 16px 4px;border:3px solid #0b0e13;border-radius:12px;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:24px;line-height:1;letter-spacing:2px;cursor:pointer;box-shadow:inset 0 -5px 0 rgba(0,0,0,.24);transition:transform .12s}
+.btn:active{transform:translateY(2px)}
+.btn:disabled{cursor:default;opacity:.5}
+.btn:focus-visible,.field:focus-visible,.key:focus-visible{outline:3px solid #ffffff;outline-offset:2px}
+.b-cyan{background:#6CF0B0;color:#07131a}
+.b-neutral{background:#2b3445;color:#e9eef6}
+.b-green{background:#43d15d;color:#07210e}
+.b-red{background:#ff3b30;color:#1a0503}
+.b-orange{background:#F07D0D;color:#1a0d02}
+.b-yellow{background:#ffd400;color:#1a1400}
+.field{box-sizing:border-box;height:52px;margin:0;padding:0 14px;background:#0b0f16;border:3px solid #0b0e13;border-radius:10px;color:#e9eef6;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:26px;letter-spacing:1px}
+.splash{margin:0;font-family:'Luckiest Guy','Lilita One',sans-serif;font-weight:400;color:#ffffff}
+.lilita{margin:0;font-family:'Lilita One',sans-serif;font-weight:400;color:#ffffff}
+.outlined{text-shadow:3px 0 0 #0b0e13,-3px 0 0 #0b0e13,0 3px 0 #0b0e13,0 -3px 0 #0b0e13,2px 2px 0 #0b0e13,-2px 2px 0 #0b0e13,2px -2px 0 #0b0e13,-2px -2px 0 #0b0e13,0 6px 0 #0b0e13}
+.c26{display:block;flex:none;width:26px;height:32px}
+.c36{display:block;flex:none;width:36px;height:45px}
+.c56{display:block;flex:none;width:56px;height:69px}
+.c96{display:block;flex:none;width:96px;height:119px}
+.c150{display:block;flex:none;width:150px;height:186px}
+.bar{height:26px;box-sizing:border-box;background:#1c2b20;border:3px solid #0b0e13;border-radius:6px;overflow:hidden}
+.bar-fill{height:100%;box-sizing:border-box;background:#43d15d;border-right:3px solid #0b0e13;border-top:4px solid #58f07a}
+.scanbar{position:absolute;left:0;right:0;bottom:0;box-sizing:border-box;padding:12px 16px 16px;background:#10151f;border-top:3px solid #0b0e13}
+.trow{display:flex;align-items:flex-start;gap:12px;padding:10px 0;border-top:2px solid #0b0e13}
+.tname{font-weight:700;font-size:18px;line-height:1.2;color:#e9eef6}
+.dot{flex:none;display:block;width:26px;height:26px;box-sizing:border-box;border-radius:50%;border:3px solid #6b7a90}
+.dot-done{background:#43d15d;border-color:#0b0e13}
+.dot-doing{border-color:#ffd400;border-width:4px;background:#2b2709}
+.blink{animation:blink 1s steps(2,jump-none) infinite}
+@keyframes blink{from{opacity:1}to{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.btn{transition:none}.blink{animation:none}}
+.game{flex:1;min-height:0;box-sizing:border-box;padding:0;overflow:hidden;background:#1a2130;border:3px solid #0b0e13;border-radius:16px}
+.game svg{display:block;width:100%;height:100%}
+.disc{display:flex;align-items:center;justify-content:center;flex:none;width:112px;height:112px;box-sizing:border-box;border-radius:50%;border:4px solid #0b0e13}
+.t-mono{font-family:'VT323',monospace}
+.t-cond{font-family:'Barlow Condensed',sans-serif;font-weight:800;letter-spacing:2px}
+</style>
+</helmet>
+<div class="sheet" style="width: 4260px; height: 888px">
+
+  <sc-for list="{{ games }}" as="g" hint-placeholder-count="6">
+    <div class="col">
+      <div class="cap">{{ g.cap }}</div>
+      <div class="ph">
+        <div class="row">
+          <button type="button" class="btn b-neutral" aria-label="Close the task" style="flex: none; width: 52px; min-height: 52px; padding: 0">
+            <svg viewBox="0 0 24 24" aria-hidden="true" style="width: 24px; height: 24px"><path d="M5 5 L19 19 M19 5 L5 19" stroke="#e9eef6" stroke-width="4" stroke-linecap="round" fill="none"></path></svg>
+          </button>
+          <div class="stack" style="align-items: flex-start; gap: 5px">
+            <h1 class="h2" style="font-size: 28px">{{ g.name }}</h1>
+            <span class="plate">{{ g.room }}</span>
+          </div>
+        </div>
+        <div class="game">
+          <sc-if value="{{ g.isHeat }}" hint-placeholder-val="{{ true }}">
+            <svg viewBox="0 0 352 600" role="img" aria-label="A heating control: a tall gauge with a green band and a slider just below it">
+              <rect x="26" y="30" width="300" height="540" rx="18" fill="#232b3a" stroke="#0b0e13" stroke-width="6"></rect>
+              <rect x="50" y="52" width="252" height="70" rx="10" fill="#0b1a24" stroke="#0b0e13" stroke-width="5"></rect>
+              <text class="t-mono" x="176" y="100" text-anchor="middle" font-size="44" fill="#ffd400">19.5 °C</text>
+              <rect x="96" y="150" width="56" height="380" rx="28" fill="#10151f" stroke="#0b0e13" stroke-width="6"></rect>
+              <rect x="99" y="224" width="50" height="54" fill="#1f8f3a"></rect>
+              <path d="M96 224 H152 M96 278 H152" stroke="#58f07a" stroke-width="4" fill="none"></path>
+              <path d="M124 330 V500" stroke="#FF4D6D" stroke-width="22" stroke-linecap="round" fill="none"></path>
+              <circle cx="124" cy="504" r="20" fill="#FF4D6D"></circle>
+              <rect x="96" y="150" width="56" height="380" rx="28" fill="none" stroke="#0b0e13" stroke-width="6"></rect>
+              <path d="M166 180 H186 M166 251 H196 M166 322 H186 M166 393 H186 M166 464 H186" stroke="#6b7a90" stroke-width="5" stroke-linecap="round" fill="none"></path>
+              <text class="t-cond" x="206" y="258" font-size="20" fill="#58f07a">TARGET</text>
+              <rect x="212" y="302" width="92" height="56" rx="14" fill="#c9d3e1" stroke="#0b0e13" stroke-width="6"></rect>
+              <path d="M240 320 V340 M258 320 V340 M276 320 V340" stroke="#0b0e13" stroke-width="5" stroke-linecap="round" fill="none"></path>
+              <path d="M258 284 V262 M246 274 L258 260 L270 274" stroke="#6CF0B0" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>
+              <circle cx="230" cy="500" r="10" fill="#1f3a26" stroke="#0b0e13" stroke-width="4"></circle>
+              <circle cx="258" cy="500" r="10" fill="#1f3a26" stroke="#0b0e13" stroke-width="4"></circle>
+              <circle cx="286" cy="500" r="10" fill="#1f3a26" stroke="#0b0e13" stroke-width="4"></circle>
+            </svg>
+          </sc-if>
+          <sc-if value="{{ g.isSort }}" hint-placeholder-val="{{ false }}">
+            <svg viewBox="0 0 352 600" role="img" aria-label="Four shelves with signs and four crates; one crate is on its shelf and one is being dragged">
+              <rect x="0" y="0" width="352" height="600" fill="#232b3a"></rect>
+              <rect x="11" y="56" width="76" height="150" rx="10" fill="#10151f" stroke="#0b0e13" stroke-width="5"></rect>
+              <circle cx="49" cy="86" r="13" fill="none" stroke="#e9eef6" stroke-width="4"></circle>
+              <path d="M11 112 H87" stroke="#0b0e13" stroke-width="5" fill="none"></path>
+              <rect x="96" y="56" width="76" height="150" rx="10" fill="#10151f" stroke="#0b0e13" stroke-width="5"></rect>
+              <path d="M134 71 L149 97 L119 97 Z" fill="none" stroke="#e9eef6" stroke-width="4" stroke-linejoin="round"></path>
+              <path d="M96 112 H172" stroke="#0b0e13" stroke-width="5" fill="none"></path>
+              <rect x="181" y="56" width="76" height="150" rx="10" fill="#10151f" stroke="#0b0e13" stroke-width="5"></rect>
+              <rect x="207" y="74" width="24" height="24" fill="none" stroke="#e9eef6" stroke-width="4" stroke-linejoin="round"></rect>
+              <path d="M181 112 H257" stroke="#0b0e13" stroke-width="5" fill="none"></path>
+              <rect x="266" y="56" width="76" height="150" rx="10" fill="#10151f" stroke="#0b0e13" stroke-width="5"></rect>
+              <path d="M304 70 L320 86 L304 102 L288 86 Z" fill="none" stroke="#e9eef6" stroke-width="4" stroke-linejoin="round"></path>
+              <path d="M266 112 H342" stroke="#0b0e13" stroke-width="5" fill="none"></path>
+              <rect x="17" y="132" width="64" height="64" rx="8" fill="#c98a4b" stroke="#0b0e13" stroke-width="5"></rect><path d="M20 146 H78 M20 182 H78" stroke="#9A6B43" stroke-width="4" fill="none"></path><circle cx="49" cy="164" r="13" fill="none" stroke="#0b0e13" stroke-width="5"></circle>
+              <path d="M14 520 H338" stroke="#4e5a6c" stroke-width="10" stroke-linecap="round" fill="none"></path>
+              <rect x="38" y="448" width="64" height="64" rx="8" fill="#c98a4b" stroke="#0b0e13" stroke-width="5"></rect><path d="M41 462 H99 M41 498 H99" stroke="#9A6B43" stroke-width="4" fill="none"></path><path d="M70 465 L85 491 L55 491 Z" fill="none" stroke="#0b0e13" stroke-width="5" stroke-linejoin="round"></path>
+              <rect x="144" y="448" width="64" height="64" rx="8" fill="#c98a4b" stroke="#0b0e13" stroke-width="5"></rect><path d="M147 462 H205 M147 498 H205" stroke="#9A6B43" stroke-width="4" fill="none"></path><path d="M176 464 L192 480 L176 496 L160 480 Z" fill="none" stroke="#0b0e13" stroke-width="5" stroke-linejoin="round"></path>
+              <path d="M270 458 C262 400 236 360 222 330" fill="none" stroke="#e9eef6" stroke-width="3" stroke-dasharray="3 9" stroke-linecap="round" opacity="0.7"></path>
+              <circle cx="212" cy="300" r="52" fill="none" stroke="#ffffff" stroke-width="4" opacity="0.8"></circle>
+              <rect x="180" y="268" width="64" height="64" rx="8" fill="#c98a4b" stroke="#0b0e13" stroke-width="5"></rect><path d="M183 282 H241 M183 318 H241" stroke="#9A6B43" stroke-width="4" fill="none"></path><rect x="200" y="288" width="24" height="24" fill="none" stroke="#0b0e13" stroke-width="5" stroke-linejoin="round"></rect>
+            </svg>
+          </sc-if>
+          <sc-if value="{{ g.isParcel }}" hint-placeholder-val="{{ false }}">
+            <svg viewBox="0 0 352 600" role="img" aria-label="A cardboard box being filled, with a progress bar at 42 percent">
+              <rect x="150" y="70" width="26" height="30" rx="4" fill="#e9eef6" stroke="#0b0e13" stroke-width="4" transform="rotate(-12 163 85)"></rect>
+              <rect x="186" y="96" width="24" height="24" rx="12" fill="#F06CB4" stroke="#0b0e13" stroke-width="4"></rect>
+              <path d="M96 160 L62 128 L150 128 L176 160 Z" fill="#b97a3f" stroke="#0b0e13" stroke-width="6" stroke-linejoin="round"></path>
+              <path d="M256 160 L290 128 L202 128 L176 160 Z" fill="#b97a3f" stroke="#0b0e13" stroke-width="6" stroke-linejoin="round"></path>
+              <rect x="96" y="160" width="160" height="104" rx="6" fill="#c98a4b" stroke="#0b0e13" stroke-width="6"></rect>
+              <rect x="164" y="160" width="24" height="46" fill="#e9eef6" stroke="#0b0e13" stroke-width="4"></rect>
+              <text class="t-cond" x="176" y="296" text-anchor="middle" font-size="19" fill="#c9d3e1">DELIVER TO: HALL</text>
+              <rect x="30" y="330" width="292" height="40" rx="8" fill="#1c2b20" stroke="#0b0e13" stroke-width="5"></rect>
+              <rect x="33" y="333" width="122" height="34" rx="5" fill="#43d15d"></rect>
+              <rect x="33" y="333" width="122" height="6" fill="#58f07a"></rect>
+              <text class="t-mono" x="176" y="420" text-anchor="middle" font-size="44" fill="#ffd400">42%</text>
+              <text class="t-mono" x="176" y="456" text-anchor="middle" font-size="24" fill="#a9b4c3">ABOUT 5 s LEFT</text>
+              <rect x="56" y="496" width="240" height="60" rx="12" fill="#2b3445" stroke="#0b0e13" stroke-width="5"></rect>
+              <text class="t-cond" x="176" y="535" text-anchor="middle" font-size="26" fill="#a9b4c3">PACKING</text>
+            </svg>
+          </sc-if>
+          <sc-if value="{{ g.isWater }}" hint-placeholder-val="{{ false }}">
+            <svg viewBox="0 0 352 600" role="img" aria-label="A watering can two thirds full under a tap, and a large button to hold">
+              <rect x="112" y="60" width="64" height="34" rx="8" fill="#4e5a6c" stroke="#0b0e13" stroke-width="6"></rect>
+              <rect x="132" y="94" width="24" height="30" fill="#4e5a6c" stroke="#0b0e13" stroke-width="6"></rect>
+              <path d="M66 300 C14 300 14 440 66 440" fill="none" stroke="#0b0e13" stroke-width="20" stroke-linecap="round"></path>
+              <path d="M66 300 C14 300 14 440 66 440" fill="none" stroke="#4e5a6c" stroke-width="9" stroke-linecap="round"></path>
+              <path d="M216 400 L216 344 L292 232 L318 250 Z" fill="#4e5a6c" stroke="#0b0e13" stroke-width="6" stroke-linejoin="round"></path>
+              <circle cx="308" cy="236" r="18" fill="#6b7a90" stroke="#0b0e13" stroke-width="6"></circle>
+              <rect x="62" y="236" width="158" height="286" rx="20" fill="#232b3a"></rect>
+              <rect x="139" y="124" width="10" height="210" fill="#5db4ff"></rect>
+              <path d="M66 334 Q104 320 142 334 T216 334 V500 Q216 518 198 518 H84 Q66 518 66 500 Z" fill="#3D7BF2"></path>
+              <path d="M66 334 Q104 320 142 334 T216 334" fill="none" stroke="#a9d4ff" stroke-width="5"></path>
+              <rect x="62" y="236" width="158" height="286" rx="20" fill="none" stroke="#0b0e13" stroke-width="7"></rect>
+              <text class="t-mono" x="141" y="446" text-anchor="middle" font-size="46" fill="#ffffff">66%</text>
+              <circle cx="286" cy="470" r="52" fill="#1b4f9c" stroke="#0b0e13" stroke-width="7"></circle>
+              <circle cx="286" cy="460" r="44" fill="#5db4ff" stroke="#0b0e13" stroke-width="6"></circle>
+              <text class="t-cond" x="286" y="469" text-anchor="middle" font-size="24" fill="#06203f">HOLD</text>
+            </svg>
+          </sc-if>
+          <sc-if value="{{ g.isSparks }}" hint-placeholder-val="{{ false }}">
+            <svg viewBox="0 0 352 600" role="img" aria-label="A dark panel with drifting sparks; one is being tapped">
+              <rect x="0" y="0" width="352" height="600" fill="#10142e"></rect>
+              <path d="M0 150 C120 100 210 230 352 170 M0 400 C110 450 240 340 352 420" stroke="#1f2a5e" stroke-width="7" fill="none" stroke-linecap="round"></path>
+              <path d="M70 94 Q70 120 96 120 Q70 120 70 146 Q70 120 44 120 Q70 120 70 94 Z" fill="#ffd400" stroke="#0b0e13" stroke-width="5" stroke-linejoin="round"></path>
+              <path d="M268 68 Q268 88 288 88 Q268 88 268 108 Q268 88 248 88 Q268 88 268 68 Z" fill="#ffd400" stroke="#0b0e13" stroke-width="5" stroke-linejoin="round"></path>
+              <path d="M96 410 Q96 440 126 440 Q96 440 96 470 Q96 440 66 440 Q96 440 96 410 Z" fill="#ffd400" stroke="#0b0e13" stroke-width="5" stroke-linejoin="round"></path>
+              <path d="M282 464 Q282 486 304 486 Q282 486 282 508 Q282 486 260 486 Q282 486 282 464 Z" fill="#ffd400" stroke="#0b0e13" stroke-width="5" stroke-linejoin="round"></path>
+              <path d="M170 232 Q170 250 188 250 Q170 250 170 268 Q170 250 152 250 Q170 250 170 232 Z" fill="#ffd400" stroke="#0b0e13" stroke-width="5" stroke-linejoin="round"></path>
+              <path d="M220 296 Q220 330 254 330 Q220 330 220 364 Q220 330 186 330 Q220 330 220 296 Z" fill="#ffffff" stroke="#0b0e13" stroke-width="5" stroke-linejoin="round"></path>
+              <circle cx="220" cy="330" r="50" fill="none" stroke="#ffffff" stroke-width="4" opacity="0.85"></circle>
+              <path d="M220 262 V246 M220 398 V414 M152 330 H136 M288 330 H304" stroke="#ffffff" stroke-width="4" stroke-linecap="round" fill="none" opacity="0.85"></path>
+              <text class="t-mono" x="16" y="38" font-size="28" fill="#ffd400">CAUGHT: 7 / 12</text>
+            </svg>
+          </sc-if>
+          <sc-if value="{{ g.isSignal }}" hint-placeholder-val="{{ false }}">
+            <svg viewBox="0 0 352 600" role="img" aria-label="Six round lamps in a ring with one lit, and five progress lights">
+              <rect x="0" y="0" width="352" height="600" fill="#1a2130"></rect>
+              <circle cx="96" cy="56" r="11" fill="#58f07a" stroke="#0b0e13" stroke-width="4"></circle>
+              <circle cx="136" cy="56" r="11" fill="#58f07a" stroke="#0b0e13" stroke-width="4"></circle>
+              <circle cx="176" cy="56" r="11" fill="#1f3a26" stroke="#0b0e13" stroke-width="4"></circle>
+              <circle cx="216" cy="56" r="11" fill="#1f3a26" stroke="#0b0e13" stroke-width="4"></circle>
+              <circle cx="256" cy="56" r="11" fill="#1f3a26" stroke="#0b0e13" stroke-width="4"></circle>
+              <circle cx="176" cy="196" r="46" fill="#2b3445" stroke="#0b0e13" stroke-width="6"></circle>
+              <circle cx="164" cy="182" r="9" fill="#3b4559"></circle>
+              <circle cx="280" cy="256" r="46" fill="#6CF0B0" stroke="#0b0e13" stroke-width="6"></circle>
+              <circle cx="280" cy="256" r="58" fill="none" stroke="#6CF0B0" stroke-width="4" opacity="0.6"></circle>
+              <circle cx="280" cy="376" r="46" fill="#2b3445" stroke="#0b0e13" stroke-width="6"></circle>
+              <circle cx="268" cy="362" r="9" fill="#3b4559"></circle>
+              <circle cx="176" cy="436" r="46" fill="#2b3445" stroke="#0b0e13" stroke-width="6"></circle>
+              <circle cx="164" cy="422" r="9" fill="#3b4559"></circle>
+              <circle cx="72" cy="376" r="46" fill="#2b3445" stroke="#0b0e13" stroke-width="6"></circle>
+              <circle cx="60" cy="362" r="9" fill="#3b4559"></circle>
+              <circle cx="72" cy="256" r="46" fill="#2b3445" stroke="#0b0e13" stroke-width="6"></circle>
+              <circle cx="60" cy="242" r="9" fill="#3b4559"></circle>
+              <rect x="86" y="520" width="180" height="52" rx="12" fill="#2b3445" stroke="#0b0e13" stroke-width="5"></rect>
+              <text class="t-cond" x="176" y="555" text-anchor="middle" font-size="26" fill="#ffd400">WATCH</text>
+            </svg>
+          </sc-if>
+        </div>
+        <p class="p" style="text-align: center">{{ g.hint }}</p>
+      </div>
+    </div>
+  </sc-for>
+
+  <div class="col">
+    <div class="cap">7 · TASK COMPLETE</div>
+    <div class="ph mid" style="justify-content: center; gap: 18px; padding: 24px 20px">
+      <div class="disc" style="background: #1f8f3a">
+        <svg viewBox="0 0 48 48" aria-hidden="true" style="width: 72px; height: 72px">
+          <path d="M10 25 L20 35 L38 13" fill="none" stroke="#0b0e13" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"></path>
+          <path d="M10 25 L20 35 L38 13" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"></path>
+        </svg>
+      </div>
+      <h1 class="splash outlined" style="font-size: 52px; line-height: 1.05; color: #58f07a"><span style="display: block">TASK</span> <span style="display: block">COMPLETE!</span></h1>
+      <div class="stack" style="align-self: stretch; gap: 6px">
+        <span class="lbl">TOTAL TASKS COMPLETED</span>
+        <div class="bar"><div class="bar-fill" style="width: 62%"></div></div>
+      </div>
+      <p class="sm">Closes by itself after a moment.</p>
+    </div>
+  </div>
+
+  <sc-for list="{{ results }}" as="r" hint-placeholder-count="3">
+    <div class="col">
+      <div class="cap">{{ r.cap }}</div>
+      <div class="ph mid" style="justify-content: center; gap: 18px; padding: 24px 20px; background: {{r.bg}}">
+        <div class="disc" style="background: {{r.disc}}">
+          <sc-if value="{{ r.isDash }}" hint-placeholder-val="{{ true }}">
+            <svg viewBox="0 0 48 48" aria-hidden="true" style="width: 72px; height: 72px">
+              <path d="M12 24 H36" fill="none" stroke="#0b0e13" stroke-width="12" stroke-linecap="round"></path>
+              <path d="M12 24 H36" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round"></path>
+            </svg>
+          </sc-if>
+          <sc-if value="{{ r.isOrder }}" hint-placeholder-val="{{ false }}">
+            <svg viewBox="0 0 48 48" aria-hidden="true" style="width: 72px; height: 72px">
+              <circle cx="14" cy="24" r="9" fill="#ffffff" stroke="#0b0e13" stroke-width="4"></circle>
+              <circle cx="36" cy="24" r="9" fill="#6b7a90" stroke="#0b0e13" stroke-width="4"></circle>
+              <text class="t-cond" x="14" y="29" text-anchor="middle" font-size="14" fill="#0b0e13" style="letter-spacing: 0">1</text>
+              <text class="t-cond" x="36" y="29" text-anchor="middle" font-size="14" fill="#0b0e13" style="letter-spacing: 0">2</text>
+            </svg>
+          </sc-if>
+          <sc-if value="{{ r.isCross }}" hint-placeholder-val="{{ false }}">
+            <svg viewBox="0 0 48 48" aria-hidden="true" style="width: 72px; height: 72px">
+              <path d="M13 13 L35 35 M35 13 L13 35" fill="none" stroke="#0b0e13" stroke-width="13" stroke-linecap="round"></path>
+              <path d="M13 13 L35 35 M35 13 L13 35" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round"></path>
+            </svg>
+          </sc-if>
+        </div>
+        <h1 class="lilita outlined" style="font-size: 38px; line-height: 1.1; text-wrap: balance; color: {{r.ink}}">{{ r.title }}</h1>
+        <p class="p" style="font-size: 19px">{{ r.body }}</p>
+        <button type="button" class="btn b-neutral" style="margin-top: 8px">OK</button>
+      </div>
+    </div>
+  </sc-for>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":4260,"height":888}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const defs = [
+      ['heat', '1 · SET THE HEATING', 'SET THE HEATING', 'LIVING ROOM', 'Drag the slider into the green band and hold it there.'],
+      ['sort', '2 · SORT THE CARGO', 'SORT THE CARGO', 'GARAGE', 'Drag each crate to the shelf with the same sign.'],
+      ['parcel', '3 · PACK A PARCEL (DELIVER IS THE SAME)', 'PACK A PARCEL', 'KITCHEN', 'Press the button and wait for the bar. Then deliver it in the HALL.'],
+      ['water', '4 · WATER THE PLANTS (BOTH HALVES)', 'FILL THE CAN', 'BATHROOM', 'Hold the button until the can is full. Letting go pauses.'],
+      ['sparks', '5 · CATCH THE SPARKS', 'CATCH THE SPARKS', 'FUSE BOX', 'Tap the sparks as they drift past. Catch 12.'],
+      ['signal', '6 · REPEAT THE SIGNAL', 'REPEAT THE SIGNAL', 'STUDY', 'Watch the lamps, then tap them in the same order. Five rounds.']
+    ];
+    const games = defs.map((d) => ({
+      cap: d[1], name: d[2], room: d[3], hint: d[4],
+      isHeat: d[0] === 'heat', isSort: d[0] === 'sort', isParcel: d[0] === 'parcel',
+      isWater: d[0] === 'water', isSparks: d[0] === 'sparks', isSignal: d[0] === 'signal'
+    }));
+    const results = [
+      { cap: '8 · NOT YOUR TASK', icon: 'dash', bg: '#0b0f16', disc: '#2b3445', ink: '#ffffff', title: 'NOT YOUR TASK',
+        body: 'This code is not on your list, or you already finished it.' },
+      { cap: '9 · THE OTHER HALF FIRST', icon: 'order', bg: '#0b0f16', disc: '#2b3445', ink: '#ffffff', title: 'NOT YET',
+        body: 'Pack the parcel in the KITCHEN first. Then come back here to deliver it.' },
+      { cap: '10 · BLOCKED BY SABOTAGE', icon: 'cross', bg: '#1e1405', disc: '#8a6d00', ink: '#ffd400', title: 'COMMS SABOTAGED',
+        body: 'You can not start a new task until comms are fixed at the Comms station.' }
+    ].map((r) => Object.assign(r, { isDash: r.icon === 'dash', isOrder: r.icon === 'order', isCross: r.icon === 'cross' }));
+    return { games: games, results: results };
+  }
+}
+</script>
+</body>
+</html>

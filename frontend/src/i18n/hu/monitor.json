@@ -1,0 +1,15 @@
+{
+  "title": "Biztonsági kamerák",
+  "security": "Biztonság",
+  "watch": "NÉZEM",
+  "watch_hint": "Koppints a NÉZEM gombra, hogy lásd a kamerákat",
+  "close": "Kamerák bezárása",
+  "cam": "KAM {n}",
+  "live": "Élő kép",
+  "signal_lost": "MEGSZAKADT A JEL",
+  "no_signal": "Nincs jel",
+  "cams_off": "Kamerák kikapcsolva",
+  "comms_down": "[NINCS KAPCSOLAT]",
+  "meeting": "Megbeszélés folyik",
+  "meeting_hint": "A kamerák a megbeszélés végéig ki vannak kapcsolva"
+}

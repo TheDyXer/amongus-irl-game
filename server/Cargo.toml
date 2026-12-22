@@ -1,0 +1,40 @@
+[package]
+name = "aui-server"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[dependencies]
+argon2 = "0.6"
+axum = { version = "0.8", features = ["ws"] }
+base64 = "0.23"
+bytes = "1"
+# Splits a WebSocket, so reading goes on while a slow client holds up the writing.
+futures-util = { version = "0.3", default-features = false, features = ["alloc", "sink"] }
+# Finds the phones: DroidCam announces itself over mDNS.
+mdns-sd = "0.23"
+rand = "0.10"
+# rustls: only for the push services. The phones speak plain HTTP.
+reqwest = { version = "0.13", default-features = false, features = ["rustls"] }
+# bundled: compiles SQLite in, so neither the PC nor the Docker image needs a system library.
+rusqlite = { version = "0.44", features = ["bundled"] }
+serde = { version = "1", features = ["derive"] }
+# A normal dependency since storage.rs keeps JSON values.
+serde_json = "1"
+sha2 = "0.11"
+tokio = { version = "1", features = ["full"] }
+tower-http = { version = "0.7", features = ["fs"] }
+tracing = "0.1"
+# No default features: colour codes would end up in the Docker log. tracing-log: mdns-sd uses `log`.
+tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt", "tracing-log"] }
+ts-rs = { version = "12", features = ["no-serde-warnings"] }
+# Its default features are the VAPID signature and serde for its types; only the first is needed.
+web-push-native = { version = "0.6", default-features = false, features = ["vapid"] }
+
+[dev-dependencies]
+fake-droidcam = { path = "../tools/fake-droidcam" }
+# No default features: they are for running cases in processes of their own.
+proptest = { version = "1.12", default-features = false, features = ["std"] }
+# The version that axum uses.
+tokio-tungstenite = "0.29"

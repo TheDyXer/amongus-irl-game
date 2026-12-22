@@ -1,0 +1,976 @@
+/* The game-master console (design/mockups/GM.dc.html): 240 px sidebar, panels in 3fr / 2fr columns.
+   Below 1100 px one column, screens first; below 720 px a phone, with the sidebar settings last.
+   The document has the phone's order. */
+
+.gm {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--c-bg);
+}
+
+.gm p,
+.gm-auth p {
+  margin: 0;
+}
+
+.gm-icon {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.gm-icon.is-accent {
+  color: var(--c-accent);
+}
+
+/* Sidebar: its top and its bottom share the first column, over one background. */
+.gm::before {
+  content: '';
+  grid-area: 1 / 1;
+  background: var(--c-panel);
+  border-right: 4px solid var(--c-ink);
+}
+
+.gm-side,
+.gm-side-foot {
+  grid-area: 1 / 1;
+  position: sticky;
+  display: flex;
+  flex-direction: column;
+  margin-right: 4px;
+}
+
+.gm-side {
+  top: 0;
+  align-self: start;
+  gap: 12px;
+  padding: 20px 20px 0;
+}
+
+.gm-brand {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-bottom: 8px;
+}
+
+.gm-brand-title {
+  color: #ffffff;
+  font-family: var(--f-title);
+  font-size: 29px;
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+
+.gm-brand-sub {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--c-muted);
+  font-size: 14px;
+  line-height: 18px;
+}
+
+.gm-brand-sub .gm-icon {
+  width: 16px;
+  height: 16px;
+}
+
+.gm-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.gm-nav-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 4px 14px;
+  background: var(--c-card-2);
+  border: var(--w-outline) solid var(--c-ink);
+  border-radius: var(--r-btn);
+  color: var(--c-text);
+  font-family: var(--f-ui);
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: 2px;
+  text-align: left;
+  text-transform: uppercase;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.gm-nav-btn[aria-current='page'] {
+  background: var(--c-accent);
+  color: var(--c-accent-ink);
+}
+
+.gm-nav-btn:disabled {
+  background: var(--c-panel);
+  color: var(--c-muted);
+  cursor: not-allowed;
+}
+
+.gm-nav-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.gm-nav-hint {
+  font-size: 13px;
+  letter-spacing: 1px;
+}
+
+.gm-side-foot {
+  bottom: 0;
+  align-self: end;
+  gap: 10px;
+  padding: 16px 20px 20px;
+}
+
+.gm-side-foot::before {
+  content: '';
+  margin-bottom: 6px;
+  border-top: 3px solid var(--c-card-2);
+}
+
+/* Too low for both parts: they scroll with the page, one under the other. */
+@media (min-width: 721px) and (max-height: 680px) {
+  .gm {
+    grid-template-rows: auto 1fr;
+  }
+
+  .gm::before,
+  .gm-main {
+    grid-row: 1 / 3;
+  }
+
+  .gm-side,
+  .gm-side-foot {
+    position: static;
+  }
+
+  .gm-side-foot {
+    grid-row: 2;
+    align-self: start;
+  }
+}
+
+.gm-side-foot .toggle,
+.gm-label {
+  color: var(--c-muted);
+  font-family: var(--f-ui);
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+/* Header */
+.gm-main {
+  grid-column: 2;
+  min-width: 0;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.gm-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.gm-head-title {
+  margin: 0 6px 0 0;
+  color: #ffffff;
+  font-family: var(--f-ui);
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+}
+
+.gm-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  padding: 2px 14px;
+  background: var(--c-card-2);
+  border: 2px solid var(--c-ink);
+  border-radius: 999px;
+  font-family: var(--f-ui);
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+
+.gm-chip .gm-icon {
+  width: 18px;
+  height: 18px;
+}
+
+.gm-chip.is-mono {
+  font-family: var(--f-mono);
+  font-size: 22px;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.gm-dot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  background: var(--c-bg);
+  border: 2px solid var(--c-muted);
+  border-radius: 50%;
+}
+
+.gm-dot.is-ok {
+  background: var(--c-green);
+  border-color: var(--c-ink);
+}
+
+.gm-dot.is-warn {
+  background: var(--c-amber);
+  border-color: var(--c-ink);
+}
+
+.gm-dot.is-danger {
+  background: var(--c-alert);
+  border-color: var(--c-ink);
+}
+
+.gm-lamp,
+.cam-rec-dot {
+  width: 10px;
+  height: 10px;
+  background: var(--c-alert);
+  border-radius: 50%;
+  animation: flash 0.9s steps(1) infinite;
+}
+
+.gm-version {
+  color: var(--c-muted);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* Panels */
+.gm-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  align-items: start;
+  gap: 16px;
+}
+
+.gm-col {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.gm-col.is-right {
+  grid-area: 1 / 2;
+}
+
+.gm-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.gm-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.gm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.gm-list {
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  list-style: none;
+}
+
+.gm-row,
+.notice,
+.gm-toast {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  background: var(--c-card);
+  border: var(--w-outline) solid var(--c-ink);
+  border-radius: var(--r-btn);
+}
+
+.gm-row-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.gm-row-name {
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 19px;
+  overflow-wrap: anywhere;
+}
+
+.gm-meta,
+.gm-empty {
+  color: var(--c-muted);
+  font-size: 14px;
+  line-height: 18px;
+  overflow-wrap: anywhere;
+}
+
+.gm-text {
+  color: var(--c-text-3);
+  font-size: 15px;
+  line-height: 20px;
+}
+
+.gm-warn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  color: var(--c-amber);
+  font-size: 14px;
+  line-height: 18px;
+}
+
+.gm-field-error {
+  flex-basis: 100%;
+  color: #ff7a72;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 19px;
+}
+
+/* Fields: 36 px high on the sheet, 44 px here for fingers. */
+.gm-field-row {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.gm-field-row .gm-label {
+  flex: none;
+  max-width: 45%;
+}
+
+.gm-field {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 10px;
+  background: var(--c-bg);
+  border: 2px solid var(--c-steel);
+  border-radius: 8px;
+  color: var(--c-text);
+  font-size: 16px;
+}
+
+.gm-stack > .gm-field {
+  flex: none;
+}
+
+.gm-field.is-mono {
+  font-family: var(--f-mono);
+  font-size: 22px;
+}
+
+.gm-field.is-plate {
+  font-family: var(--f-ui);
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.gm-field::placeholder {
+  color: #7f8a9b;
+  opacity: 1;
+}
+
+.gm-inline-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.gm-inline-form .gm-field-row {
+  flex-basis: 180px;
+}
+
+.gm-inline-form .gm-field-row.is-narrow {
+  flex: 0 1 150px;
+}
+
+.gm-icon-btn {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-left: auto;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 8px;
+  color: var(--c-text-3);
+  cursor: pointer;
+}
+
+/* Cameras */
+.cam-grid {
+  display: grid;
+  /* Two columns while a card keeps the 256 px that the longest address needs, else one. */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(256px, 50% - 5px)), 1fr));
+  gap: 10px;
+}
+
+.cam {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 8px 10px;
+  background: var(--c-card);
+  border: var(--w-outline) solid var(--c-ink);
+  border-radius: 14px;
+}
+
+.cam-top {
+  display: flex;
+  gap: 10px;
+}
+
+.cam-thumb {
+  position: relative;
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 112px;
+  height: 63px;
+  overflow: hidden;
+  background: var(--c-space);
+  border: 2px solid var(--c-ink);
+  border-radius: 8px;
+}
+
+.cam-thumb.is-empty {
+  background: var(--c-bg);
+  border: 2px dashed #3a4558;
+}
+
+.cam-thumb .gm-icon {
+  width: 30px;
+  height: 30px;
+  color: var(--c-steel);
+  stroke-width: 2;
+}
+
+.cam-scan {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(0deg, rgb(0 0 0 / 0.22) 0 2px, rgb(0 0 0 / 0) 2px 4px);
+}
+
+.cam-rec,
+.cam-lost {
+  position: absolute;
+  background: var(--c-ink);
+  color: var(--c-text);
+  font-family: var(--f-mono);
+}
+
+.cam-rec {
+  left: 4px;
+  top: 4px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 5px;
+  border-radius: 4px;
+  font-size: 14px;
+  line-height: 15px;
+}
+
+.cam-rec-dot {
+  width: 6px;
+  height: 6px;
+}
+
+.cam-lost {
+  padding: 0 6px;
+  font-size: 17px;
+  line-height: 19px;
+  text-align: center;
+  animation: flash 0.9s steps(1) infinite;
+}
+
+.cam-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.cam-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px 8px;
+}
+
+.cam-title {
+  margin: 0;
+  color: #ffffff;
+  font-family: var(--f-ui);
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  white-space: nowrap;
+}
+
+.cam-head .pill {
+  min-height: 22px;
+  padding: 1px 8px;
+  font-size: 13px;
+  letter-spacing: 1px;
+  white-space: normal; /* the longest Hungarian status is wider than the narrowest card */
+}
+
+.cam-device {
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cam-pre {
+  color: var(--c-muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.cam-ip {
+  overflow-wrap: anywhere;
+  color: var(--c-text-2);
+  font-family: var(--f-mono);
+  font-size: 18px;
+  line-height: 18px;
+}
+
+.cam-facts {
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--c-text-3);
+  font-size: 13px;
+  line-height: 16px;
+  list-style: none;
+}
+
+.cam-facts .is-ok {
+  color: var(--c-green-2);
+}
+
+.cam-facts .is-warn {
+  color: var(--c-amber);
+}
+
+.cam .btn {
+  padding: 8px 12px;
+  font-size: 16px;
+  letter-spacing: 1px;
+}
+
+.cam > .gm-field-row {
+  flex: none;
+  margin-top: auto;
+}
+
+/* Phones */
+.phone {
+  flex-wrap: wrap;
+}
+
+.phone .gm-row-main {
+  flex-basis: 170px;
+}
+
+/* Screens */
+.screen {
+  background: var(--c-card);
+  border: var(--w-outline) solid var(--c-ink);
+  border-radius: var(--r-btn);
+}
+
+.screen summary {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto auto 18px;
+  align-items: center;
+  column-gap: 10px;
+  min-height: 44px;
+  padding: 3px 10px;
+  border-radius: 9px;
+  list-style: none;
+  cursor: pointer;
+}
+
+.screen summary::-webkit-details-marker {
+  display: none;
+}
+
+.screen summary > .gm-icon {
+  width: 24px;
+  height: 24px;
+  color: var(--c-text-3);
+}
+
+.screen summary > .screen-chevron {
+  width: 18px;
+  height: 18px;
+  transition: transform 0.12s ease-out;
+}
+
+.screen[open] .screen-chevron {
+  transform: rotate(180deg);
+}
+
+.screen-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.screen-name {
+  overflow: hidden;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 19px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.screen-mode {
+  color: var(--c-text-3);
+  font-family: var(--f-mono);
+  font-size: 17px;
+  line-height: 16px;
+}
+
+.screen-view {
+  padding: 3px 9px;
+  background: var(--c-card-2);
+  border: 2px solid var(--c-ink);
+  border-radius: 999px;
+  font-family: var(--f-ui);
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.screen-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--c-green-2);
+  font-size: 14px;
+  font-weight: 700;
+  text-transform: lowercase;
+}
+
+.screen.is-offline summary > *,
+.screen.is-offline .screen-state {
+  color: var(--c-muted);
+}
+
+.screen-edit {
+  padding: 8px 10px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* A screen that waits for the GM */
+.pending {
+  position: relative;
+  padding: 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--c-card);
+  border-radius: 14px;
+}
+
+.pending::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 3px dashed var(--c-accent);
+  border-radius: inherit;
+  pointer-events: none;
+  animation: pending-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes pending-pulse {
+  50% {
+    opacity: 0.4;
+  }
+}
+
+.pending-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.pending-title {
+  margin: 0;
+  color: #ffffff;
+  font-family: var(--f-ui);
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 19px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.pending-code {
+  flex: none;
+  color: var(--c-accent);
+  font-family: var(--f-mono);
+  font-size: 44px;
+  line-height: 40px;
+  letter-spacing: 6px;
+}
+
+.pending-buttons {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.pending-buttons .btn {
+  padding: 8px 4px;
+  font-size: 15px;
+  letter-spacing: 1px;
+}
+
+.pending-reject {
+  grid-column: 3;
+}
+
+/* Notices and toasts */
+.notice > div {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.notice.is-warn > .gm-icon,
+.gm-toast.is-alert > .gm-icon {
+  color: var(--c-amber);
+}
+
+.gm-toasts {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 10;
+  width: min(380px, calc(100vw - 32px));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.gm-toast {
+  background: var(--c-card-2);
+  animation: popin 0.16s ease-out;
+}
+
+.gm-toast p {
+  overflow-wrap: anywhere;
+}
+
+/* Login and first setup */
+.gm-auth {
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 24px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+}
+
+.gm-auth-title {
+  margin: 0;
+  font-size: clamp(40px, 9vmin, 72px);
+  letter-spacing: 3px;
+}
+
+.gm-auth .panel {
+  width: min(400px, 100%);
+}
+
+.gm-field.is-pin {
+  min-height: 56px;
+  font-size: 40px;
+  letter-spacing: 8px;
+  text-align: center;
+}
+
+.gm-pad {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.gm-pad .btn {
+  padding: 8px;
+}
+
+@media (max-width: 1100px) {
+  .gm-cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .gm-col.is-right {
+    grid-area: auto;
+  }
+}
+
+@media (max-width: 720px) {
+  .gm {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 12px;
+  }
+
+  .gm::before {
+    content: none;
+  }
+
+  .gm-side,
+  .gm-side-foot {
+    position: static;
+    align-self: auto;
+    margin: 0;
+    padding: 0;
+  }
+
+  .gm-brand {
+    padding: 0;
+  }
+
+  .gm-nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .gm-nav-btn {
+    gap: 8px;
+    padding: 4px 10px;
+    font-size: 17px;
+    letter-spacing: 1px;
+  }
+
+  .gm-main {
+    padding: 0;
+  }
+
+  .gm .panel {
+    padding: 10px;
+  }
+
+  .cam-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* The longest Hungarian labels do not fit their half of the smallest phones otherwise. */
+@media (max-width: 359px) {
+  .gm-nav-btn {
+    font-size: 15px;
+    letter-spacing: 0.5px;
+  }
+}
+
+/* A narrow panel (a phone, or the right column of a small laptop): the view goes under the name. */
+@media (max-width: 720px), (min-width: 1101px) and (max-width: 1439px) {
+  .screen summary {
+    grid-template-columns: 24px minmax(0, 1fr) auto 18px;
+    row-gap: 4px;
+    padding-block: 6px;
+  }
+
+  .screen-view {
+    grid-area: 2 / 2 / 3 / 5;
+    justify-self: start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gm-lamp,
+  .cam-rec-dot,
+  .cam-lost,
+  .pending::before,
+  .gm-toast {
+    animation: none;
+  }
+
+  .screen-chevron {
+    transition: none;
+  }
+}

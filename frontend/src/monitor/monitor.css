@@ -1,0 +1,175 @@
+/* The monitor of design/mockups/Main.dc.html. --u is one pixel of the 1280 × 720 sheet. */
+:root {
+  --u: min(calc(100vw / 1280), calc(100vh / 720));
+}
+
+@media (orientation: portrait) {
+  :root {
+    --u: calc(100vw / 800);
+  }
+}
+
+.monitor {
+  position: relative;
+  flex: none;
+  width: calc(1100 * var(--u));
+  height: calc(646 * var(--u));
+  background: var(--c-steel);
+  border: max(4px, calc(7 * var(--u))) solid var(--c-ink);
+  border-radius: calc(30 * var(--u));
+  box-shadow:
+    inset 0 calc(8 * var(--u)) 0 #66758b,
+    inset 0 calc(-10 * var(--u)) 0 #3a4454;
+}
+
+.monitor__lamp {
+  position: absolute;
+  left: 50%;
+  top: calc(4 * var(--u));
+  width: calc(24 * var(--u));
+  height: calc(24 * var(--u));
+  margin-left: calc(-12 * var(--u));
+  overflow: hidden;
+  background: #4a1414;
+  border: calc(3 * var(--u)) solid var(--c-ink);
+  border-radius: 50%;
+}
+
+.monitor__lamp--on::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--c-alert);
+  animation: flash 1s steps(1) infinite;
+}
+
+.monitor__grid,
+.monitor__screen {
+  position: absolute;
+  inset: calc(30 * var(--u)) calc(26 * var(--u)) calc(26 * var(--u));
+}
+
+.monitor__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: calc(16 * var(--u));
+}
+
+.feed,
+.monitor__screen {
+  overflow: hidden;
+  background: #000000;
+  border: max(3px, calc(5 * var(--u))) solid var(--c-ink);
+  border-radius: calc(10 * var(--u));
+}
+
+.monitor__screen--dark {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px;
+  background: #05070a;
+  text-align: center;
+}
+
+.monitor__screen .monitor__notice {
+  padding: max(8px, calc(12 * var(--u))) max(16px, calc(28 * var(--u)));
+  font-size: max(22px, calc(44 * var(--u)));
+  white-space: normal;
+  letter-spacing: calc(6 * var(--u));
+}
+
+.monitor__meeting {
+  color: var(--c-text);
+  font-family: var(--f-ui);
+  font-size: max(24px, calc(60 * var(--u)));
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: calc(6 * var(--u));
+  text-transform: uppercase;
+}
+
+.monitor__clock {
+  color: var(--c-accent);
+  font-family: var(--f-mono);
+  font-size: calc(110 * var(--u));
+  line-height: 1;
+}
+
+.monitor__hint {
+  color: var(--c-muted);
+  font-size: max(16px, calc(24 * var(--u)));
+}
+
+.feed {
+  position: relative;
+}
+
+.feed__scan {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(0deg, rgb(0 0 0 / 0.22) 0 2px, rgb(0 0 0 / 0) 2px 4px);
+}
+
+.feed__centre {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.feed__message {
+  padding: 8px max(8px, calc(16 * var(--u)));
+  background: var(--c-ink);
+  border-radius: 8px;
+  color: var(--c-text);
+  font-family: var(--f-mono);
+  font-size: max(20px, calc(46 * var(--u)));
+  line-height: 0.85;
+  text-align: center;
+  animation: flash 0.9s steps(1) infinite;
+}
+
+.feed__message--alert {
+  color: var(--c-alert);
+}
+
+.feed .feed__room {
+  position: absolute;
+  left: calc(10 * var(--u));
+  top: calc(10 * var(--u));
+  max-width: calc(100% - 20 * var(--u));
+  font-size: max(14px, calc(20 * var(--u)));
+}
+
+.feed__cam {
+  position: absolute;
+  left: calc(10 * var(--u));
+  bottom: calc(8 * var(--u));
+  padding: 8px 10px;
+  background: var(--c-ink);
+  border-radius: 6px;
+  color: #d6f5cf;
+  font-family: var(--f-mono);
+  font-size: max(16px, calc(24 * var(--u)));
+  line-height: 0.75;
+}
+
+/* Upright screens: a taller housing, so that a quarter of it still has the shape of a camera picture. */
+@media (orientation: portrait) {
+  .monitor {
+    width: calc(770 * var(--u));
+    height: calc(620 * var(--u));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .monitor__lamp--on::after,
+  .feed__message {
+    animation: none;
+  }
+}

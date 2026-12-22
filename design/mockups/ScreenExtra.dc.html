@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Big screens and the emergency station: other states</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&amp;family=Barlow:wght@500;700&amp;family=Luckiest+Guy&amp;family=Lilita+One&amp;family=VT323&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#05060d;font-family:'Barlow',sans-serif;color:#e9eef6}
+a{color:#6CF0B0}a:hover{color:#c9ffff}
+.sheet{display:flex;gap:40px;align-items:flex-start;background:#05060d}
+.col{flex:none;display:flex;flex-direction:column;gap:12px;width:390px}
+.cap{height:32px;overflow:hidden;white-space:nowrap;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:22px;line-height:32px;letter-spacing:2px;color:#a9b4c3}
+.ph{width:390px;height:844px;box-sizing:border-box;position:relative;overflow:hidden;box-shadow:0 0 0 2px #1f2733;padding:18px 16px;display:flex;flex-direction:column;gap:14px;background:#0b0f16;color:#e9eef6}
+.card{box-sizing:border-box;background:#141a24;border:3px solid #0b0e13;border-radius:16px;padding:14px 16px}
+.stack{display:flex;flex-direction:column;gap:10px}
+.row{display:flex;align-items:center;gap:12px}
+.mid{align-items:center;text-align:center}
+.push{margin-top:auto}
+.h2{margin:0;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:22px;line-height:1.1;letter-spacing:2px;color:#e9eef6}
+.lbl{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:15px;line-height:1.2;letter-spacing:2px;color:#d5dde8}
+.p{margin:0;font-weight:500;font-size:17px;line-height:1.35;color:#d5dde8;text-wrap:pretty}
+.sm{margin:0;font-weight:500;font-size:15px;line-height:1.35;color:#a9b4c3;text-wrap:pretty}
+.b{font-weight:700;color:#e9eef6}
+.mono{font-family:'VT323',monospace;font-weight:400}
+.timer{font-family:'VT323',monospace;font-weight:400;line-height:1;color:#ffd400}
+.name{margin:0;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:30px;line-height:1;letter-spacing:1px;color:#e9eef6}
+.pname{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:20px;line-height:1;letter-spacing:1px;white-space:nowrap;color:#e9eef6}
+.pill{display:inline-block;padding:3px 12px 3px 14px;border:2px solid #6CF0B0;border-radius:999px;background:#0e2a33;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:16px;line-height:1.2;letter-spacing:2px;color:#6CF0B0;white-space:nowrap}
+.pill-red{border-color:#FF4D6D;background:#2a0b0b;color:#FF4D6D}
+.pill-grey{border-color:#6b7a90;background:#10151f;color:#c9d3e1}
+.tag{padding:2px 5px;border-radius:6px;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:12px;line-height:14px;letter-spacing:.5px;white-space:nowrap}
+.plate{align-self:flex-start;padding:2px 7px;background:#10151f;border:2px solid #0b0e13;border-radius:6px;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:13px;line-height:1.2;letter-spacing:2px;color:#c9d3e1}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;box-sizing:border-box;margin:0;padding:0 16px 4px;border:3px solid #0b0e13;border-radius:12px;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:24px;line-height:1;letter-spacing:2px;cursor:pointer;box-shadow:inset 0 -5px 0 rgba(0,0,0,.24);transition:transform .12s}
+.btn:active{transform:translateY(2px)}
+.btn:disabled{cursor:default;opacity:.5}
+.btn:focus-visible,.field:focus-visible,.key:focus-visible{outline:3px solid #ffffff;outline-offset:2px}
+.b-cyan{background:#6CF0B0;color:#07131a}
+.b-neutral{background:#2b3445;color:#e9eef6}
+.b-green{background:#43d15d;color:#07210e}
+.b-red{background:#ff3b30;color:#1a0503}
+.b-orange{background:#F07D0D;color:#1a0d02}
+.b-yellow{background:#ffd400;color:#1a1400}
+.field{box-sizing:border-box;height:52px;margin:0;padding:0 14px;background:#0b0f16;border:3px solid #0b0e13;border-radius:10px;color:#e9eef6;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:26px;letter-spacing:1px}
+.splash{margin:0;font-family:'Luckiest Guy','Lilita One',sans-serif;font-weight:400;color:#ffffff}
+.lilita{margin:0;font-family:'Lilita One',sans-serif;font-weight:400;color:#ffffff}
+.outlined{text-shadow:3px 0 0 #0b0e13,-3px 0 0 #0b0e13,0 3px 0 #0b0e13,0 -3px 0 #0b0e13,2px 2px 0 #0b0e13,-2px 2px 0 #0b0e13,2px -2px 0 #0b0e13,-2px -2px 0 #0b0e13,0 6px 0 #0b0e13}
+.c26{display:block;flex:none;width:26px;height:32px}
+.c36{display:block;flex:none;width:36px;height:45px}
+.c56{display:block;flex:none;width:56px;height:69px}
+.c96{display:block;flex:none;width:96px;height:119px}
+.c150{display:block;flex:none;width:150px;height:186px}
+.bar{height:26px;box-sizing:border-box;background:#1c2b20;border:3px solid #0b0e13;border-radius:6px;overflow:hidden}
+.bar-fill{height:100%;box-sizing:border-box;background:#43d15d;border-right:3px solid #0b0e13;border-top:4px solid #58f07a}
+.scanbar{position:absolute;left:0;right:0;bottom:0;box-sizing:border-box;padding:12px 16px 16px;background:#10151f;border-top:3px solid #0b0e13}
+.trow{display:flex;align-items:flex-start;gap:12px;padding:10px 0;border-top:2px solid #0b0e13}
+.tname{font-weight:700;font-size:18px;line-height:1.2;color:#e9eef6}
+.dot{flex:none;display:block;width:26px;height:26px;box-sizing:border-box;border-radius:50%;border:3px solid #6b7a90}
+.dot-done{background:#43d15d;border-color:#0b0e13}
+.dot-doing{border-color:#ffd400;border-width:4px;background:#2b2709}
+.blink{animation:blink 1s steps(2,jump-none) infinite}
+@keyframes blink{from{opacity:1}to{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.btn{transition:none}.blink{animation:none}}
+.tv{width:1280px;height:720px;position:relative;overflow:hidden;background:#05060d;box-shadow:0 0 0 2px #1f2733}
+.lamp{animation:lamp 1s steps(1) infinite}
+@keyframes lamp{0%{background:#ffb020}50%{background:#4a3408}}
+@media (prefers-reduced-motion:reduce){.lamp{animation:none}}
+.stamp{display:block;font-family:'Barlow Condensed',sans-serif;font-weight:800;line-height:1.1;letter-spacing:4px;color:#FF4D6D;border:5px solid #FF4D6D;border-radius:10px;background:rgba(13,18,48,.6);white-space:nowrap}
+</style>
+</helmet>
+<div class="sheet" style="width: 4984px; height: 812px">
+
+  <sc-for list="{{ voteOuts }}" as="e" hint-placeholder-count="3">
+    <div class="col" style="width: 1280px">
+      <div class="cap">{{ e.cap }}</div>
+      <div class="tv" style="background: #0d1230">
+        <svg aria-hidden="true" viewBox="0 0 1280 720" style="position: absolute; left: 0; top: 0; width: 1280px; height: 720px">
+          <ellipse cx="640" cy="282" rx="190" ry="44" fill="#18205a" stroke="#ffd400" stroke-width="5" stroke-dasharray="18 12"></ellipse>
+        </svg>
+        <sc-if value="{{ e.hasCrew }}" hint-placeholder-val="{{ true }}">
+          <span class="c150" style="position: absolute; left: 565px; top: 96px"><dc-import name="Crew" c="{{ e.c }}" s="{{ e.s }}" w="150" hint-size="150px,186px"></dc-import></span>
+          <span class="stamp" style="position: absolute; left: 508px; top: 168px; padding: 2px 18px; font-size: 52px; transform: rotate(-10deg)">VOTED OUT</span>
+        </sc-if>
+        <p style="position: absolute; left: 0; right: 0; top: 340px; margin: 0; text-align: center; font-weight: 700; font-size: 54px; line-height: 1.2; color: #ffffff">{{ e.line1 }}</p>
+        <p style="position: absolute; left: 0; right: 0; top: 430px; margin: 0; text-align: center; font-weight: 500; font-size: 32px; line-height: 1.2; color: #c9d3e1">{{ e.line2 }}</p>
+      </div>
+    </div>
+  </sc-for>
+
+  <div class="col" style="width: 1024px">
+    <div class="cap">4 · EMERGENCY STATION: COOLING DOWN (after the start and after every meeting)</div>
+    <div style="width: 1024px; height: 768px; position: relative; overflow: hidden; background: #2c3440; box-shadow: 0 0 0 2px #1f2733">
+      <div style="position: absolute; left: 0; top: 512px; width: 1024px; height: 256px; background: #4b5663"></div>
+      <svg viewBox="0 0 1024 256" aria-hidden="true" style="position: absolute; left: 0; top: 512px; width: 1024px; height: 256px">
+        <path d="M0 64 H1024 M0 150 H1024 M180 0 L-22 256 M380 0 L300 256 M644 0 L724 256 M844 0 L1046 256" stroke="#414b57" stroke-width="4" fill="none"></path>
+      </svg>
+      <div style="position: absolute; left: 0; top: 504px; width: 1024px; height: 14px; background: #1c232c"></div>
+      <h1 style="position: absolute; left: 40px; top: 36px; margin: 0; padding: 8px 16px 8px 22px; background: #141a24; border: 4px solid #0b0e13; border-radius: 12px; font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 40px; line-height: 1.2; letter-spacing: 6px; color: #e9eef6">EMERGENCY BUTTON</h1>
+      <div role="status" class="row" style="position: absolute; right: 40px; top: 46px; height: 52px; box-sizing: border-box; padding: 0 15px 0 14px; background: #141a24; border: 4px solid #0b0e13; border-radius: 12px">
+        <span class="lamp" style="display: block; flex: none; width: 22px; height: 22px; box-sizing: border-box; border: 3px solid #0b0e13; border-radius: 50%; background: #ffb020"></span>
+        <span style="font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 22px; line-height: 1; letter-spacing: 3px; color: #ffb020">COOLING DOWN</span>
+      </div>
+      <svg viewBox="0 0 720 420" aria-hidden="true" style="position: absolute; left: 152px; top: 232px; width: 720px; height: 420px">
+        <ellipse cx="360" cy="348" rx="290" ry="48" fill="#414b57"></ellipse>
+        <path d="M252 336 L252 348 A108 26 0 0 0 468 348 L468 336 Z" fill="#2f3845" stroke="#0b0e13" stroke-width="8" stroke-linejoin="round"></path>
+        <ellipse cx="360" cy="336" rx="108" ry="26" fill="#3a4454" stroke="#0b0e13" stroke-width="8"></ellipse>
+        <path d="M320 180 L320 336 A40 10 0 0 0 400 336 L400 180 Z" fill="#3a4454" stroke="#0b0e13" stroke-width="8" stroke-linejoin="round"></path>
+        <path d="M30 136 L30 162 A330 92 0 0 0 690 162 L690 136 Z" fill="#3f4853" stroke="#0b0e13" stroke-width="8" stroke-linejoin="round"></path>
+        <ellipse cx="360" cy="136" rx="330" ry="92" fill="#56616d" stroke="#0b0e13" stroke-width="8"></ellipse>
+        <ellipse cx="360" cy="136" rx="296" ry="80" fill="none" stroke="#63707d" stroke-width="5"></ellipse>
+      </svg>
+      <svg viewBox="0 0 360 300" aria-hidden="true" style="position: absolute; left: 332px; top: 122px; width: 360px; height: 300px; overflow: visible; filter: grayscale(0.85) brightness(0.72)">
+        <path d="M4 224 L4 246 A176 49 0 0 0 356 246 L356 224 Z" fill="#3a4454" stroke="#0b0e13" stroke-width="8" stroke-linejoin="round"></path>
+        <ellipse cx="180" cy="224" rx="176" ry="49" fill="#4e5a6c" stroke="#0b0e13" stroke-width="8"></ellipse>
+        <path d="M52 224 A128 36 0 0 1 308 224" fill="none" stroke="#0b0e13" stroke-width="4"></path>
+        <path d="M104 168 L104 224 A76 21 0 0 0 256 224 L256 168 Z" fill="#b81818" stroke="#0b0e13" stroke-width="7" stroke-linejoin="round"></path>
+        <ellipse cx="180" cy="168" rx="76" ry="21" fill="#ff4747" stroke="#0b0e13" stroke-width="7"></ellipse>
+        <path d="M52 224 C52 141.2 109.3 74 180 74 C250.7 74 308 141.2 308 224 A128 36 0 0 1 52 224 Z" fill="#bfe6ff" fill-opacity="0.25" stroke="#0b0e13" stroke-width="6" stroke-linejoin="round"></path>
+        <path d="M82.3 181.6 A104 124 0 0 1 136 111.6" fill="none" stroke="#ffffff" stroke-width="10" stroke-linecap="round" opacity="0.85"></path>
+      </svg>
+      <div style="position: absolute; left: 0; top: 424px; width: 1024px; display: flex; justify-content: center">
+        <div role="alert" class="stack mid" style="gap: 0; padding: 14px 34px 10px; background: #10151f; border: 4px solid #0b0e13; border-radius: 14px">
+          <span style="font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 26px; line-height: 1.15; letter-spacing: 2px; color: #e9eef6">THE BUTTON WORKS AGAIN IN</span>
+          <span class="timer" style="font-size: 110px">0:12</span>
+        </div>
+      </div>
+      <p style="position: absolute; left: 0; right: 0; bottom: 44px; margin: 0; text-align: center; font-weight: 700; font-size: 20px; line-height: 1.2; color: #d5dde8">One button meeting per player</p>
+    </div>
+  </div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":4984,"height":812}}'>
+class Component extends DCLogic {
+  renderVals() {
+    let seed = 11;
+    const rnd = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+    return {
+      voteOuts: [
+        { cap: '1 · TV: A CREW MEMBER IS VOTED OUT', hasCrew: true, c: '#E5484D', s: '#A32A35', line1: 'PLAYER 1 was Crew.', line2: '2 Saboteurs are still on board.' },
+        { cap: '2 · TV: NOBODY VOTED OUT (SKIPPED)', hasCrew: false, c: '', s: '', line1: 'Nobody was voted out. (Skipped)', line2: '2 Saboteurs are still on board.' },
+        { cap: '3 · TV: NOBODY VOTED OUT (TIE)', hasCrew: false, c: '', s: '', line1: 'Nobody was voted out. (Tie)', line2: '2 Saboteurs are still on board.' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

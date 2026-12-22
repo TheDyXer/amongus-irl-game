@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Game master: live game and game setup</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&amp;family=Barlow:wght@500;700&amp;family=Luckiest+Guy&amp;family=Lilita+One&amp;family=VT323&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#05060d;font-family:'Barlow',sans-serif;color:#e9eef6}
+a{color:#6CF0B0}a:hover{color:#c9ffff}
+.sheet{display:flex;gap:40px;align-items:flex-start;background:#05060d}
+.col{flex:none;display:flex;flex-direction:column;gap:12px;width:390px}
+.cap{height:32px;overflow:hidden;white-space:nowrap;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:22px;line-height:32px;letter-spacing:2px;color:#a9b4c3}
+.ph{width:390px;height:844px;box-sizing:border-box;position:relative;overflow:hidden;box-shadow:0 0 0 2px #1f2733;padding:18px 16px;display:flex;flex-direction:column;gap:14px;background:#0b0f16;color:#e9eef6}
+.card{box-sizing:border-box;background:#141a24;border:3px solid #0b0e13;border-radius:16px;padding:14px 16px}
+.stack{display:flex;flex-direction:column;gap:10px}
+.row{display:flex;align-items:center;gap:12px}
+.mid{align-items:center;text-align:center}
+.push{margin-top:auto}
+.h2{margin:0;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:22px;line-height:1.1;letter-spacing:2px;color:#e9eef6}
+.lbl{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:15px;line-height:1.2;letter-spacing:2px;color:#d5dde8}
+.p{margin:0;font-weight:500;font-size:17px;line-height:1.35;color:#d5dde8;text-wrap:pretty}
+.sm{margin:0;font-weight:500;font-size:15px;line-height:1.35;color:#a9b4c3;text-wrap:pretty}
+.b{font-weight:700;color:#e9eef6}
+.mono{font-family:'VT323',monospace;font-weight:400}
+.timer{font-family:'VT323',monospace;font-weight:400;line-height:1;color:#ffd400}
+.name{margin:0;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:30px;line-height:1;letter-spacing:1px;color:#e9eef6}
+.pname{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:20px;line-height:1;letter-spacing:1px;white-space:nowrap;color:#e9eef6}
+.pill{display:inline-block;padding:3px 12px 3px 14px;border:2px solid #6CF0B0;border-radius:999px;background:#0e2a33;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:16px;line-height:1.2;letter-spacing:2px;color:#6CF0B0;white-space:nowrap}
+.pill-red{border-color:#FF4D6D;background:#2a0b0b;color:#FF4D6D}
+.pill-grey{border-color:#6b7a90;background:#10151f;color:#c9d3e1}
+.tag{padding:2px 5px;border-radius:6px;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:12px;line-height:14px;letter-spacing:.5px;white-space:nowrap}
+.plate{align-self:flex-start;padding:2px 7px;background:#10151f;border:2px solid #0b0e13;border-radius:6px;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:13px;line-height:1.2;letter-spacing:2px;color:#c9d3e1}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;box-sizing:border-box;margin:0;padding:0 16px 4px;border:3px solid #0b0e13;border-radius:12px;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:24px;line-height:1;letter-spacing:2px;cursor:pointer;box-shadow:inset 0 -5px 0 rgba(0,0,0,.24);transition:transform .12s}
+.btn:active{transform:translateY(2px)}
+.btn:disabled{cursor:default;opacity:.5}
+.btn:focus-visible,.field:focus-visible,.key:focus-visible{outline:3px solid #ffffff;outline-offset:2px}
+.b-cyan{background:#6CF0B0;color:#07131a}
+.b-neutral{background:#2b3445;color:#e9eef6}
+.b-green{background:#43d15d;color:#07210e}
+.b-red{background:#ff3b30;color:#1a0503}
+.b-orange{background:#F07D0D;color:#1a0d02}
+.b-yellow{background:#ffd400;color:#1a1400}
+.field{box-sizing:border-box;height:52px;margin:0;padding:0 14px;background:#0b0f16;border:3px solid #0b0e13;border-radius:10px;color:#e9eef6;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:26px;letter-spacing:1px}
+.splash{margin:0;font-family:'Luckiest Guy','Lilita One',sans-serif;font-weight:400;color:#ffffff}
+.lilita{margin:0;font-family:'Lilita One',sans-serif;font-weight:400;color:#ffffff}
+.outlined{text-shadow:3px 0 0 #0b0e13,-3px 0 0 #0b0e13,0 3px 0 #0b0e13,0 -3px 0 #0b0e13,2px 2px 0 #0b0e13,-2px 2px 0 #0b0e13,2px -2px 0 #0b0e13,-2px -2px 0 #0b0e13,0 6px 0 #0b0e13}
+.c26{display:block;flex:none;width:26px;height:32px}
+.c36{display:block;flex:none;width:36px;height:45px}
+.c56{display:block;flex:none;width:56px;height:69px}
+.c96{display:block;flex:none;width:96px;height:119px}
+.c150{display:block;flex:none;width:150px;height:186px}
+.bar{height:26px;box-sizing:border-box;background:#1c2b20;border:3px solid #0b0e13;border-radius:6px;overflow:hidden}
+.bar-fill{height:100%;box-sizing:border-box;background:#43d15d;border-right:3px solid #0b0e13;border-top:4px solid #58f07a}
+.scanbar{position:absolute;left:0;right:0;bottom:0;box-sizing:border-box;padding:12px 16px 16px;background:#10151f;border-top:3px solid #0b0e13}
+.trow{display:flex;align-items:flex-start;gap:12px;padding:10px 0;border-top:2px solid #0b0e13}
+.tname{font-weight:700;font-size:18px;line-height:1.2;color:#e9eef6}
+.dot{flex:none;display:block;width:26px;height:26px;box-sizing:border-box;border-radius:50%;border:3px solid #6b7a90}
+.dot-done{background:#43d15d;border-color:#0b0e13}
+.dot-doing{border-color:#ffd400;border-width:4px;background:#2b2709}
+.blink{animation:blink 1s steps(2,jump-none) infinite}
+@keyframes blink{from{opacity:1}to{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.btn{transition:none}.blink{animation:none}}
+.gm{width:1440px;height:900px;display:flex;overflow:hidden;background:#0b0f16;box-shadow:0 0 0 2px #1f2733}
+.side{width:240px;flex:none;box-sizing:border-box;padding:20px;display:flex;flex-direction:column;gap:12px;background:#10151f;border-right:4px solid #0b0e13}
+.nav{display:flex;align-items:center;height:48px;box-sizing:border-box;padding:0 14px;border:3px solid #0b0e13;border-radius:12px;background:#1a2130;color:#e9eef6;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:19px;letter-spacing:2px}
+.nav-on{background:#6CF0B0;color:#07131a}
+.main{flex:1;min-width:0;box-sizing:border-box;padding:20px;display:flex;flex-direction:column;gap:16px}
+.sec{min-width:0;min-height:0;box-sizing:border-box;padding:14px;display:flex;flex-direction:column;gap:10px;background:#10151f;border:4px solid #0b0e13;border-radius:18px}
+.sech{margin:0;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:22px;line-height:26px;letter-spacing:3px;color:#ffffff}
+.hpill{display:inline-flex;align-items:center;gap:8px;height:32px;box-sizing:border-box;padding:0 14px;background:#1a2130;border:2px solid #0b0e13;border-radius:999px;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:16px;letter-spacing:1.5px;color:#e9eef6;white-space:nowrap}
+.led{flex:none;width:10px;height:10px;box-sizing:border-box;border:2px solid #0b0e13;border-radius:50%}
+.th{display:grid;gap:10px;padding:0 13px;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:13px;letter-spacing:2px;color:#a9b4c3}
+.tr{display:grid;align-items:center;gap:10px;min-height:50px;box-sizing:border-box;padding:0 10px;background:#141a24;border:3px solid #0b0e13;border-radius:12px;font-size:16px;color:#d5dde8}
+.gbtn{height:44px;box-sizing:border-box;margin:0;padding:0 12px 2px;border:3px solid #0b0e13;border-radius:10px;background:#2b3445;color:#e9eef6;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:16px;letter-spacing:1.5px;white-space:nowrap;cursor:pointer}
+.gbtn:disabled{opacity:.45;cursor:default}
+.gbtn:focus-visible{outline:3px solid #6CF0B0;outline-offset:2px}
+.tagx{justify-self:start;display:inline-block;padding:2px 8px;border-radius:6px;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:14px;line-height:18px;letter-spacing:1px;white-space:nowrap}
+.box{display:inline-flex;align-items:center;justify-content:space-between;gap:8px;height:40px;box-sizing:border-box;padding:0 10px;background:#0b0f16;border:3px solid #0b0e13;border-radius:10px;font-family:'VT323',monospace;font-size:24px;line-height:1;color:#e9eef6;white-space:nowrap}
+.set{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;padding:0 4px;border-top:2px solid #0b0e13;font-size:16px;color:#d5dde8}
+.logrow{display:flex;gap:10px;padding:5px 0;border-top:2px solid #0b0e13;font-size:15px;line-height:1.3;color:#d5dde8}
+</style>
+</helmet>
+<div class="sheet" style="width: 2920px; height: 944px">
+
+  <div class="col" style="width: 1440px">
+    <div class="cap">1 · LIVE GAME TAB</div>
+    <div class="gm">
+      <aside class="side">
+        <div class="lilita" style="font-size: 30px; line-height: 1.05">GAME MASTER</div>
+        <span class="sm" style="font-size: 14px">PIN unlocked</span>
+        <span class="nav">SETUP</span>
+        <span class="nav nav-on">LIVE GAME</span>
+        <span class="nav">PRINT SHEETS</span>
+        <span class="nav">SETTINGS</span>
+        <div class="push stack" style="padding-top: 16px; border-top: 3px solid #1a2130; gap: 12px">
+          <div class="row" style="justify-content: space-between"><span class="lbl" style="font-size: 13px; color: #a9b4c3">LANGUAGE</span><span class="mono" style="font-size: 20px">EN | HU</span></div>
+          <div class="row" style="justify-content: space-between"><span class="lbl" style="font-size: 13px; color: #a9b4c3">VOLUME</span><span class="mono" style="font-size: 20px">70%</span></div>
+          <div class="row" style="justify-content: space-between"><span class="lbl" style="font-size: 13px; color: #a9b4c3">CAMS</span><span class="tagx" style="background: #43d15d; color: #07210e">ON</span></div>
+        </div>
+      </aside>
+      <main class="main">
+        <header class="row" style="flex: none; height: 36px">
+          <h1 class="sech" style="margin-right: 6px; font-size: 34px; line-height: 1">LIVE GAME</h1>
+          <span class="hpill"><span class="led" style="background: #43d15d"></span>PLAYING</span>
+          <span class="hpill mono" style="font-family: 'VT323', monospace; font-weight: 400; font-size: 24px; letter-spacing: 0">04:12</span>
+          <span class="hpill"><span class="led" style="background: #43d15d"></span>COMMS OK</span>
+          <span class="hpill">TASKS 11 / 20</span>
+          <span class="hpill">6 ALIVE · 2 SABOTEURS</span>
+        </header>
+        <div style="flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 14fr) minmax(0, 6fr); gap: 16px">
+          <section class="sec">
+            <div class="row" style="align-items: baseline">
+              <h2 class="sech">PLAYERS</h2>
+              <p class="sm" style="font-size: 14px">Only you see roles and pending kills.</p>
+            </div>
+            <div class="th" style="grid-template-columns: 150px 92px minmax(0, 1fr) 44px 46px 56px 100px">
+              <span>PLAYER</span><span>ROLE</span><span>STATE</span><span>BADGE</span><span>TASKS</span><span>PHONE</span><span></span>
+            </div>
+            <div class="stack" style="gap: 7px">
+              <sc-for list="{{ live }}" as="p" hint-placeholder-count="8">
+                <div class="tr" style="grid-template-columns: 150px 92px minmax(0, 1fr) 44px 46px 56px 100px; opacity: {{p.op}}">
+                  <span class="row" style="gap: 8px; min-width: 0">
+                    <span class="c26"><dc-import name="Crew" c="{{ p.c }}" s="{{ p.s }}" w="26" dead="{{ p.dead }}" ghost="{{ p.ghost }}" hint-size="26px,32px"></dc-import></span>
+                    <span class="pname" style="font-size: 18px">{{ p.name }}</span>
+                  </span>
+                  <span class="tagx" style="background: {{p.roleBg}}; color: {{p.roleFg}}">{{ p.role }}</span>
+                  <span class="stack" style="gap: 2px; min-width: 0; padding: 5px 0">
+                    <span class="tagx" style="align-self: flex-start; background: {{p.stBg}}; color: {{p.stFg}}">{{ p.state }}</span>
+                    <span style="font-size: 13px; line-height: 1.2; color: #a9b4c3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ p.note }}</span>
+                  </span>
+                  <span class="mono" style="font-size: 24px">{{ p.badge }}</span>
+                  <span class="mono" style="font-size: 24px">{{ p.tasks }}</span>
+                  <span class="row" style="gap: 6px"><span class="led" style="background: {{p.led}}"></span><span style="font-size: 14px; color: #a9b4c3">{{ p.phone }}</span></span>
+                  <button type="button" class="gbtn" style="height: 38px; font-size: 14px">{{ p.action }}</button>
+                </div>
+              </sc-for>
+            </div>
+          </section>
+          <div class="stack" style="gap: 16px; min-height: 0">
+            <section class="sec">
+              <h2 class="sech">CONTROLS</h2>
+              <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+                <button type="button" class="gbtn" style="background: #ff3b30; color: #1a0503">CALL MEETING</button>
+                <button type="button" class="gbtn" style="background: #F58A1F; color: #1a0d02">SABOTAGE COMMS</button>
+                <button type="button" class="gbtn" disabled>SKIP STAGE</button>
+                <button type="button" class="gbtn" disabled>CLEAR COMMS</button>
+                <button type="button" class="gbtn">END GAME…</button>
+                <button type="button" class="gbtn">NEW LOBBY…</button>
+              </div>
+              <p class="sm" style="font-size: 14px">Emergency button ready in 0:12 · sabotage ready · the last two ask before they act.</p>
+            </section>
+            <section class="sec">
+              <h2 class="sech">MEETING</h2>
+              <p class="sm" style="font-size: 15px; color: #d5dde8">No meeting running. During one, this box shows the stage, the countdown and every vote as it comes in.</p>
+            </section>
+            <section class="sec" style="flex: 1">
+              <h2 class="sech">LOG</h2>
+              <div>
+                <sc-for list="{{ log }}" as="l" hint-placeholder-count="7">
+                  <div class="logrow"><span class="mono" style="flex: none; width: 52px; font-size: 20px; line-height: 1; color: #6CF0B0">{{ l.t }}</span><span>{{ l.text }}</span></div>
+                </sc-for>
+              </div>
+            </section>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <div class="col" style="width: 1440px">
+    <div class="cap">2 · SETUP TAB: THE THREE NEW SECTIONS (below the cameras and screens you approved)</div>
+    <div class="gm">
+      <aside class="side">
+        <div class="lilita" style="font-size: 30px; line-height: 1.05">GAME MASTER</div>
+        <span class="sm" style="font-size: 14px">PIN unlocked</span>
+        <span class="nav nav-on">SETUP</span>
+        <span class="nav">LIVE GAME</span>
+        <span class="nav">PRINT SHEETS</span>
+        <span class="nav">SETTINGS</span>
+      </aside>
+      <main class="main">
+        <header class="row" style="flex: none; height: 36px">
+          <h1 class="sech" style="margin-right: 6px; font-size: 34px; line-height: 1">SETUP</h1>
+          <span class="hpill"><span class="led" style="background: #ffb020"></span>LOBBY OPEN</span>
+          <span class="hpill">7 PLAYERS</span>
+        </header>
+        <div style="flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 10fr) minmax(0, 8fr) minmax(0, 10fr); gap: 16px">
+          <section class="sec">
+            <h2 class="sech">PLAYERS &amp; BADGES</h2>
+            <div class="row" style="justify-content: space-between; padding: 10px 12px; background: #141a24; border: 3px solid #0b0e13; border-radius: 12px">
+              <span class="stack" style="gap: 0"><span class="lbl" style="font-size: 13px; color: #a9b4c3">JOIN CODE (ON THE TV)</span><span class="mono" style="font-size: 44px; line-height: 1; letter-spacing: 4px; color: #6CF0B0">KQTM</span></span>
+              <button type="button" class="gbtn">NEW CODE</button>
+            </div>
+            <div class="th" style="grid-template-columns: minmax(0, 1fr) 84px 84px 56px">
+              <span>PLAYER</span><span>BADGE</span><span>CODE</span><span></span>
+            </div>
+            <div class="stack" style="gap: 7px">
+              <sc-for list="{{ lobby }}" as="p" hint-placeholder-count="7">
+                <div class="tr" style="grid-template-columns: minmax(0, 1fr) 84px 84px 56px">
+                  <span class="row" style="gap: 8px; min-width: 0">
+                    <span class="c26"><dc-import name="Crew" c="{{ p.c }}" s="{{ p.s }}" w="26" hint-size="26px,32px"></dc-import></span>
+                    <span class="pname" style="font-size: 18px">{{ p.name }}</span>
+                  </span>
+                  <span class="box" style="height: 36px; color: {{p.badgeInk}}">{{ p.badge }}<span style="font-family: 'Barlow', sans-serif; font-size: 12px; color: #a9b4c3">▼</span></span>
+                  <span class="mono" style="font-size: 20px; color: #a9b4c3">{{ p.code }}</span>
+                  <button type="button" class="gbtn" style="height: 36px; padding: 0 8px 2px; font-size: 13px">KICK</button>
+                </div>
+              </sc-for>
+            </div>
+            <div class="push stack" style="gap: 8px">
+              <p class="sm" style="font-size: 15px; color: #ffd400">Can't start yet: DORA and LILY have no badge.</p>
+              <button type="button" class="gbtn" disabled style="height: 52px; background: #43d15d; color: #07210e; font-size: 22px; letter-spacing: 2px">START GAME</button>
+            </div>
+          </section>
+          <section class="sec">
+            <h2 class="sech">GAME SETTINGS</h2>
+            <div>
+              <sc-for list="{{ settings }}" as="s" hint-placeholder-count="12">
+                <div class="set"><span>{{ s.label }}</span><span class="box" style="min-width: 108px; height: 36px"><span style="color: #a9b4c3">−</span>{{ s.value }}<span style="color: #a9b4c3">+</span></span></div>
+              </sc-for>
+            </div>
+            <p class="sm push" style="font-size: 14px">Changes apply to the next round.</p>
+          </section>
+          <section class="sec">
+            <h2 class="sech">TASK SPOTS</h2>
+            <div class="row" style="gap: 8px">
+              <span class="box" style="flex: 1; min-width: 0; font-family: 'Barlow', sans-serif; font-weight: 700; font-size: 16px">Sort the Cargo<span style="font-size: 12px; color: #a9b4c3">▼</span></span>
+              <span class="box" style="flex: 1; min-width: 0; font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 16px; letter-spacing: 2px; color: #a9b4c3">ROOM NAME</span>
+              <button type="button" class="gbtn" style="height: 40px; background: #6CF0B0; color: #07131a">ADD</button>
+            </div>
+            <div class="stack" style="gap: 6px">
+              <sc-for list="{{ spots }}" as="t" hint-placeholder-count="9">
+                <div class="tr" style="grid-template-columns: minmax(0, 1fr) auto 44px 36px; min-height: 44px; opacity: {{t.op}}">
+                  <span style="font-weight: 700; color: #e9eef6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{ t.kind }}</span>
+                  <span class="plate" style="align-self: center">{{ t.room }}</span>
+                  <span class="tagx" style="background: {{t.onBg}}; color: {{t.onFg}}">{{ t.on }}</span>
+                  <button type="button" class="gbtn" aria-label="Delete this spot" style="height: 32px; padding: 0 8px 2px; font-size: 14px">✕</button>
+                </div>
+              </sc-for>
+            </div>
+            <div class="push stack" style="gap: 8px">
+              <p class="sm" style="font-size: 15px; color: #58f07a">Enough spots for 6 tasks per player (setting: 4).</p>
+              <button type="button" class="gbtn">PRINT THE TASK SHEET</button>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":2920,"height":944}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const col = {
+      red: ['#E5484D', '#A32A35'], blue: ['#3D7BF2', '#2450B0'], lime: ['#9BDB3A', '#5F9A1E'], pink: ['#F06CB4', '#B03F82'],
+      orange: ['#F58A1F', '#B45A0C'], yellow: ['#F2D13A', '#B8961A'], cyan: ['#2CC7C0', '#178A86'], white: ['#E8ECF2', '#A9B2C0']
+    };
+    const st = {
+      alive: ['ALIVE', '#12301a', '#58f07a'],
+      dying: ['DIES IN 0:07', '#2b2709', '#ffd400'],
+      dead: ['DEAD · NOT FOUND', '#2a0b0b', '#ff6b61'],
+      ghost: ['GHOST', '#10151f', '#a9b4c3']
+    };
+    const rows = [
+      ['PLAYER 1', 'red', 'crew', 'alive', '1 meeting left', '03', '1/4', true, 'KICK'],
+      ['PLAYER 2', 'blue', 'imp', 'alive', 'kill ready', '11', 'fake', true, 'KICK'],
+      ['PLAYER 3', 'lime', 'crew', 'dying', 'scanned by PLAYER 5', '07', '2/4', true, 'UNDO KILL'],
+      ['PLAYER 4', 'pink', 'crew', 'dead', 'killed by PLAYER 2', '02', '1/4', false, 'UNDO KILL'],
+      ['PLAYER 5', 'orange', 'imp', 'alive', 'next kill in 0:53', '09', 'fake', true, 'KICK'],
+      ['PLAYER 6', 'yellow', 'crew', 'alive', '1 meeting left', '05', '3/4', true, 'KICK'],
+      ['PLAYER 7', 'cyan', 'crew', 'ghost', 'voted out in round 1', '12', '4/4', true, 'KICK'],
+      ['PLAYER 8', 'white', 'crew', 'alive', 'no meeting left', '14', '0/4', true, 'KICK']
+    ];
+    const live = rows.map((r) => ({
+      name: r[0], c: col[r[1]][0], s: col[r[1]][1],
+      role: r[2] === 'imp' ? 'SABOTEUR' : 'CREW',
+      roleBg: r[2] === 'imp' ? '#2a0b0b' : '#0e2a33',
+      roleFg: r[2] === 'imp' ? '#FF4D6D' : '#6CF0B0',
+      state: st[r[3]][0], stBg: st[r[3]][1], stFg: st[r[3]][2],
+      dead: r[3] === 'dead', ghost: r[3] === 'ghost',
+      op: r[3] === 'ghost' ? 0.7 : 1,
+      note: r[4], badge: r[5], tasks: r[6],
+      led: r[7] ? '#43d15d' : '#6b7a90', phone: r[7] ? 'on' : 'away', action: r[8]
+    }));
+    const log = [
+      ['04:01', 'PLAYER 5 scanned PLAYER 3: dies at 04:19'],
+      ['03:20', 'Comms fixed at the station'],
+      ['02:55', 'PLAYER 2 sabotaged comms'],
+      ['02:31', 'PLAYER 2 killed PLAYER 4'],
+      ['01:58', 'Round 2 started'],
+      ['01:10', 'Meeting: PLAYER 7 voted out with 4 votes'],
+      ['00:00', 'Game started: 8 players, 2 saboteurs']
+    ].map((l) => ({ t: l[0], text: l[1] }));
+    const lobby = [
+      ['MAX', 'red', '03', 'KQTMNA'], ['ZOE', 'blue', '11', 'HXLDPC'], ['EMMA', 'cyan', '07', 'RVYEJF'],
+      ['BEN', 'pink', '02', 'TWQUAK'], ['DORA', 'orange', '--', 'NCFHLM'], ['PETE', 'yellow', '05', 'EJXDYT'],
+      ['LILY', 'lime', '--', 'UPRKWA']
+    ].map((p) => ({ name: p[0], c: col[p[1]][0], s: col[p[1]][1], badge: p[2], badgeInk: p[2] === '--' ? '#ffd400' : '#e9eef6', code: p[3] }));
+    const settings = [
+      ['Saboteurs', 'AUTO'], ['Kill cooldown', '60 s'], ['Kill delay, shortest', '10 s'], ['Kill delay, longest', '20 s'],
+      ['Button meetings each', '1'], ['Button cooldown', '30 s'], ['Walking time', '45 s'], ['Discussion', '90 s'],
+      ['Voting', '60 s'], ['Show the role when voted out', 'ON'], ['Anonymous votes', 'OFF'], ['Sabotage cooldown', '60 s'],
+      ['Tasks per player', '4']
+    ].map((s) => ({ label: s[0], value: s[1] }));
+    const spots = [
+      ['Set the Heating', 'LIVING ROOM', true], ['Sort the Cargo', 'GARAGE', true], ['Sort the Cargo', 'CELLAR', true],
+      ['Parcel: pack it', 'KITCHEN', true], ['Parcel: deliver it', 'HALL', true], ['Water: fill the can', 'BATHROOM', true],
+      ['Water: the plants', 'BALCONY', true], ['Catch the Sparks', 'FUSE BOX', true], ['Repeat the Signal', 'ATTIC', false]
+    ].map((t) => ({ kind: t[0], room: t[1], on: t[2] ? 'ON' : 'OFF', onBg: t[2] ? '#12301a' : '#10151f', onFg: t[2] ? '#58f07a' : '#a9b4c3', op: t[2] ? 1 : 0.6 }));
+    return { live: live, log: log, lobby: lobby, settings: settings, spots: spots };
+  }
+}
+</script>
+</body>
+</html>

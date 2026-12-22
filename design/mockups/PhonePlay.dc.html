@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Phone: play screens with the SCAN button</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&amp;family=Barlow:wght@500;700&amp;family=Luckiest+Guy&amp;family=Lilita+One&amp;family=VT323&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#05060d;font-family:'Barlow',sans-serif;color:#e9eef6}
+a{color:#6CF0B0}a:hover{color:#c9ffff}
+.sheet{display:flex;gap:40px;align-items:flex-start;background:#05060d}
+.col{flex:none;display:flex;flex-direction:column;gap:12px;width:390px}
+.cap{height:32px;overflow:hidden;white-space:nowrap;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:22px;line-height:32px;letter-spacing:2px;color:#a9b4c3}
+.ph{width:390px;height:844px;box-sizing:border-box;position:relative;overflow:hidden;box-shadow:0 0 0 2px #1f2733;padding:18px 16px;display:flex;flex-direction:column;gap:14px;background:#0b0f16;color:#e9eef6}
+.card{box-sizing:border-box;background:#141a24;border:3px solid #0b0e13;border-radius:16px;padding:14px 16px}
+.stack{display:flex;flex-direction:column;gap:10px}
+.row{display:flex;align-items:center;gap:12px}
+.mid{align-items:center;text-align:center}
+.push{margin-top:auto}
+.h2{margin:0;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:22px;line-height:1.1;letter-spacing:2px;color:#e9eef6}
+.lbl{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:15px;line-height:1.2;letter-spacing:2px;color:#d5dde8}
+.p{margin:0;font-weight:500;font-size:17px;line-height:1.35;color:#d5dde8;text-wrap:pretty}
+.sm{margin:0;font-weight:500;font-size:15px;line-height:1.35;color:#a9b4c3;text-wrap:pretty}
+.b{font-weight:700;color:#e9eef6}
+.mono{font-family:'VT323',monospace;font-weight:400}
+.timer{font-family:'VT323',monospace;font-weight:400;line-height:1;color:#ffd400}
+.name{margin:0;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:30px;line-height:1;letter-spacing:1px;color:#e9eef6}
+.pname{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:20px;line-height:1;letter-spacing:1px;white-space:nowrap;color:#e9eef6}
+.pill{display:inline-block;padding:3px 12px 3px 14px;border:2px solid #6CF0B0;border-radius:999px;background:#0e2a33;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:16px;line-height:1.2;letter-spacing:2px;color:#6CF0B0;white-space:nowrap}
+.pill-red{border-color:#FF4D6D;background:#2a0b0b;color:#FF4D6D}
+.pill-grey{border-color:#6b7a90;background:#10151f;color:#c9d3e1}
+.tag{padding:2px 5px;border-radius:6px;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:12px;line-height:14px;letter-spacing:.5px;white-space:nowrap}
+.plate{align-self:flex-start;padding:2px 7px;background:#10151f;border:2px solid #0b0e13;border-radius:6px;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:13px;line-height:1.2;letter-spacing:2px;color:#c9d3e1}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;box-sizing:border-box;margin:0;padding:0 16px 4px;border:3px solid #0b0e13;border-radius:12px;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:24px;line-height:1;letter-spacing:2px;cursor:pointer;box-shadow:inset 0 -5px 0 rgba(0,0,0,.24);transition:transform .12s}
+.btn:active{transform:translateY(2px)}
+.btn:disabled{cursor:default;opacity:.5}
+.btn:focus-visible,.field:focus-visible,.key:focus-visible{outline:3px solid #ffffff;outline-offset:2px}
+.b-cyan{background:#6CF0B0;color:#07131a}
+.b-neutral{background:#2b3445;color:#e9eef6}
+.b-green{background:#43d15d;color:#07210e}
+.b-red{background:#ff3b30;color:#1a0503}
+.b-orange{background:#F07D0D;color:#1a0d02}
+.b-yellow{background:#ffd400;color:#1a1400}
+.field{box-sizing:border-box;height:52px;margin:0;padding:0 14px;background:#0b0f16;border:3px solid #0b0e13;border-radius:10px;color:#e9eef6;font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:26px;letter-spacing:1px}
+.splash{margin:0;font-family:'Luckiest Guy','Lilita One',sans-serif;font-weight:400;color:#ffffff}
+.lilita{margin:0;font-family:'Lilita One',sans-serif;font-weight:400;color:#ffffff}
+.outlined{text-shadow:3px 0 0 #0b0e13,-3px 0 0 #0b0e13,0 3px 0 #0b0e13,0 -3px 0 #0b0e13,2px 2px 0 #0b0e13,-2px 2px 0 #0b0e13,2px -2px 0 #0b0e13,-2px -2px 0 #0b0e13,0 6px 0 #0b0e13}
+.c26{display:block;flex:none;width:26px;height:32px}
+.c36{display:block;flex:none;width:36px;height:45px}
+.c56{display:block;flex:none;width:56px;height:69px}
+.c96{display:block;flex:none;width:96px;height:119px}
+.c150{display:block;flex:none;width:150px;height:186px}
+.bar{height:26px;box-sizing:border-box;background:#1c2b20;border:3px solid #0b0e13;border-radius:6px;overflow:hidden}
+.bar-fill{height:100%;box-sizing:border-box;background:#43d15d;border-right:3px solid #0b0e13;border-top:4px solid #58f07a}
+.scanbar{position:absolute;left:0;right:0;bottom:0;box-sizing:border-box;padding:12px 16px 16px;background:#10151f;border-top:3px solid #0b0e13}
+.trow{display:flex;align-items:flex-start;gap:12px;padding:10px 0;border-top:2px solid #0b0e13}
+.tname{font-weight:700;font-size:18px;line-height:1.2;color:#e9eef6}
+.dot{flex:none;display:block;width:26px;height:26px;box-sizing:border-box;border-radius:50%;border:3px solid #6b7a90}
+.dot-done{background:#43d15d;border-color:#0b0e13}
+.dot-doing{border-color:#ffd400;border-width:4px;background:#2b2709}
+.blink{animation:blink 1s steps(2,jump-none) infinite}
+@keyframes blink{from{opacity:1}to{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.btn{transition:none}.blink{animation:none}}
+.tile{box-sizing:border-box;min-height:132px;padding:12px;border:3px solid #0b0e13;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center}
+</style>
+</helmet>
+<div class="sheet" style="width: 1680px; height: 888px">
+
+  <div class="col">
+    <div class="cap">1 · CREW (SCAN button added)</div>
+    <div class="ph" style="padding-bottom: 108px">
+      <div class="stack" style="gap: 6px">
+        <span class="lbl">TOTAL TASKS COMPLETED</span>
+        <div class="bar" role="progressbar" aria-label="Total tasks completed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="55"><div class="bar-fill" style="width: 55%"></div></div>
+      </div>
+      <div class="row" style="gap: 14px">
+        <span class="c56"><dc-import name="Crew" c="#9BDB3A" s="#5F9A1E" w="56" hint-size="56px,69px"></dc-import></span>
+        <div class="stack" style="align-items: flex-start; gap: 6px">
+          <p class="name">PLAYER 3</p>
+          <span class="pill">CREW</span>
+        </div>
+      </div>
+      <div class="card" style="padding: 14px 16px 4px">
+        <div class="row" style="justify-content: space-between; align-items: baseline; padding-bottom: 10px">
+          <h2 class="h2">YOUR TASKS</h2>
+          <span class="mono" style="font-size: 24px; line-height: 1; color: #6CF0B0">2 / 4</span>
+        </div>
+        <sc-for list="{{ crewTasks }}" as="t" hint-placeholder-count="4">
+          <div class="trow">
+            <span class="dot {{t.dot}}"></span>
+            <div class="stack" style="flex: 1; min-width: 0; gap: 5px">
+              <span class="tname" style="color: {{t.ink}}">{{ t.name }}</span>
+              <span class="plate">{{ t.room }}</span>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+      <div class="card stack" style="gap: 4px">
+        <h2 class="h2">BADGE 07</h2>
+        <p class="sm" style="color: #c9d3e1">Wear it on your back. Found a body? Scan its badge to report it.</p>
+      </div>
+      <div class="scanbar">
+        <button type="button" class="btn b-cyan" style="min-height: 68px; font-size: 30px">
+          <svg viewBox="0 0 44 44" aria-hidden="true" style="flex: none; width: 34px; height: 34px">
+            <path d="M3 14 V8 Q3 3 8 3 H14 M30 3 H36 Q41 3 41 8 V14 M41 30 V36 Q41 41 36 41 H30 M14 41 H8 Q3 41 3 36 V30" fill="none" stroke="#07131a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"></path>
+            <path d="M10 22 H34" fill="none" stroke="#07131a" stroke-width="4" stroke-linecap="round"></path>
+          </svg>
+          <span>SCAN</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="col">
+    <div class="cap">2 · SABOTEUR: KILL COOLING DOWN</div>
+    <div class="ph" style="padding-bottom: 108px">
+      <div class="row" style="gap: 14px">
+        <span class="c56"><dc-import name="Crew" c="#F58A1F" s="#B45A0C" w="56" hint-size="56px,69px"></dc-import></span>
+        <div class="stack" style="align-items: flex-start; gap: 6px">
+          <p class="name">PLAYER 5</p>
+          <span class="pill pill-red">SABOTEUR</span>
+        </div>
+      </div>
+      <div class="row" style="gap: 10px">
+        <span class="c26"><dc-import name="Crew" c="#3D7BF2" s="#2450B0" w="26" hint-size="26px,32px"></dc-import></span>
+        <span class="p b">Your teammate: <span style="color: #FF4D6D">PLAYER 2</span></span>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+        <div class="tile" style="background: #1a1214">
+          <span class="lbl">NEXT KILL IN</span>
+          <span class="timer" style="font-size: 56px">0:23</span>
+          <span class="sm">Scans do nothing until then</span>
+        </div>
+        <button type="button" class="btn b-orange tile" style="width: 100%; min-height: 132px; padding: 12px 12px 15px; flex-direction: column; gap: 4px">
+          <svg viewBox="0 0 48 48" aria-hidden="true" style="flex: none; width: 40px; height: 40px">
+            <path d="M16 44 L24 21 L32 44 M19.5 34 H28.5" fill="none" stroke="#1a0d02" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"></path>
+            <circle cx="24" cy="16" r="4" fill="#1a0d02"></circle>
+            <path d="M18.3 10.3 A8 8 0 0 0 18.3 21.7 M29.7 10.3 A8 8 0 0 1 29.7 21.7 M14.1 6.1 A14 14 0 0 0 14.1 25.9 M33.9 6.1 A14 14 0 0 1 33.9 25.9" fill="none" stroke="#1a0d02" stroke-width="3.5" stroke-linecap="round"></path>
+          </svg>
+          <span style="font-size: 22px; line-height: 24px; letter-spacing: 1px">SABOTAGE COMMS</span>
+          <span style="font-family: 'Barlow', sans-serif; font-weight: 700; font-size: 15px; letter-spacing: 0">Ready</span>
+        </button>
+      </div>
+      <div class="card" style="padding: 14px 16px 4px">
+        <div class="row" style="justify-content: space-between; padding-bottom: 10px">
+          <h2 class="h2">FAKE TASKS</h2>
+          <span class="pill pill-grey" style="font-size: 13px; padding: 1px 8px">NEVER COUNT</span>
+        </div>
+        <sc-for list="{{ fakeTasks }}" as="t" hint-placeholder-count="3">
+          <div class="trow">
+            <span class="dot {{t.dot}}"></span>
+            <div class="stack" style="flex: 1; min-width: 0; gap: 5px">
+              <span class="tname" style="color: {{t.ink}}">{{ t.name }}</span>
+              <span class="plate">{{ t.room }}</span>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+      <div class="scanbar">
+        <button type="button" class="btn b-cyan" style="min-height: 68px; font-size: 30px">SCAN</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="col">
+    <div class="cap">3 · SABOTEUR: COMMS ARE DOWN</div>
+    <div class="ph" style="padding-bottom: 108px">
+      <div class="row" style="gap: 14px">
+        <span class="c56"><dc-import name="Crew" c="#F58A1F" s="#B45A0C" w="56" hint-size="56px,69px"></dc-import></span>
+        <div class="stack" style="align-items: flex-start; gap: 6px">
+          <p class="name">PLAYER 5</p>
+          <span class="pill pill-red">SABOTEUR</span>
+        </div>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+        <div class="tile" style="background: #3a0d0d">
+          <span class="lilita" style="font-size: 26px; line-height: 28px">KILL READY</span>
+          <span class="sm" style="color: #d5dde8">Scan a crew badge</span>
+        </div>
+        <div class="tile" style="background: #1e1405">
+          <span class="lbl" style="color: #ffd400">SABOTAGE RUNNING</span>
+          <span class="mono blink" style="font-size: 20px; line-height: 1.1; white-space: nowrap; color: #ff3b30">[COMMS DOWN]</span>
+          <span class="sm" style="color: #d5dde8">Cameras show static</span>
+        </div>
+      </div>
+      <div class="card stack" style="gap: 6px; background: #1e1405" role="alert">
+        <h2 class="splash outlined" style="font-size: 30px; line-height: 1.05; color: #ffd400">COMMS SABOTAGED</h2>
+        <p class="p">Everyone's task list is hidden, yours too, so nobody can tell you apart. Nobody can start a new task or press the emergency button.</p>
+      </div>
+      <div class="card stack" style="gap: 4px">
+        <h2 class="h2">FAKE TASKS HIDDEN</h2>
+        <p class="sm" style="color: #c9d3e1">They come back when the crew fixes comms at the Comms station.</p>
+      </div>
+      <div class="scanbar">
+        <button type="button" class="btn b-cyan" style="min-height: 68px; font-size: 30px">SCAN</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="col">
+    <div class="cap">4 · GHOST: COMMS ARE DOWN</div>
+    <div class="ph mid" style="padding-bottom: 108px">
+      <span class="c96" style="margin-top: 10px"><dc-import name="Crew" c="#F06CB4" s="#B03F82" w="96" ghost="true" hint-size="96px,119px"></dc-import></span>
+      <h1 class="splash outlined" style="font-size: 38px; line-height: 1.1; letter-spacing: 1px">YOU ARE DEAD</h1>
+      <div class="row" style="gap: 10px">
+        <span class="pname" style="font-size: 24px">PLAYER 4</span>
+        <span class="pill">CREW</span>
+      </div>
+      <div class="card stack" style="align-self: stretch; text-align: left; gap: 6px; background: #1e1405" role="alert">
+        <h2 class="splash outlined" style="font-size: 30px; line-height: 1.05; color: #ffd400">COMMS SABOTAGED</h2>
+        <p class="p">Your task list and rooms are hidden until someone fixes comms. A task you already started can still be finished.</p>
+      </div>
+      <div class="card stack" style="align-self: stretch; text-align: left; gap: 4px">
+        <h2 class="h2">YOUR TASKS STILL COUNT</h2>
+        <p class="sm" style="color: #c9d3e1">2 left. Ghosts can't vote, report or call meetings.</p>
+      </div>
+      <div class="scanbar">
+        <button type="button" class="btn b-cyan" style="min-height: 68px; font-size: 30px">SCAN</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1680,"height":888}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const shape = (t) => ({
+      name: t[0],
+      room: t[1],
+      dot: t[2] === 'done' ? 'dot-done' : t[2] === 'doing' ? 'dot-doing' : '',
+      ink: t[2] === 'done' ? '#58f07a' : '#e9eef6'
+    });
+    return {
+      crewTasks: [
+        ['Set the Heating', 'LIVING ROOM', 'done'],
+        ['Sort the Cargo', 'GARAGE', 'done'],
+        ['Pack a Parcel, then deliver it', 'KITCHEN, THEN HALL', 'doing'],
+        ['Repeat the Signal', 'STUDY', 'todo']
+      ].map(shape),
+      fakeTasks: [
+        ['Set the Heating', 'LIVING ROOM', 'done'],
+        ['Fill the Can, then water the plants', 'BATHROOM, THEN BALCONY', 'doing'],
+        ['Catch the Sparks', 'FUSE BOX', 'todo']
+      ].map(shape)
+    };
+  }
+}
+</script>
+</body>
+</html>

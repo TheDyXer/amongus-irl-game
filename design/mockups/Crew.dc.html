@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Crew bot drawing</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<span style="display: block; width: {{w}}px; height: {{h}}px">
+  <sc-if value="{{ alive }}" hint-placeholder-val="{{ true }}">
+    <svg viewBox="0 0 100 124" aria-hidden="true" style="display: block; width: {{w}}px; height: {{h}}px; overflow: visible">
+      <path d="M50 20 L50 9" stroke="#0b0e13" stroke-width="5" stroke-linecap="round" fill="none"></path>
+      <circle cx="50" cy="7" r="5" fill="{{s}}" stroke="#0b0e13" stroke-width="4"></circle>
+      <rect x="7" y="34" width="12" height="16" rx="4" fill="{{s}}" stroke="#0b0e13" stroke-width="5"></rect>
+      <rect x="81" y="34" width="12" height="16" rx="4" fill="{{s}}" stroke="#0b0e13" stroke-width="5"></rect>
+      <rect x="29" y="100" width="17" height="18" rx="7" fill="{{s}}" stroke="#0b0e13" stroke-width="5"></rect>
+      <rect x="54" y="100" width="17" height="18" rx="7" fill="{{s}}" stroke="#0b0e13" stroke-width="5"></rect>
+      <rect x="12" y="70" width="14" height="26" rx="7" fill="{{c}}" stroke="#0b0e13" stroke-width="5"></rect>
+      <rect x="74" y="70" width="14" height="26" rx="7" fill="{{c}}" stroke="#0b0e13" stroke-width="5"></rect>
+      <rect x="24" y="62" width="52" height="44" rx="14" fill="{{c}}"></rect>
+      <path d="M24 92 H76 Q76 106 62 106 H38 Q24 106 24 92 Z" fill="{{s}}"></path>
+      <rect x="24" y="62" width="52" height="44" rx="14" fill="none" stroke="#0b0e13" stroke-width="6"></rect>
+      <circle cx="50" cy="81" r="6" fill="#ffe27a" stroke="#0b0e13" stroke-width="4"></circle>
+      <rect x="15" y="18" width="70" height="50" rx="20" fill="{{c}}" stroke="#0b0e13" stroke-width="6"></rect>
+      <rect x="25" y="28" width="50" height="30" rx="12" fill="#14212e" stroke="#0b0e13" stroke-width="4"></rect>
+      <rect x="35" y="36" width="9" height="14" rx="4.5" fill="#b8ffea"></rect>
+      <rect x="56" y="36" width="9" height="14" rx="4.5" fill="#b8ffea"></rect>
+    </svg>
+  </sc-if>
+  <sc-if value="{{ dead }}" hint-placeholder-val="{{ false }}">
+    <svg viewBox="0 0 100 124" aria-hidden="true" style="display: block; width: {{w}}px; height: {{h}}px; overflow: visible">
+      <path d="M54 4 L40 24 L50 24 L44 40 L62 18 L52 18 Z" fill="#ffe27a" stroke="#0b0e13" stroke-width="4" stroke-linejoin="round"></path>
+      <g transform="translate(50 82) rotate(90) scale(0.76) translate(-50 -62)">
+      <path d="M50 20 L50 13 L58 8" stroke="#0b0e13" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"></path>
+      <circle cx="61" cy="7" r="5" fill="{{s}}" stroke="#0b0e13" stroke-width="4"></circle>
+      <rect x="7" y="34" width="12" height="16" rx="4" fill="{{s}}" stroke="#0b0e13" stroke-width="5"></rect>
+      <rect x="81" y="34" width="12" height="16" rx="4" fill="{{s}}" stroke="#0b0e13" stroke-width="5"></rect>
+      <rect x="29" y="100" width="17" height="18" rx="7" fill="{{s}}" stroke="#0b0e13" stroke-width="5"></rect>
+      <rect x="54" y="100" width="17" height="18" rx="7" fill="{{s}}" stroke="#0b0e13" stroke-width="5"></rect>
+      <rect x="12" y="70" width="14" height="26" rx="7" fill="{{c}}" stroke="#0b0e13" stroke-width="5"></rect>
+      <rect x="74" y="70" width="14" height="26" rx="7" fill="{{c}}" stroke="#0b0e13" stroke-width="5"></rect>
+      <rect x="24" y="62" width="52" height="44" rx="14" fill="{{c}}"></rect>
+      <path d="M24 92 H76 Q76 106 62 106 H38 Q24 106 24 92 Z" fill="{{s}}"></path>
+      <rect x="24" y="62" width="52" height="44" rx="14" fill="none" stroke="#0b0e13" stroke-width="6"></rect>
+      <circle cx="50" cy="81" r="6" fill="#39424e" stroke="#0b0e13" stroke-width="4"></circle>
+      <rect x="15" y="18" width="70" height="50" rx="20" fill="{{c}}" stroke="#0b0e13" stroke-width="6"></rect>
+      <rect x="25" y="28" width="50" height="30" rx="12" fill="#14212e" stroke="#0b0e13" stroke-width="4"></rect>
+      <path d="M35 38 L44 48 M44 38 L35 48 M56 38 L65 48 M65 38 L56 48" stroke="#8fa3b3" stroke-width="3.5" stroke-linecap="round" fill="none"></path>
+      </g>
+    </svg>
+  </sc-if>
+  <sc-if value="{{ ghost }}" hint-placeholder-val="{{ false }}">
+    <svg viewBox="0 0 100 124" aria-hidden="true" style="display: block; width: {{w}}px; height: {{h}}px; overflow: visible; opacity: 0.6">
+      <path d="M50 20 L50 9" stroke="#0b0e13" stroke-width="5" stroke-linecap="round" fill="none"></path>
+      <circle cx="50" cy="7" r="5" fill="{{s}}" stroke="#0b0e13" stroke-width="4"></circle>
+      <rect x="7" y="34" width="12" height="16" rx="4" fill="{{s}}" stroke="#0b0e13" stroke-width="5"></rect>
+      <rect x="81" y="34" width="12" height="16" rx="4" fill="{{s}}" stroke="#0b0e13" stroke-width="5"></rect>
+      <rect x="12" y="70" width="14" height="26" rx="7" fill="{{c}}" stroke="#0b0e13" stroke-width="5"></rect>
+      <rect x="74" y="70" width="14" height="26" rx="7" fill="{{c}}" stroke="#0b0e13" stroke-width="5"></rect>
+      <rect x="24" y="62" width="52" height="44" rx="14" fill="{{c}}"></rect>
+      <path d="M24 92 H76 Q76 106 62 106 H38 Q24 106 24 92 Z" fill="{{s}}"></path>
+      <rect x="24" y="62" width="52" height="44" rx="14" fill="none" stroke="#0b0e13" stroke-width="6"></rect>
+      <circle cx="50" cy="81" r="6" fill="#ffe27a" stroke="#0b0e13" stroke-width="4"></circle>
+      <rect x="15" y="18" width="70" height="50" rx="20" fill="{{c}}" stroke="#0b0e13" stroke-width="6"></rect>
+      <rect x="25" y="28" width="50" height="30" rx="12" fill="#14212e" stroke="#0b0e13" stroke-width="4"></rect>
+      <rect x="35" y="36" width="9" height="14" rx="4.5" fill="#b8ffea"></rect>
+      <rect x="56" y="36" width="9" height="14" rx="4.5" fill="#b8ffea"></rect>
+      <ellipse cx="50" cy="7" rx="16" ry="4.5" fill="none" stroke="#ffe27a" stroke-width="3.5"></ellipse>
+      <path d="M37 112 v6 M50 114 v6 M63 112 v6" stroke="{{c}}" stroke-width="5" stroke-linecap="round" fill="none"></path>
+    </svg>
+  </sc-if>
+</span>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"c":{"editor":"color","default":"#E5484D"},"s":{"editor":"color","default":"#A32A35"},"w":{"editor":"int","default":100,"min":16,"max":400},"dead":{"editor":"boolean","default":false},"ghost":{"editor":"boolean","default":false},"$preview":{"width":100,"height":124}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const w = Number(this.props.w ?? 100) || 100;
+    const dead = this.props.dead === true || this.props.dead === 'true';
+    const ghost = !dead && (this.props.ghost === true || this.props.ghost === 'true');
+    return {
+      c: this.props.c ?? '#E5484D',
+      s: this.props.s ?? '#A32A35',
+      w: w,
+      h: Math.round(w * 1.24),
+      alive: !dead && !ghost,
+      dead: dead,
+      ghost: ghost
+    };
+  }
+}
+</script>
+</body>
+</html>

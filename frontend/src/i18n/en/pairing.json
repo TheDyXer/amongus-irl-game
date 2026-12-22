@@ -1,0 +1,17 @@
+{
+  "title": "Pair this screen",
+  "step_console": "The game master opens the console on their own device",
+  "step_screens": "Finds this code under Screens",
+  "step_approve": "Picks what this screen shows",
+  "closed_title": "Pairing is closed",
+  "closed_text": "Ask the game master to open pairing.",
+  "closed_hint": "A code appears here by itself.",
+  "offline": "Can't reach the server. Trying again…",
+  "soon_player": "Joining the game from a phone arrives with the game update.",
+  "soon_badge": "Badges work once the game update is here.",
+  "soon_task": "Task spots work once the game update is here.",
+  "soon_comms": "The comms station arrives with the game update.",
+  "soon_emergency": "The emergency button arrives with the game update.",
+  "missing_title": "Page not found",
+  "soon_missing": "There is nothing at this address."
+}

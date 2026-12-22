@@ -1,0 +1,266 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "Badge.dc.html": {
+      "h": 600,
+      "title": "Printable QR badge",
+      "w": 480,
+      "x": 2350,
+      "y": 1204
+    },
+    "Comms.dc.html": {
+      "h": 832,
+      "is_interactive": true,
+      "title": "Comms fix station",
+      "w": 1024,
+      "x": 1520,
+      "y": 2468
+    },
+    "Emergency.dc.html": {
+      "h": 832,
+      "is_interactive": true,
+      "title": "Emergency button station",
+      "w": 1024,
+      "x": 2624,
+      "y": 2468
+    },
+    "GM.dc.html": {
+      "h": 900,
+      "title": "Game-master console",
+      "w": 1440,
+      "x": 0,
+      "y": 2468
+    },
+    "Main.dc.html": {
+      "h": 784,
+      "is_interactive": true,
+      "title": "Security station (kiosk)",
+      "w": 1280,
+      "x": 0,
+      "y": 0
+    },
+    "PhoneComms.dc.html": {
+      "h": 844,
+      "title": "Phone: comms sabotaged",
+      "w": 390,
+      "x": 940,
+      "y": 1204
+    },
+    "PhoneCrew.dc.html": {
+      "h": 844,
+      "title": "Phone: crew member",
+      "w": 390,
+      "x": 0,
+      "y": 1204
+    },
+    "PhoneGhost.dc.html": {
+      "h": 844,
+      "title": "Phone: ghost",
+      "w": 390,
+      "x": 1410,
+      "y": 1204
+    },
+    "PhoneSaboteur.dc.html": {
+      "h": 844,
+      "title": "Phone: saboteur",
+      "w": 390,
+      "x": 470,
+      "y": 1204
+    },
+    "PhoneVote.dc.html": {
+      "h": 908,
+      "is_interactive": true,
+      "title": "Phone: voting",
+      "w": 390,
+      "x": 1880,
+      "y": 1204
+    },
+    "Spectator.dc.html": {
+      "h": 720,
+      "title": "TV: lobby with join QR",
+      "w": 1280,
+      "x": 1360,
+      "y": 0
+    },
+    "Splash.dc.html": {
+      "h": 784,
+      "is_interactive": true,
+      "title": "Full-screen splashes",
+      "w": 1280,
+      "x": 2720,
+      "y": 0
+    },
+    "PhoneJoin.dc.html": {
+      "x": 0,
+      "y": 3968,
+      "w": 1680,
+      "h": 888,
+      "title": "Phone: join, badge and lobby",
+      "is_interactive": true
+    },
+    "PhoneReveal.dc.html": {
+      "x": 1760,
+      "y": 3968,
+      "w": 1250,
+      "h": 888,
+      "title": "Phone: round start"
+    },
+    "Crew.dc.html": {
+      "x": 3090,
+      "y": 3968,
+      "w": 100,
+      "h": 124,
+      "title": "Crew bot (shared drawing)"
+    },
+    "PhoneScan.dc.html": {
+      "x": 0,
+      "y": 5276,
+      "w": 4260,
+      "h": 888,
+      "title": "Phone: scanner, scan results, killed"
+    },
+    "PhonePlay.dc.html": {
+      "x": 4340,
+      "y": 5276,
+      "w": 1680,
+      "h": 888,
+      "title": "Phone: play screens with SCAN"
+    },
+    "PhoneMeeting.dc.html": {
+      "x": 0,
+      "y": 6584,
+      "w": 4260,
+      "h": 888,
+      "title": "Phone: meeting, results, voted out, end"
+    },
+    "Tasks.dc.html": {
+      "x": 0,
+      "y": 7892,
+      "w": 4260,
+      "h": 888,
+      "title": "Phone: task mini-games and task results"
+    },
+    "GMLive.dc.html": {
+      "x": 0,
+      "y": 9200,
+      "w": 2920,
+      "h": 944,
+      "title": "Game master: live game and game setup"
+    },
+    "Print.dc.html": {
+      "x": 3000,
+      "y": 9200,
+      "w": 2462,
+      "h": 1167,
+      "title": "Print sheets: badges, task spots, rules"
+    },
+    "ScreenExtra.dc.html": {
+      "x": 5542,
+      "y": 9200,
+      "w": 3960,
+      "h": 764,
+      "title": "Big screens: other voted-out outcomes"
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-09-26T14:30:00Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "view": "canvas"
+  },
+  "notes": {
+    "rowPhones": {
+      "kind": "title1",
+      "maxW": 2830,
+      "text": "Player phones and badge",
+      "w": 240,
+      "x": 0,
+      "y": 904
+    },
+    "rowScreens": {
+      "kind": "title1",
+      "maxW": 4000,
+      "text": "Big screens: Security station, TV, splashes",
+      "w": 240,
+      "x": 0,
+      "y": -300
+    },
+    "rowStations": {
+      "kind": "title1",
+      "maxW": 3648,
+      "text": "Game master and stations",
+      "w": 240,
+      "x": 0,
+      "y": 2168
+    },
+    "rowNewStart": {
+      "kind": "title1",
+      "maxW": 3190,
+      "text": "New: joining and round start",
+      "w": 240,
+      "x": 0,
+      "y": 3668
+    },
+    "rowNewScan": {
+      "kind": "title1",
+      "maxW": 6020,
+      "text": "New: scanning, kills and the play screens",
+      "w": 240,
+      "x": 0,
+      "y": 4976
+    },
+    "rowNewMeeting": {
+      "kind": "title1",
+      "maxW": 4260,
+      "text": "New: meetings, results and the end of a round",
+      "w": 240,
+      "x": 0,
+      "y": 6284
+    },
+    "rowNewTasks": {
+      "kind": "title1",
+      "maxW": 4260,
+      "text": "New: task mini-games",
+      "w": 240,
+      "x": 0,
+      "y": 7592
+    },
+    "rowNewGm": {
+      "kind": "title1",
+      "maxW": 9502,
+      "text": "New: game master, print sheets and other states",
+      "w": 240,
+      "x": 0,
+      "y": 8900
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "Spectator.dc.html",
+    "Splash.dc.html",
+    "PhoneCrew.dc.html",
+    "PhoneSaboteur.dc.html",
+    "PhoneComms.dc.html",
+    "PhoneGhost.dc.html",
+    "PhoneVote.dc.html",
+    "Badge.dc.html",
+    "GM.dc.html",
+    "Comms.dc.html",
+    "Emergency.dc.html",
+    "PhoneJoin.dc.html",
+    "PhoneReveal.dc.html",
+    "Crew.dc.html",
+    "PhoneScan.dc.html",
+    "PhonePlay.dc.html",
+    "PhoneMeeting.dc.html",
+    "Tasks.dc.html",
+    "GMLive.dc.html",
+    "Print.dc.html",
+    "ScreenExtra.dc.html"
+  ],
+  "pages": [],
+  "title": "Sus House Mock-ups"
+}
