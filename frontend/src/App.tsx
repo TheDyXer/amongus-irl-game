@@ -3,9 +3,12 @@ import { nextPairPoll, pairStart, publicInfo } from './api/http';
 import { connect, useServer, useServerEvent, viewLang, viewVolume } from './api/state';
 import type { ScreenView } from './api/types';
 import { setLang } from './i18n';
+import PlayApp from './play/PlayApp';
 import { route } from './route';
 import { play, setVolume } from './sound';
 import ComingSoon, { OpenedElsewhere } from './views/ComingSoon';
+import Comms from './views/Comms';
+import Emergency from './views/Emergency';
 import Kiosk from './views/Kiosk';
 import Pairing, { refusal } from './views/Pairing';
 import Security from './views/Security';
@@ -18,8 +21,10 @@ function Screen({ view }: { view: ScreenView }) {
       return <Security view={view} />;
     case 'spectator':
       return <Spectator view={view} />;
-    default:
-      return <ComingSoon what={view.body.view} name={view.device.name} />;
+    case 'comms':
+      return <Comms view={view} />;
+    case 'emergency':
+      return <Emergency view={view} />;
   }
 }
 
@@ -53,6 +58,7 @@ function Device() {
   // Lives here, not in Pairing: the new screen view arrives (and unmounts Pairing) before the event.
   useServerEvent((e) => {
     if (e.type === 'paired') play('paired');
+    if (e.type === 'sound' && view?.kind === 'screen') play(e.name);
   });
 
   if (ended === 'replaced') return <OpenedElsewhere />;
@@ -93,5 +99,6 @@ export default function App() {
   const r = route(location.pathname);
   if (r.kind === 'gm') return <GmApp />;
   if (r.kind === 'device') return <Device />;
+  if (r.kind === 'player') return <PlayApp />;
   return <ComingSoon what={r.what} />;
 }

@@ -26,7 +26,7 @@ body{margin:0;background:#000;font-family:'Barlow',sans-serif;color:#e9eef6}
 </helmet>
 <div style="width: 1280px; height: 784px; position: relative; overflow: hidden; background: #000000; font-family: 'Barlow', sans-serif; color: #e9eef6">
   <div style="position: absolute; left: 0; top: 0; width: 1280px; height: 720px; overflow: hidden; background: #000000">
-    <sc-if value="{{ isShh }}" hint-placeholder-val="{{ false }}">
+    <sc-if value="{{ isHush }}" hint-placeholder-val="{{ false }}">
       <div style="position: absolute; left: 0; top: 0; width: 1280px; height: 720px; background: #0d1230; overflow: hidden">
         <svg aria-hidden="true" viewBox="-100 -100 200 200" style="position: absolute; left: 190px; top: -210px; width: 900px; height: 900px">
           <circle r="97" fill="none" stroke="#1f2a5e" stroke-width="0.8"></circle>
@@ -159,7 +159,7 @@ class Component extends DCLogic {
       ]
     };
     const defs = [
-      { id: 'shh', label: 'Hush' },
+      { id: 'hush', label: 'Hush' },
       { id: 'emergency', label: 'Meeting called' },
       { id: 'body', label: 'Body found' },
       { id: 'voted_out', label: 'Voted out' },
@@ -174,7 +174,7 @@ class Component extends DCLogic {
       pick: () => this.setState({ tab: d.id })
     }));
     return {
-      isShh: tab === 'shh',
+      isHush: tab === 'hush',
       isEmergency: tab === 'emergency',
       isBody: tab === 'body',
       isVotedOut: tab === 'voted_out',

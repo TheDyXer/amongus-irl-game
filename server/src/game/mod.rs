@@ -15,6 +15,7 @@ use crate::error::{ActionResult, err};
 use crate::wire::{GameLogEntry, GamePhaseName, GameSettings, PAIR_ALPHABET, Role};
 pub use state::{Actor, Cmd, Effect, PlayerId, PushKind, To};
 use state::{Badge, Meeting, Outcome, Player};
+pub(crate) use view::link;
 
 pub const MIN_PLAYERS: u8 = 4;
 /// Also the number of badges.
@@ -108,13 +109,15 @@ impl Game {
                 self.settings = self.settings.merged(&patch);
             }
             Cmd::SetPush { id, on } => self.player_mut(&id)?.push = on,
+            Cmd::Moved { id } => self.moved(&id, "game.log.moved", now_ms)?,
+            Cmd::Relinked { id } => self.moved(&id, "game.log.relinked", now_ms)?,
             Cmd::AckDeath { id } => self.ack_death(&id)?,
             Cmd::UndoKill { id } => self.undo_kill(&id, now_ms)?,
             Cmd::Kick { id } => return self.kick(id, now_ms),
             Cmd::End { winner } => return self.end_by_gm(winner, now_ms),
             Cmd::CallMeeting { caller } => return self.call_meeting(caller, now_ms),
             Cmd::Vote { id, target } => return self.vote(id, target, now_ms),
-            Cmd::MeetingAdvance => return self.advance_meeting(now_ms),
+            Cmd::MeetingAdvance { stage } => return self.advance_meeting(stage, now_ms),
             Cmd::Sabotage { by } => return self.sabotage(&by, now_ms, rng),
             Cmd::CommsFixed { by } => return self.fix_comms(&by, now_ms),
             Cmd::Tick => return Ok(self.tick(now_ms)),

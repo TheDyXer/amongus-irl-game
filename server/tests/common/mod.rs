@@ -82,7 +82,7 @@ async fn serve_app(
     let public = public_listener.local_addr().unwrap();
     config.public_url = format!("http://{public}");
     let push = Arc::new(FakePush::default());
-    let ctx = build_with(config, push.clone()).await.unwrap();
+    let ctx = build_with(config, Some(push.clone())).await.unwrap();
 
     let mut servers = JoinSet::new();
     servers.spawn(serve(lan_listener, lan_router(ctx.clone())));
@@ -137,6 +137,7 @@ impl TestApp {
         self.restart_with(|_| {}).await
     }
 
+    /// `change` runs while the server is off.
     pub async fn restart_with(mut self, change: impl FnOnce(&mut Config)) -> TestApp {
         shutdown(&self.ctx).await;
         self.servers.shutdown().await;
@@ -164,7 +165,11 @@ impl TestApp {
         let body = self.join_body(name, color);
         let response = self.post_public("/api/join", &body).send().await.unwrap();
         assert_eq!(response.status(), 204, "{name}");
-        let cookie = player_cookie(&response);
+        self.player_again(player_cookie(&response)).await
+    }
+
+    /// Opens the page of a player who has joined.
+    pub async fn player_again(&self, cookie: String) -> Player {
         let page = self.player_page(&cookie).await;
         let id = page.view["me"]["id"].as_str().unwrap().to_owned();
         Player { page, id, cookie }

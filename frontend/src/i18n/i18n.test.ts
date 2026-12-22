@@ -65,7 +65,7 @@ describe('keys in the code', () => {
 
   it('has a text for every quoted key', () => {
     const known = new Set(files.flatMap((f) => Object.keys(load('en', f)).map((key) => `${f.slice(0, -5)}.${key}`)));
-    const quoted = sources.flatMap((f) => [...text(`../${f.replaceAll('\\', '/')}`).matchAll(/'((?:common|errors|gm|monitor|pairing)\.[a-z0-9_.]+)'/g)]);
+    const quoted = sources.flatMap((f) => [...text(`../${f.replaceAll('\\', '/')}`).matchAll(/'((?:common|errors|gm|monitor|pairing|play|scan|round|meeting|station|tv|game|print)\.[a-z0-9_.]+)'/g)]);
     const missing = quoted.map((m) => m[1]).filter((key) => !known.has(key) && !known.has(`${key}_other`));
     assert.ok(quoted.length > 0);
     assert.deepEqual([...new Set(missing)], []);
@@ -75,14 +75,14 @@ describe('keys in the code', () => {
     // errors.* is built from server codes, tested below. Records, so that a new wire value does not type-check until it is here.
     const views = Object.keys({ security: 1, spectator: 1, comms: 1, emergency: 1 } satisfies Record<ViewName, 1>);
     const relays = Object.keys({ real: 1, fake: 1, off: 1 } satisfies Record<RelayMode, 1>);
-    const soon = Object.keys({ player: 1, badge: 1, task: 1, comms: 1, emergency: 1, missing: 1 } satisfies Record<Soon, 1>);
+    const soon = Object.keys({ player: 1, badge: 1, task: 1, missing: 1 } satisfies Record<Soon, 1>);
     const values: Record<string, string[]> = {
       'common.view_': views,
       'gm.approve_': views,
       'gm.relay_': relays,
       'pairing.soon_': soon,
     };
-    const used = sources.flatMap((f) => [...text(`../${f.replaceAll('\\', '/')}`).matchAll(/`((?:common|gm|monitor|pairing)\.[a-z0-9_.]*)\$\{/g)]);
+    const used = sources.flatMap((f) => [...text(`../${f.replaceAll('\\', '/')}`).matchAll(/`((?:common|gm|monitor|pairing|play|scan|round|meeting|station|tv|game|print)\.[a-z0-9_.]*)\$\{/g)]);
     assert.deepEqual([...new Set(used.map((m) => m[1]))].sort(), Object.keys(values).sort());
     for (const lang of ['en', 'hu']) {
       for (const [prefix, names] of Object.entries(values)) {
@@ -94,13 +94,14 @@ describe('keys in the code', () => {
 });
 
 describe('server codes', () => {
-  const section = text('../../../docs/CONTRACT.md').split('\n## 12.')[1].split('\n## ')[0];
-  const codes = [...new Set(section.match(/\b(err|gm\.notice|gm\.toast)\.[a-z_]+/g))];
-
-  it('has a text for every code of CONTRACT section 12', () => {
-    assert.ok(codes.length >= 27);
-    for (const code of codes) assert.notEqual(t(codeKey(code)), codeKey(code), code);
-  });
+  for (const [file, number, least] of [['CONTRACT.md', 12, 27], ['CONTRACT-PHASE2.md', 4, 28]] as const) {
+    it(`has a text for every code of ${file} section ${number}`, () => {
+      const section = text(`../../../docs/${file}`).split(`\n## ${number}.`)[1].split('\n## ')[0];
+      const codes = [...new Set(section.match(/\b(err|gm\.notice|gm\.toast)\.[a-z_]+/g))];
+      assert.ok(codes.length >= least);
+      for (const code of codes) assert.notEqual(t(codeKey(code)), codeKey(code), code);
+    });
+  }
 });
 
 /** The characters a .woff file can draw (cmap format 4, which every font here has). */

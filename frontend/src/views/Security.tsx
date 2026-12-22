@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState, type Ref } from 'react';
 import { useServer } from '../api/state';
 import type { ScreenView, SecurityBody } from '../api/types';
 import { Button, OutlinedText, Plate } from '../components';
@@ -6,6 +6,7 @@ import { cx } from '../components/cx';
 import { useT } from '../i18n';
 import { Monitor } from '../monitor/Monitor';
 import { hissDue, lostEdges } from '../monitor/tiles';
+import Overlay from '../screens/Overlay';
 import { play } from '../sound';
 import './kiosk.css';
 
@@ -71,7 +72,11 @@ function WatchIcon() {
   );
 }
 
-function StillWatching({ onStay, onTimeout }: { onStay: () => void; onTimeout: () => void }) {
+function StillWatching({ onStay, onTimeout, stayRef }: {
+  onStay: () => void;
+  onTimeout: () => void;
+  stayRef: Ref<HTMLButtonElement>;
+}) {
   const t = useT();
   const [left, setLeft] = useState(ANSWER_S);
   const tick = useEffectEvent(() => (left > 1 ? setLeft(left - 1) : onTimeout()));
@@ -83,7 +88,7 @@ function StillWatching({ onStay, onTimeout }: { onStay: () => void; onTimeout: (
     <div className="ask" role="alertdialog" aria-labelledby="ask-title" aria-describedby="ask-body">
       <h2 id="ask-title" className="ask__title">{t('common.still_watching')}</h2>
       <p id="ask-body" className="ask__body">{t('common.still_watching_body', { count: left })}</p>
-      <Button tone="primary" size="l" onClick={onStay} autoFocus>
+      <Button tone="primary" size="l" onClick={onStay} ref={stayRef} autoFocus>
         {t('common.keep_watching')}
       </Button>
     </div>
@@ -97,11 +102,14 @@ function Station({ view, body }: { view: ScreenView; body: SecurityBody }) {
   const [asking, setAsking] = useState(false);
   const watchButton = useRef<HTMLButtonElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
+  const stayButton = useRef<HTMLButtonElement>(null);
   /** The server has said `using` since this monitor opened on this connection. */
   const confirmed = useRef(false);
   const seenTiles = useRef(body.monitor.tiles);
   const hissed = useRef(new Map<number, number>());
   const open = phase === 'open';
+  /** A splash covers the whole station. */
+  const covered = body.game.overlay !== null;
 
   const watch = () => {
     play('open');
@@ -143,7 +151,12 @@ function Station({ view, body }: { view: ScreenView; body: SecurityBody }) {
   useEffect(() => onServerState(), [body]);
 
   useEffect(() => {
+    if (covered) return;
     if (phase === 'idle') watchButton.current?.focus();
+    if (phase === 'open') (asking ? stayButton : closeButton).current?.focus();
+  }, [phase, covered, asking]);
+
+  useEffect(() => {
     if (phase !== 'closing') return;
     const timer = setTimeout(() => setPhase('idle'), CLOSING_MS);
     return () => clearTimeout(timer);
@@ -166,7 +179,7 @@ function Station({ view, body }: { view: ScreenView; body: SecurityBody }) {
   }, [open, asking]);
 
   return (
-    <main className="security">
+    <main className="security" inert={covered}>
       <div className="room" inert={phase !== 'idle'}>
         <Room />
         <Plate className="room__plate">{t('monitor.security')}</Plate>
@@ -187,13 +200,7 @@ function Station({ view, body }: { view: ScreenView; body: SecurityBody }) {
             </svg>
           </button>
           {asking && (
-            <StillWatching
-              onTimeout={close}
-              onStay={() => {
-                setAsking(false);
-                closeButton.current?.focus();
-              }}
-            />
+            <StillWatching onTimeout={close} onStay={() => setAsking(false)} stayRef={stayButton} />
           )}
         </div>
       )}
@@ -203,5 +210,11 @@ function Station({ view, body }: { view: ScreenView; body: SecurityBody }) {
 
 /** The Security station: the empty room until someone taps WATCH, then the camera monitor. */
 export default function Security({ view }: { view: ScreenView }) {
-  return view.body.view === 'security' ? <Station view={view} body={view.body} /> : null;
+  if (view.body.view !== 'security') return null;
+  return (
+    <>
+      <Station view={view} body={view.body} />
+      <Overlay view={view} />
+    </>
+  );
 }

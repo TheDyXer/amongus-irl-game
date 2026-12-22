@@ -7,13 +7,16 @@ import {
   closeOutcome,
   connect,
   disconnect,
+  linkStale,
   newId,
   parseServerMsg,
   reduce,
   retryPlan,
   send,
+  snapshot,
   viewLang,
   viewVolume,
+  wake,
 } from './state';
 import type { ServerMsg, View } from './types';
 
@@ -191,6 +194,88 @@ describe('the /ws client', () => {
   });
 });
 
+describe('the player socket', () => {
+  it('counts the sockets that closed without opening, until one opens', (t) => {
+    const { last, wait } = fakeClient(t);
+    connect({ as: 'player' });
+    assert.equal(last().url, 'ws://127.0.0.1:8740/ws?as=player');
+    assert.equal(snapshot().unopened, 0);
+    last().end(1006);
+    assert.equal(snapshot().unopened, 1);
+    wait(500);
+    last().end(1006);
+    assert.equal(snapshot().unopened, 2);
+    wait(1000);
+    last().open();
+    assert.equal(snapshot().unopened, 0);
+    last().end(1012);
+    assert.equal(snapshot().unopened, 0);
+  });
+
+  it('starts the count over when another role connects', (t) => {
+    const { last } = fakeClient(t);
+    connect({ as: 'player' });
+    last().end(1006);
+    assert.equal(snapshot().unopened, 1);
+    connect({ as: 'gm' });
+    assert.equal(snapshot().unopened, 0);
+  });
+
+  it('ignores the anonymous view that may come just before 4401', (t) => {
+    const { last } = fakeClient(t);
+    const hello = JSON.stringify({ t: 'state', now: 1, v: { kind: 'hello', lang: 'en' } satisfies View });
+    connect({ as: 'player' });
+    last().open();
+    last().onmessage?.({ data: hello });
+    assert.equal(snapshot().view, null);
+    disconnect();
+    connect({ as: 'gm' });
+    last().open();
+    last().onmessage?.({ data: hello });
+    assert.equal(snapshot().view?.kind, 'hello');
+  });
+});
+
+describe('a page that is shown again', () => {
+  it('counts a link as stale after more than 5 s of silence', () => {
+    assert.equal(linkStale(10_000, 10_000), false);
+    assert.equal(linkStale(10_000, 15_000), false);
+    assert.equal(linkStale(10_000, 15_001), true);
+  });
+
+  it('takes a new socket only when the old one was quiet, and only once', (t) => {
+    const { sockets, last, wait } = fakeClient(t);
+    connect({ as: 'player' });
+    last().open();
+    wait(4_000);
+    wake();
+    assert.equal(sockets.length, 1);
+    wait(2_000);
+    wake();
+    assert.equal(sockets.length, 2);
+    // The new one is still on its way.
+    wake();
+    assert.equal(sockets.length, 2);
+    last().open();
+    assert.equal(snapshot().connected, true);
+  });
+
+  it('does not wait for the next retry', (t) => {
+    const { sockets, last, wait } = fakeClient(t);
+    connect({ as: 'player' });
+    last().open();
+    for (let i = 0; i < 4; i++) {
+      last().end(1006);
+      wait(i < 3 ? 500 * 2 ** i : 0);
+    }
+    // The retry is 4 s away; the page slept longer than its timers.
+    t.mock.timers.setTime(Date.now() + 6_000);
+    const before = sockets.length;
+    wake();
+    assert.equal(sockets.length, before + 1);
+  });
+});
+
 describe('messages', () => {
   const gm = { kind: 'gm', settings: { lang: 'hu', volume: 40, cams_enabled: true, torch_blink: true } } as View;
 
@@ -241,6 +326,7 @@ describe('messages', () => {
     assert.equal(viewVolume(gm), 40);
     assert.equal(viewLang({ kind: 'pairing', status: 'closed', code: null, expires_at: null, lang: 'hu' }), 'hu');
     assert.equal(viewVolume({ kind: 'hello', lang: 'en' }), null);
+    assert.equal(viewVolume({ kind: 'player', lang: 'en', volume: 25 } as View), 25);
   });
 
   it('makes short action ids', () => {

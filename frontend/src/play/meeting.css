@@ -1,0 +1,654 @@
+/* The phone during a meeting and at the end of a round (design/mockups PhoneMeeting, PhoneVote). */
+
+.meet-screen {
+  height: 100%;
+  overflow: hidden auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px max(16px, env(safe-area-inset-right))
+    max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  background: var(--c-bg);
+  color: var(--c-text);
+  overflow-wrap: anywhere;
+}
+
+.meet-screen > * {
+  flex: none;
+}
+
+.meet-screen svg {
+  flex: none;
+}
+
+/* Small shared pieces */
+.meet-title {
+  margin: 0;
+  font-size: 30px;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.meet-title--m {
+  font-size: 36px;
+}
+
+.meet-title--l {
+  font-size: 40px;
+}
+
+.meet-h2 {
+  margin: 0;
+  font-family: var(--f-ui);
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: 2px;
+}
+
+.meet-label {
+  margin: 0;
+  color: var(--c-text-2);
+  font-family: var(--f-ui);
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: 2px;
+}
+
+.meet-timer {
+  color: var(--c-yellow);
+  font-family: var(--f-mono);
+  font-size: 36px;
+  line-height: 1;
+}
+
+.meet-countdown {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0 10px;
+}
+
+.meet-card {
+  padding: 14px 16px;
+  background: var(--c-card);
+  border: 3px solid var(--c-ink);
+  border-radius: 16px;
+}
+
+.meet-text {
+  margin: 0 0 4px;
+  color: var(--c-text-2);
+  font-size: 17px;
+  line-height: 1.35;
+  text-wrap: pretty;
+}
+
+.meet-text b {
+  color: var(--c-text);
+}
+
+.meet-note {
+  margin: 0;
+  color: var(--c-muted);
+  font-size: 15px;
+  line-height: 1.35;
+  text-wrap: pretty;
+}
+
+.meet-center {
+  text-align: center;
+  text-wrap: balance;
+}
+
+.meet-bottom {
+  margin-top: auto;
+}
+
+.meet-name {
+  max-width: 100%;
+  font-family: var(--f-ui);
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: 1px;
+}
+
+.meet-whois {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+}
+
+.meet-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-height: 18px;
+}
+
+.meet-tag {
+  padding: 2px 5px;
+  background: var(--c-panel);
+  border-radius: 6px;
+  color: var(--c-muted);
+  font-family: var(--f-ui);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 14px;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+
+.meet-tag.is-you {
+  background: var(--c-accent-bg);
+  color: var(--c-accent);
+}
+
+.meet-tag.is-dead {
+  background: #2a0b0b;
+  color: #ff6b61;
+}
+
+.meet-tag.is-saboteur {
+  background: #2a0b0b;
+  color: var(--c-saboteur);
+}
+
+.meet-tag.is-voted {
+  background: var(--c-yellow);
+  color: #1a1400;
+  animation: meet-stamp 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* The list of a stage scrolls, so that its countdown and buttons stay in view. */
+.meet-list,
+.meet-roles ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.meet-screen > .meet-list {
+  flex: 1 1 0;
+  min-height: 180px;
+  overflow-y: auto;
+}
+
+.meet-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
+  align-items: start;
+  gap: 10px;
+}
+
+.meet-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* SKIPPED, the last row, stays in view when the rows scroll: the stage is only 6 s long. */
+.meet-rows > :last-child {
+  position: sticky;
+  bottom: 0;
+}
+
+.meet-pcard {
+  flex: none;
+  min-width: 0;
+  min-height: 64px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  background: var(--c-card);
+  border: 3px solid var(--c-ink);
+  border-radius: 14px;
+}
+
+.meet-pcard.is-dead {
+  opacity: 0.5;
+}
+
+/* Meeting called */
+.meet-gather {
+  gap: 0;
+  padding-right: 0;
+  padding-left: 0;
+  background: var(--c-space);
+  text-align: center;
+}
+
+.meet-band {
+  margin-top: clamp(0px, 6dvh, 54px);
+  padding: 18px 0;
+  background: repeating-linear-gradient(135deg, var(--c-yellow) 0 20px, var(--c-ink) 20px 40px);
+}
+
+.meet-band-in {
+  min-height: min(294px, 35dvh);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 13px;
+  padding: 12px 16px;
+  background: var(--c-card);
+}
+
+.meet-band-bots {
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+}
+
+.meet-band-bots svg {
+  width: clamp(56px, 11.4dvh, 96px);
+  height: auto;
+}
+
+.meet-band-title {
+  margin: 0;
+  color: var(--c-yellow);
+  font-size: min(46px, 11.8vw);
+  line-height: 1.05;
+  letter-spacing: 1px;
+}
+
+.meet-band-title span {
+  display: block;
+}
+
+.meet-who {
+  margin: min(22px, 2.6dvh) 16px 0;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.meet-go {
+  margin: min(22px, 2.6dvh) 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 18px 16px;
+}
+
+.meet-go .meet-h2 {
+  font-size: 28px;
+}
+
+.meet-go .meet-label {
+  color: var(--c-muted);
+}
+
+.meet-go .meet-timer {
+  font-size: clamp(56px, 10dvh, 84px);
+}
+
+.meet-gather > .meet-note {
+  padding: 0 16px 8px;
+}
+
+/* Voting */
+.meet-head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.meet-head .meet-label {
+  font-size: 16px;
+}
+
+.meet-head .meet-timer {
+  font-size: 30px;
+}
+
+.meet-reason {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 2px 8px;
+  color: var(--c-text-3);
+  font-size: 15px;
+  line-height: 1.3;
+}
+
+.meet-reason svg,
+.meet-voted svg {
+  width: 22px;
+  height: 22px;
+}
+
+.meet-dot {
+  width: 4px;
+  height: 4px;
+  background: var(--c-text-3);
+  border-radius: 2px;
+}
+
+.meet-voted {
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 8px 14px;
+  background: var(--c-accent-bg);
+  border: 3px solid var(--c-ink);
+  border-radius: 12px;
+  color: var(--c-accent);
+  font-family: var(--f-ui);
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: 2px;
+  animation: meet-popin 0.22s ease-out both;
+}
+
+/* On the phone of a voter whose vote a kick took away. */
+.meet-again {
+  margin: 0;
+  color: var(--c-yellow);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* Without a text it takes back the gap of the column. */
+.meet-again:empty {
+  margin-top: -12px;
+}
+
+.meet-vcard {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  background: var(--c-card);
+  border: 3px solid var(--c-ink);
+  border-radius: 14px;
+}
+
+.meet-vcard.is-dead {
+  opacity: 0.45;
+}
+
+.meet-vcard.is-mine {
+  border-color: var(--c-accent);
+}
+
+.meet-pick {
+  width: 100%;
+  min-height: 48px;
+  margin: 0;
+  padding: 0 4px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  color: var(--c-text);
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color 0.12s,
+    transform 0.08s;
+}
+
+.meet-pick:disabled,
+.meet-pick[aria-disabled='true'] {
+  cursor: default;
+}
+
+@media (hover: hover) {
+  .meet-pick:hover:not([aria-disabled='true']) {
+    background: var(--c-card-2);
+  }
+}
+
+.meet-pick:active:not([aria-disabled='true']) {
+  transform: scale(0.98);
+}
+
+.meet-confirm {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  scroll-margin: 12px;
+  animation: meet-dropin 0.18s ease-out both;
+}
+
+.meet-confirm .btn {
+  padding: 0;
+  border-radius: 10px;
+}
+
+.meet-confirm svg {
+  width: 26px;
+  height: 26px;
+}
+
+.meet-skip {
+  min-height: 52px;
+  font-size: 22px;
+  letter-spacing: 2px;
+}
+
+.meet-skip.is-mine {
+  border-color: var(--c-accent);
+}
+
+.meet-skip[aria-disabled='true'] {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+/* Results */
+.meet-pcard.is-top {
+  border-color: var(--c-alert);
+}
+
+.meet-row-name {
+  flex: none;
+  width: 96px;
+}
+
+.meet-voters {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.meet-voter-names {
+  width: 100%;
+  color: var(--c-muted);
+  font-size: 13px;
+  line-height: 1.2;
+}
+
+.meet-count {
+  flex: none;
+  font-family: var(--f-mono);
+  font-size: 34px;
+  line-height: 1;
+}
+
+.meet-pcard.is-top .meet-count {
+  color: var(--c-alert);
+}
+
+/* The vote-out */
+.meet-out {
+  align-items: center;
+  gap: 16px;
+  padding-right: 20px;
+  padding-left: 20px;
+  background: #0d1230;
+  text-align: center;
+}
+
+/* Auto margins centre the block, but never push its top out of reach as justify-content does. */
+.meet-platform {
+  position: relative;
+  width: 300px;
+  height: 250px;
+  margin: auto -10px 0;
+  padding: 20px 75px 0;
+}
+
+.meet-platform-base {
+  position: absolute;
+  inset: 0;
+}
+
+.meet-platform > svg:not(.meet-platform-base) {
+  position: relative;
+  display: block;
+}
+
+.meet-stamp {
+  position: absolute;
+  top: 96px;
+  left: 50%;
+  padding: 2px 14px;
+  background: rgb(13 18 48 / 0.6);
+  border: 5px solid var(--c-saboteur);
+  border-radius: 10px;
+  color: var(--c-saboteur);
+  font-family: var(--f-ui);
+  font-size: 44px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: 4px;
+  white-space: nowrap;
+  transform: translateX(-50%) rotate(-10deg);
+}
+
+.meet-out-line {
+  margin: 0;
+  color: #ffffff;
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.meet-out-left {
+  margin: 0;
+  color: var(--c-text-3);
+  font-size: 22px;
+  line-height: 1.35;
+}
+
+.meet-out > :last-child {
+  margin-bottom: auto;
+}
+
+/* The end of the round */
+.meet-ended {
+  align-items: center;
+  gap: 14px;
+  background: #0d1230;
+  text-align: center;
+}
+
+.meet-verdict {
+  margin: clamp(8px, 13dvh, 110px) 0 0;
+  color: var(--c-accent);
+  font-size: min(72px, 18.4vw);
+  line-height: 1;
+  letter-spacing: 2px;
+}
+
+.meet-verdict.is-lost {
+  color: var(--c-saboteur);
+}
+
+.meet-ended-why {
+  font-size: 17px;
+  text-wrap: balance;
+}
+
+.meet-roles {
+  align-self: stretch;
+  padding-bottom: 10px;
+  text-align: left;
+}
+
+.meet-roles ul {
+  gap: 10px 12px;
+  margin-top: 10px;
+}
+
+.meet-role {
+  min-width: 0;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.meet-role .meet-name {
+  font-size: 18px;
+}
+
+.meet-role .meet-whois {
+  gap: 3px;
+}
+
+@keyframes meet-popin {
+  from {
+    transform: scale(0.94);
+    opacity: 0;
+  }
+}
+
+@keyframes meet-dropin {
+  from {
+    transform: translateY(-6px);
+    opacity: 0;
+  }
+}
+
+@keyframes meet-stamp {
+  from {
+    transform: scale(1.7) rotate(-10deg);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .meet-voted,
+  .meet-confirm,
+  .meet-tag.is-voted {
+    animation: none;
+  }
+
+  .meet-pick {
+    transition: none;
+  }
+
+  .meet-pick:active:not([aria-disabled='true']) {
+    transform: none;
+  }
+}

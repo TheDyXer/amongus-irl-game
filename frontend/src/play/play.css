@@ -1,0 +1,595 @@
+/* The phone shell, the join page and the lobby (design/mockups/PhoneJoin.dc.html). */
+.play-shell {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  width: 100%;
+  max-width: 480px;
+  height: 100vh;
+  height: 100dvh;
+  margin: 0 auto;
+  background: var(--c-bg);
+  color: var(--c-text);
+}
+
+.play-shell.is-join {
+  display: block;
+  height: auto;
+}
+
+.play-shell.is-join .play-page {
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding-top: calc(18px + env(safe-area-inset-top));
+}
+
+.play-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  padding: env(safe-area-inset-top) calc(4px + env(safe-area-inset-right)) 0 calc(16px + env(safe-area-inset-left));
+}
+
+/* Not every p: the menu <dialog> is in the bar too. */
+.play-bar > p {
+  margin: 0;
+  color: var(--c-amber);
+  font-family: var(--f-ui);
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.play-menu-btn {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-btn);
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+/* Inside the button: outside, the edges of the screen cut it off. */
+.play-menu-btn:focus-visible {
+  outline-offset: -3px;
+}
+
+.play-menu-btn svg {
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke: var(--c-text-2);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.play-stage {
+  position: relative;
+  min-width: 0;
+  overflow: hidden auto;
+}
+
+.play-toasts {
+  position: fixed;
+  top: calc(52px + env(safe-area-inset-top));
+  right: 16px;
+  left: 16px;
+  z-index: 30;
+  max-width: 448px;
+  margin: 0 auto;
+}
+
+.play-toast {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 10px 10px 16px;
+  background: #2a0b0b;
+  border: 3px solid var(--c-alert);
+  border-radius: var(--r-card);
+  animation: popin 0.16s ease-out;
+}
+
+.play-toast p {
+  min-width: 0;
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.3;
+}
+
+.play-toast .btn {
+  flex: none;
+}
+
+/* Menu */
+.play-menu {
+  width: min(400px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  padding: 20px 16px;
+  background: var(--c-card);
+  border: 4px solid var(--c-ink);
+  border-radius: var(--r-card);
+  color: var(--c-text);
+  text-align: center;
+}
+
+.play-menu[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.play-menu::backdrop {
+  background: rgb(5 6 13 / 0.8);
+}
+
+.play-menu .play-code {
+  margin: 0;
+  font-size: 48px;
+  letter-spacing: 8px;
+}
+
+/* Page */
+.play-page {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 100%;
+  padding: 18px calc(16px + env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
+}
+
+.play-foot {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: auto;
+}
+
+.play-title {
+  margin: 0;
+  padding-top: 8px;
+  color: #ffffff;
+  font-size: clamp(30px, 9.7vw, 38px);
+  line-height: 1.1;
+  text-align: center;
+}
+
+.play-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 14px 16px;
+  background: var(--c-card);
+  border: var(--w-outline) solid var(--c-ink);
+  border-radius: var(--r-card);
+}
+
+.play-h2 {
+  margin: 0;
+  font-family: var(--f-ui);
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.play-label {
+  color: var(--c-text-2);
+  font-family: var(--f-ui);
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.play-text {
+  margin: 0;
+  color: var(--c-text-2);
+  font-size: 17px;
+  line-height: 1.3;
+  text-wrap: pretty;
+}
+
+.play-text.is-center {
+  text-align: center;
+}
+
+.play-small {
+  margin: 0;
+  color: var(--c-muted);
+  font-size: 15px;
+  line-height: 1.35;
+  text-wrap: pretty;
+}
+
+.play-problem {
+  margin: 0;
+  color: #ff7a72;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.play-between {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.play-count,
+.play-code {
+  font-family: var(--f-mono);
+  font-size: 22px;
+  line-height: 1;
+}
+
+.play-count {
+  flex: none;
+  color: var(--c-muted);
+}
+
+.play-count.is-over {
+  color: #ff7a72;
+}
+
+.play-count.is-accent {
+  color: var(--c-accent);
+  font-size: 24px;
+}
+
+.play-code {
+  color: var(--c-accent);
+}
+
+.play-known-code {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 10px;
+  margin: 0;
+}
+
+.play-known-code .play-code {
+  font-size: 34px;
+  letter-spacing: 4px;
+}
+
+.play-own-code {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+}
+
+.play-own-code > * {
+  color: var(--c-muted);
+}
+
+.play-own-code .play-label {
+  font-size: 13px;
+}
+
+.play-own-code .play-code {
+  letter-spacing: 2px;
+}
+
+/* Fields */
+.play-field {
+  width: 100%;
+  min-width: 0;
+  height: 52px;
+  margin: 0;
+  padding: 0 14px;
+  background: var(--c-bg);
+  border: var(--w-outline) solid var(--c-ink);
+  border-radius: 10px;
+  color: var(--c-text);
+  font-family: var(--f-ui);
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.play-field[aria-invalid='true'] {
+  border-color: var(--c-alert);
+}
+
+.play-field.is-code {
+  height: 64px;
+  color: var(--c-accent);
+  font-family: var(--f-mono);
+  font-size: 44px;
+  font-weight: 400;
+  letter-spacing: 10px;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.play-swatches {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: min(8px, 2vw);
+}
+
+.play-swatch {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 52px;
+  cursor: pointer;
+}
+
+/* The radio button is the whole tile; the robot lies on it. */
+.play-swatch input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  background: var(--c-panel);
+  border: var(--w-outline) solid var(--c-ink);
+  border-radius: 10px;
+  cursor: inherit;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.play-swatch input:checked {
+  background: var(--c-accent-bg);
+  border-color: var(--c-accent);
+}
+
+.play-swatch svg {
+  position: relative;
+  pointer-events: none;
+}
+
+.play-swatch.is-taken {
+  cursor: default;
+}
+
+.play-swatch.is-taken input,
+.play-swatch.is-taken svg:not(.play-cross) {
+  opacity: 0.3;
+}
+
+.play-swatch .play-cross {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: var(--c-text);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+}
+
+/* Buttons */
+/* The second selector beats .scan-button whatever order the style files load in. */
+.play-main-btn,
+.scan-button.play-main-btn {
+  width: 100%;
+  min-height: 56px;
+  font-size: 24px;
+  letter-spacing: 2px;
+}
+
+.play-link {
+  min-height: 44px;
+  margin: 0;
+  padding: 4px 8px;
+  border: 0;
+  background: none;
+  color: var(--c-accent);
+  font-size: 15px;
+  line-height: 1.35;
+  text-decoration: underline;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.play-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.play-actions > .btn {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+  padding: 6px 8px;
+  letter-spacing: 1px;
+}
+
+.play-actions:not(.is-even) > .btn:first-child {
+  flex: 2;
+}
+
+.play-actions.is-even > .btn {
+  font-size: 21px;
+}
+
+.play-alert {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 12px;
+  background: #2a0b0b;
+}
+
+.play-alert svg {
+  flex: none;
+  width: 30px;
+  height: 30px;
+}
+
+.play-alert p {
+  min-width: 0;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+/* Lobby */
+.play-me {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.play-me > svg {
+  flex: none;
+}
+
+.play-me > div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+}
+
+.play-name {
+  max-width: 100%;
+  margin: 0;
+  overflow: hidden;
+  font-family: var(--f-ui);
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: 1px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.play-link-badge {
+  align-items: center;
+  gap: 12px;
+  padding: 20px 16px;
+}
+
+/* Not the scanner's <dialog>, which opens in here. */
+.play-link-badge > :not(dialog) {
+  text-align: center;
+}
+
+.play-link-badge > svg {
+  width: 96px;
+  height: 112px;
+}
+
+.play-link-badge .play-h2 {
+  font-size: 28px;
+}
+
+.play-players {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.play-players li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 40px;
+}
+
+.play-players svg {
+  flex: none;
+}
+
+.play-players li > span {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  min-width: 0;
+}
+
+.play-player {
+  max-width: 100%;
+  overflow: hidden;
+  font-family: var(--f-ui);
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: 1px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.play-tag {
+  padding: 2px 5px;
+  border-radius: 6px;
+  font-family: var(--f-ui);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 14px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.play-tag.is-you {
+  background: var(--c-accent-bg);
+  color: var(--c-accent);
+}
+
+.play-tag.is-on {
+  background: #12301a;
+  color: var(--c-green-2);
+}
+
+.play-tag.is-off {
+  background: #2b2709;
+  color: var(--c-yellow);
+}
+
+.play-push {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.play-push > svg {
+  flex: none;
+  width: 40px;
+  height: 40px;
+}
+
+.play-push > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.play-push .play-small {
+  color: var(--c-text-3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .play-toast {
+    animation: none;
+  }
+
+  .play-shell .btn {
+    transition: none;
+  }
+}

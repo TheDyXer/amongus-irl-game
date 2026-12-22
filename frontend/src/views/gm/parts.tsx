@@ -59,8 +59,18 @@ export function CommitInput({ value, onCommit, normalize = (v) => v.trim(), ...r
   );
 }
 
+interface ConfirmButtonProps {
+  label: string;
+  confirm: string;
+  /** Whom it is about, for a screen reader: in a list every button has the same text. */
+  about?: string;
+  disabled?: boolean;
+  className?: string;
+  onConfirm: () => void;
+}
+
 /** Asks once more before a destructive action; disarms after 4 s or when focus leaves. */
-export function ConfirmButton({ label, confirm, onConfirm }: { label: string; confirm: string; onConfirm: () => void }) {
+export function ConfirmButton({ label, confirm, about, disabled, className, onConfirm }: ConfirmButtonProps) {
   const [armed, setArmed] = useState(false);
 
   useEffect(() => {
@@ -75,15 +85,19 @@ export function ConfirmButton({ label, confirm, onConfirm }: { label: string; co
     if (armed) onConfirm();
   };
 
+  const text = armed ? confirm : label;
   return (
     <Button
       tone="danger"
+      className={className}
+      disabled={disabled}
+      aria-label={about && `${text}: ${about}`}
       aria-live="polite"
       onClick={click}
       onKeyDown={(e) => e.repeat && e.preventDefault()} // a held Enter is no confirmation either
       onBlur={() => setArmed(false)}
     >
-      {armed ? confirm : label}
+      {text}
     </Button>
   );
 }

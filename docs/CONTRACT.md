@@ -583,7 +583,7 @@ pub fn pack_frame(slot: u8, r#gen: u16, seq: u32, age_ms: u32, jpeg: &[u8]) -> B
 pub fn device_actions(view: ViewName) -> &'static [&'static str]; pub fn is_gm_action(a: &Action) -> bool
 impl Action { pub fn type_name(&self) -> &'static str }       // the wire `type` tag, for the role matrix
 
-// server/src/storage.rs — one rusqlite Connection behind a Mutex, WAL, PRAGMA user_version migrations
+// server/src/storage.rs — one rusqlite Connection behind a Mutex, WAL with synchronous = NORMAL, PRAGMA user_version migrations
 pub const MIGRATIONS: &[&str];                               // Phase 2/3 append, never edit
 pub struct DeviceRow { pub id, token_hash, name: String, pub view: ViewName, pub max_fps: u8, pub low_motion: bool,
                        pub created_at, last_seen_at: f64, pub address, approved_address: Option<String> }
@@ -811,7 +811,7 @@ Phase 2: `err.bad_join_code`, `err.name_taken`, `err.name_invalid`, `err.color_t
 `err.not_playing`, `err.not_alive`, `err.not_saboteur`, `err.sabotage_cooldown`,
 `err.sabotage_active`, `err.no_sabotage`, `err.no_meetings_left`, `err.emergency_cooldown`,
 `err.comms_down`, `err.not_voting`, `err.already_voted`, `err.bad_target`, `err.bad_short_code`,
-`err.bad_push_endpoint`;
+`err.bad_push_endpoint`, `err.bad_ticket`, `err.stage_over`;
 notices `gm.notice.cam_moved {slot, host}`, `gm.notice.cam_busy {slot}`,
 `gm.notice.device_address_changed {name, address}`; toasts `gm.toast.pairing_closed`,
 `gm.toast.paired {name}`, `gm.toast.pin_changed` (to the GM socket whose `change_pin` succeeded: an

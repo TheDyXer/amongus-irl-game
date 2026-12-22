@@ -1,0 +1,546 @@
+/* The splashes and the lobby on the shared screens, from design/mockups/Splash, ScreenExtra and
+   Spectator. --tv-u is one pixel of their 1280 × 720 sheets. */
+.tv {
+  --tv-u: min(calc(100vw / 1280), calc(100vh / 720));
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  color: var(--c-text);
+}
+
+.tv--hush,
+.tv--vote_out,
+.tv--crew_wins,
+.tv--saboteurs_win {
+  background: #0d1230;
+}
+
+.tv--meeting_called,
+.tv--body_found {
+  background: #000000;
+}
+
+.tv p,
+.tv ul,
+.tv h1,
+.tv h2 {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tv__stage {
+  position: relative;
+  width: calc(1280 * var(--tv-u));
+  height: calc(720 * var(--tv-u));
+}
+
+.tv-bot {
+  display: block;
+  flex: none;
+}
+
+.tv-bot svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.tv-name {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  font-family: var(--f-ui);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: 1px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* HUSH! */
+.tv-hush__radar {
+  position: absolute;
+  left: calc(190 * var(--tv-u));
+  top: calc(-210 * var(--tv-u));
+  width: calc(900 * var(--tv-u));
+  height: calc(900 * var(--tv-u));
+}
+
+.tv-hush__radar--beam {
+  animation: tv-spin 30s linear infinite;
+}
+
+.tv-hush__bot {
+  position: absolute;
+  left: calc(505 * var(--tv-u));
+  top: calc(60 * var(--tv-u));
+  width: calc(270 * var(--tv-u));
+}
+
+.tv-hush__mute {
+  position: absolute;
+  left: calc(730 * var(--tv-u));
+  top: calc(30 * var(--tv-u));
+  width: calc(136 * var(--tv-u));
+  height: calc(136 * var(--tv-u));
+}
+
+.tv .tv-hush__title {
+  position: absolute;
+  inset: calc(440 * var(--tv-u)) 0 auto;
+  color: #ffffff;
+  font-size: calc(170 * var(--tv-u));
+  line-height: 1;
+  letter-spacing: calc(8 * var(--tv-u));
+  text-align: center;
+}
+
+/* MEETING CALLED! and BODY FOUND! */
+.tv-band {
+  position: relative;
+  width: 100vw;
+  height: calc(360 * var(--tv-u));
+  display: grid;
+  place-items: center;
+  background: repeating-linear-gradient(
+    135deg,
+    var(--c-yellow) 0 calc(30 * var(--tv-u)),
+    var(--c-ink) calc(30 * var(--tv-u)) calc(60 * var(--tv-u))
+  );
+  animation: tv-band 0.4s cubic-bezier(0.2, 1.5, 0.4, 1) both;
+}
+
+.tv-band::before {
+  content: '';
+  position: absolute;
+  inset: calc(26 * var(--tv-u)) 0;
+  background: var(--c-card);
+}
+
+.tv-band__inner {
+  position: relative;
+  width: calc(1280 * var(--tv-u));
+  height: 100%;
+}
+
+.tv-band__caller {
+  position: absolute;
+  left: calc(150 * var(--tv-u));
+  top: calc(34 * var(--tv-u));
+  width: calc(210 * var(--tv-u));
+}
+
+.tv-band__button {
+  position: absolute;
+  left: calc(290 * var(--tv-u));
+  top: calc(186 * var(--tv-u));
+  width: calc(240 * var(--tv-u));
+  height: calc(149 * var(--tv-u));
+}
+
+.tv-band__finder {
+  position: absolute;
+  left: calc(110 * var(--tv-u));
+  top: calc(50 * var(--tv-u));
+  width: calc(200 * var(--tv-u));
+}
+
+.tv-band__body {
+  position: absolute;
+  left: calc(320 * var(--tv-u));
+  top: calc(100 * var(--tv-u));
+  width: calc(190 * var(--tv-u));
+}
+
+/* Centred, so that the two lines of the title sit as in the mock-up when no name is under them. */
+.tv-band__text {
+  position: absolute;
+  left: calc(590 * var(--tv-u));
+  top: calc(26 * var(--tv-u));
+  width: calc(650 * var(--tv-u));
+  height: calc(308 * var(--tv-u));
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* One word a line, as in the mock-up. */
+.tv .tv-band__title {
+  width: min-content;
+  color: var(--c-yellow);
+  font-size: calc(112 * var(--tv-u));
+  line-height: 1.05;
+  letter-spacing: calc(3 * var(--tv-u));
+}
+
+.tv-band__line {
+  overflow: hidden;
+  color: var(--c-text);
+  font-family: var(--f-ui);
+  font-size: calc(32 * var(--tv-u));
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: 1px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The outcome of a vote */
+.tv-out__spot {
+  position: absolute;
+  left: calc(445 * var(--tv-u));
+  top: calc(233 * var(--tv-u));
+  width: calc(390 * var(--tv-u));
+  height: calc(98 * var(--tv-u));
+}
+
+.tv-out__bot {
+  position: absolute;
+  left: calc(565 * var(--tv-u));
+  top: calc(96 * var(--tv-u));
+  width: calc(150 * var(--tv-u));
+}
+
+.tv-out__stamp {
+  position: absolute;
+  inset: calc(168 * var(--tv-u)) 0 auto;
+  display: flex;
+  justify-content: center;
+  transform: rotate(-10deg);
+}
+
+.tv-out__stamp span {
+  padding: calc(2 * var(--tv-u)) calc(18 * var(--tv-u));
+  background: rgb(13 18 48 / 0.6);
+  border: calc(5 * var(--tv-u)) solid var(--c-saboteur);
+  border-radius: calc(10 * var(--tv-u));
+  color: var(--c-saboteur);
+  font-family: var(--f-ui);
+  font-size: calc(52 * var(--tv-u));
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: calc(4 * var(--tv-u));
+  white-space: nowrap;
+}
+
+.tv-out__who,
+.tv-out__left {
+  position: absolute;
+  inset: calc(340 * var(--tv-u)) 0 auto;
+  color: #ffffff;
+  font-size: calc(54 * var(--tv-u));
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.tv-out__left {
+  top: calc(430 * var(--tv-u));
+  color: var(--c-text-3);
+  font-size: calc(32 * var(--tv-u));
+  font-weight: 500;
+}
+
+/* The end of the game */
+.tv-win__floor {
+  position: absolute;
+  left: calc(170 * var(--tv-u));
+  top: calc(410 * var(--tv-u));
+  width: calc(940 * var(--tv-u));
+  height: calc(300 * var(--tv-u));
+  background: #18205a;
+  border-radius: 50%;
+}
+
+.tv--saboteurs_win .tv-win__floor {
+  background: #3a1029;
+}
+
+.tv-win__head {
+  position: absolute;
+  inset: calc(56 * var(--tv-u)) 0 auto;
+  text-align: center;
+}
+
+.tv-win__title {
+  color: var(--c-accent);
+  font-size: calc(120 * var(--tv-u));
+  line-height: 1;
+  letter-spacing: calc(4 * var(--tv-u));
+  white-space: nowrap;
+}
+
+.tv-win__title:lang(hu) {
+  font-size: calc(104 * var(--tv-u));
+}
+
+.tv--saboteurs_win .tv-win__title {
+  color: var(--c-saboteur);
+}
+
+.tv-win__sub {
+  position: absolute;
+  inset: calc(198 * var(--tv-u)) 0 auto;
+  color: var(--c-text-2);
+  font-family: var(--f-ui);
+  font-size: calc(34 * var(--tv-u));
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: 1px;
+  text-align: center;
+}
+
+.tv-win__why {
+  color: #ffffff;
+  font-size: calc(28 * var(--tv-u));
+}
+
+.tv-win__crew {
+  position: absolute;
+  inset: calc(280 * var(--tv-u)) calc(20 * var(--tv-u)) calc(24 * var(--tv-u));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  align-content: center;
+  justify-content: center;
+  gap: calc(16 * var(--tv-u)) calc(12 * var(--tv-u));
+}
+
+.tv-win__one {
+  width: calc(max(var(--w), 130) * var(--tv-u));
+  margin-bottom: calc(var(--lift) * var(--tv-u));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(6 * var(--tv-u));
+  font-size: calc(24 * var(--tv-u));
+}
+
+.tv-win__bot {
+  width: calc(var(--w) * var(--tv-u));
+}
+
+/* The lobby */
+.tv-lobby__join {
+  position: absolute;
+  left: calc(64 * var(--tv-u));
+  top: calc(44 * var(--tv-u));
+  width: calc(572 * var(--tv-u));
+  display: flex;
+  flex-direction: column;
+  gap: calc(14 * var(--tv-u));
+}
+
+.tv-lobby__title {
+  color: #ffffff;
+  font-size: calc(88 * var(--tv-u));
+  line-height: 1;
+  letter-spacing: calc(3 * var(--tv-u));
+}
+
+.tv-lobby__scan {
+  color: var(--c-accent);
+  font-family: var(--f-ui);
+  font-size: calc(34 * var(--tv-u));
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: calc(1.5 * var(--tv-u));
+}
+
+/* The code brings its own white quiet zone. */
+.tv-lobby__qr {
+  width: calc(340 * var(--tv-u));
+  height: calc(340 * var(--tv-u));
+  background: #ffffff;
+  border: calc(8 * var(--tv-u)) solid var(--c-ink);
+  border-radius: calc(18 * var(--tv-u));
+}
+
+.tv-lobby__address {
+  font-family: var(--f-mono);
+  font-size: calc(36 * var(--tv-u));
+  line-height: 1;
+  overflow-wrap: anywhere;
+}
+
+.tv-lobby__hint {
+  color: var(--c-muted);
+  font-size: calc(20 * var(--tv-u));
+}
+
+.tv-lobby__crew {
+  position: absolute;
+  left: calc(656 * var(--tv-u));
+  top: calc(60 * var(--tv-u));
+  width: calc(560 * var(--tv-u));
+  height: calc(540 * var(--tv-u));
+  padding: calc(16 * var(--tv-u));
+  display: flex;
+  flex-direction: column;
+  gap: calc(16 * var(--tv-u));
+  background: var(--c-card);
+  border: calc(6 * var(--tv-u)) solid var(--c-ink);
+  border-radius: calc(18 * var(--tv-u));
+}
+
+.tv-lobby__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.tv-lobby__heading {
+  font-family: var(--f-ui);
+  font-size: calc(34 * var(--tv-u));
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: calc(3 * var(--tv-u));
+}
+
+.tv-lobby__count {
+  color: var(--c-accent);
+  font-family: var(--f-mono);
+  font-size: calc(38 * var(--tv-u));
+  line-height: 1;
+}
+
+.tv-lobby__players {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: calc(12 * var(--tv-u));
+}
+
+.tv-lobby__player {
+  min-width: 0;
+  padding: calc(8 * var(--tv-u)) calc(12 * var(--tv-u));
+  display: flex;
+  align-items: center;
+  gap: calc(12 * var(--tv-u));
+  background: var(--c-card-2);
+  border: calc(3 * var(--tv-u)) solid var(--c-ink);
+  border-radius: calc(14 * var(--tv-u));
+  font-size: calc(25 * var(--tv-u));
+}
+
+.tv-lobby__bot {
+  width: calc(44 * var(--tv-u));
+  animation: tv-float 3.2s ease-in-out infinite alternate;
+}
+
+/* 9 to 15 players: three columns, five rows. */
+.tv-lobby__players--many {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: calc(9 * var(--tv-u));
+}
+
+.tv-lobby__players--many .tv-lobby__player {
+  padding: calc(6 * var(--tv-u)) calc(7 * var(--tv-u));
+  gap: calc(7 * var(--tv-u));
+  font-size: calc(18 * var(--tv-u)); /* ten letters fit */
+}
+
+.tv-lobby__players--many .tv-lobby__bot {
+  width: calc(36 * var(--tv-u));
+}
+
+.tv-lobby .tv-lobby__spots {
+  margin-top: auto;
+  color: var(--c-muted);
+  font-size: calc(19 * var(--tv-u));
+  line-height: 1.2;
+}
+
+.tv-lobby__waiting {
+  position: absolute;
+  inset: auto 0 calc(34 * var(--tv-u));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(14 * var(--tv-u));
+  color: var(--c-text-2);
+  font-family: var(--f-ui);
+  font-size: calc(30 * var(--tv-u));
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.tv-lobby__dot {
+  width: calc(6 * var(--tv-u));
+  height: calc(6 * var(--tv-u));
+  background: currentColor;
+  border-radius: 50%;
+}
+
+/* Motion */
+.tv-pop {
+  animation: pop 0.5s ease-out 0.15s both;
+}
+
+.tv-late {
+  animation: fadein 0.6s ease-out 0.8s both;
+}
+
+.tv-late--2 {
+  animation-delay: 1.6s;
+}
+
+.tv-rise {
+  animation: tv-rise 3s ease-out both;
+}
+
+@keyframes tv-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes tv-band {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes tv-rise {
+  from {
+    transform: translateY(-30px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes tv-float {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-6px);
+  }
+}
+
+/* `low_motion` (weak TVs): the short entrances stay, nothing runs for ever. */
+.tv--still .tv-hush__radar--beam,
+.tv--still .tv-lobby__bot {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tv-band,
+  .tv-pop,
+  .tv-late,
+  .tv-rise,
+  .tv-hush__radar--beam,
+  .tv-lobby__bot {
+    animation: none;
+  }
+}

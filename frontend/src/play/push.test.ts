@@ -59,6 +59,24 @@ describe('service worker', () => {
     }
   });
 
+  it('always shows something, whatever comes', async () => {
+    const { shown, fire } = worker([]);
+    const json = (value: unknown) => ({ data: { json: () => value } });
+    await fire('push', json({ t: 'meeting', lang: 'en' }));
+    await fire('push', json({ t: 'meeting', lang: 'xx' }));
+    const [english, unknown] = shown.splice(0);
+    assert.deepEqual(unknown, english);
+
+    const notJson = { data: { json: () => JSON.parse('meeting') } };
+    const odd = [{ data: null }, notJson, json(null), json({ t: 'party', lang: 'hu' }), json({ t: 'toString', lang: 'en' })];
+    for (const event of odd) await fire('push', event);
+    assert.equal(shown.length, odd.length);
+    for (const { title, options } of shown) {
+      const { body, tag } = options as NotificationOptions;
+      assert.deepEqual([title, body, tag], ['Sus House', 'Open the game.', 'aui']);
+    }
+  });
+
   it('goes back to the open game, or opens it', async () => {
     const tap = { notification: { close: () => {} } };
     const open = worker(['https://game.example/gm', 'https://game.example/play']);

@@ -44,6 +44,28 @@ The last command prints the build log, then the one-time code for the game maste
 (`GM SETUP TOKEN: ...`, until a PIN is set), and the answer of the game's health check. Run it again
 to update; the game's data is kept.
 
+Before an update starts the new server, it stops the running one for a few seconds and saves a copy
+of the game's data on the server, in `backups/data-<time>.tar` inside the game's folder (readable by
+root only; the last five are kept, so after several updates in a row copy the one you want to keep
+somewhere else). A newer server can change the database so that an older one no
+longer opens it. To go back to an older version, first put the copy from before the update back.
+Never copy an old database file over the one in use: the newer `-wal` file next to it would damage it.
+So stop the game, empty the data volume, and unpack the copy into it. On the server, in the game's
+folder:
+
+```sh
+sudo docker compose stop app
+sudo ls -1t backups                  # the newest copy is on top
+copy=data-20260101T000000Z.tar       # the one you want
+sudo docker run --rm -u 0 -v amongus-irl_data:/data -v "$PWD/backups:/backups:ro" amongus-irl:local \
+  sh -c 'tar -tf "/backups/$0" > /dev/null && find /data -mindepth 1 -delete && tar -xpf "/backups/$0" -C /data --strip-components=1 --numeric-owner' "$copy"
+```
+
+The command reads the copy once before it empties the volume, so a wrong name deletes nothing. Then
+check out the older commit on your PC and run `python scripts/deploy.py`: it builds that version and
+starts it. To keep the version and only go back to the older data, run `sudo docker compose start app`
+instead.
+
 Everything lands in `~/amongus-irl` on the server. To undo it, run there `sudo docker compose down`
 (add `-v` to delete the game's data as well). If the `ufw` firewall is on, also remove its rule, with
 your own range: `sudo ufw delete allow from 192.0.2.0/24 to any port 8740 proto tcp`.

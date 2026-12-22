@@ -34,6 +34,8 @@ enum Op {
     UndoKill(u8),
     Kick(u8),
     SetPush(u8, bool),
+    Moved(u8),
+    Relinked(u8),
     SetSettings(GameSettingsPatch),
     End(bool),
 }
@@ -109,9 +111,11 @@ fn op() -> impl Strategy<Value = Op> {
         8 => by().prop_map(Op::Sabotage),
         4 => by().prop_map(Op::CommsFixed),
         3 => n().prop_map(Op::CallMeeting),
-        2 => n().prop_map(Op::UndoKill),
+        6 => n().prop_map(Op::UndoKill),
         5 => n().prop_map(Op::Kick),
         1 => (n(), any::<bool>()).prop_map(|(i, on)| Op::SetPush(i, on)),
+        1 => n().prop_map(Op::Moved),
+        1 => n().prop_map(Op::Relinked),
         1 => settings().prop_map(Op::SetSettings),
         1 => any::<bool>().prop_map(Op::End),
     ]
@@ -149,7 +153,12 @@ impl Round {
             Op::Start => Cmd::Start,
             Op::NewLobby => Cmd::NewLobby,
             Op::RotateJoinCode => Cmd::RotateJoinCode,
-            Op::MeetingAdvance => Cmd::MeetingAdvance,
+            Op::MeetingAdvance => Cmd::MeetingAdvance {
+                stage: gm
+                    .meeting
+                    .as_ref()
+                    .map_or(MeetingStage::Gather, |m| m.stage),
+            },
             Op::GmMeeting => Cmd::CallMeeting { caller: None },
             Op::Join(i) => Cmd::Join {
                 id: id(i),
@@ -191,6 +200,8 @@ impl Round {
             Op::UndoKill(i) => Cmd::UndoKill { id: id(i) },
             Op::Kick(i) => Cmd::Kick { id: id(i) },
             Op::SetPush(i, on) => Cmd::SetPush { id: id(i), on: *on },
+            Op::Moved(i) => Cmd::Moved { id: id(i) },
+            Op::Relinked(i) => Cmd::Relinked { id: id(i) },
             Op::SetSettings(patch) => Cmd::SetSettings(patch.clone()),
             Op::End(true) => Cmd::End {
                 winner: Winner::Crew,
@@ -218,12 +229,13 @@ impl Round {
             setup.extend([Op::Join(i), Op::Scan(i, i)]);
         }
         setup.push(Op::Start);
+        let start = setup.len() - 1;
         let setup = setup.iter().map(|op| (0, op));
         let steps = self.steps.iter().map(|(wait, op)| (*wait, op));
 
         let mut now = 1_000_000;
         let mut gm = view(&game);
-        for (wait, op) in setup.chain(steps) {
+        for (index, (wait, op)) in setup.chain(steps).enumerate() {
             now += u64::from(wait);
             let before = game.clone();
             let result = game.apply(self.command(op, &gm), now, rng);
@@ -235,6 +247,9 @@ impl Round {
                 prop_assert!(next.is_none_or(|next| next > now), "left over: {:?}", next);
             }
             gm = view(&game);
+            if index == start {
+                prop_assert_eq!(gm.phase, GamePhaseName::Reveal, "the setup did not work");
+            }
             check(&game, &gm, now)?;
         }
         Ok(())
@@ -325,6 +340,7 @@ proptest! {
     fn ended_has_winner(round in round()) {
         round.play(|_, gm, _| {
             prop_assert_eq!(gm.phase == GamePhaseName::Ended, gm.winner.is_some());
+            prop_assert_eq!(gm.winner.is_some(), gm.reason.is_some());
             Ok(())
         })?;
     }
@@ -368,6 +384,20 @@ proptest! {
                 if !gm.settings.reveal_role {
                     prop_assert_eq!(&result["role"], &Value::Null);
                     prop_assert_eq!(&result["saboteurs_left"], &Value::Null);
+                }
+                let stage = gm.meeting.as_ref().map(|meeting| meeting.stage);
+                if stage != Some(MeetingStage::VoteOut) {
+                    prop_assert_eq!(&result, &Value::Null);
+                }
+                use MeetingStage::{Discussion, Gather, Voting};
+                if matches!(stage, Some(Gather | Discussion | Voting)) {
+                    let votes = |of: &Value, count: &str, voters: &str| {
+                        of[count] == 0 && of[voters] == json!([])
+                    };
+                    prop_assert!(votes(phase, "skip_count", "skip_voters"), "{}", phase);
+                    for player in phase["players"].as_array().unwrap() {
+                        prop_assert!(votes(player, "vote_count", "voters"), "{}", player);
+                    }
                 }
                 prop_assert_eq!(&phase["saboteur"], &Value::Null);
                 let teammates = phase.get("teammates").and_then(Value::as_array);

@@ -65,11 +65,22 @@ pub type Ctx = Arc<App>;
 /// Opens the storage and starts the cameras. Set up `tracing` first: a new server logs its setup
 /// token here.
 pub async fn build(config: Config) -> Result<Ctx, BoxErr> {
-    build_with(config, Arc::new(HttpSender::new()?)).await
+    let mut sender: Option<Arc<dyn PushSender>> = None;
+    if !config.vapid_subject.is_empty() {
+        match HttpSender::new() {
+            Ok(http) => sender = Some(Arc::new(http)),
+            // The game goes on without.
+            Err(_) => tracing::warn!("push is off: no https, are the system's certificates there?"),
+        }
+    }
+    build_with(config, sender).await
 }
 
-/// `build`, with another way to the push services.
-pub async fn build_with(config: Config, sender: Arc<dyn PushSender>) -> Result<Ctx, BoxErr> {
+/// `build`, with another way to the push services, or none: then push is off.
+pub async fn build_with(
+    config: Config,
+    sender: Option<Arc<dyn PushSender>>,
+) -> Result<Ctx, BoxErr> {
     let config = Arc::new(config);
     let wall = Wall::new();
     std::fs::create_dir_all(&config.data_dir)?;
@@ -100,7 +111,10 @@ pub async fn build_with(config: Config, sender: Arc<dyn PushSender>) -> Result<C
         .ok();
     let game = GameService::load(storage.clone(), wall.clone());
     let players = Players::new(storage.clone(), &game);
-    let push = Push::new(storage.clone(), config.vapid_subject.clone(), sender);
+    let push = match sender {
+        Some(sender) => Push::new(storage.clone(), config.vapid_subject.clone(), sender),
+        None => Push::off(storage.clone()),
+    };
     let ctx = Arc::new(App {
         config,
         wall,

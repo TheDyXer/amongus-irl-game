@@ -3,6 +3,7 @@
 use std::io;
 use std::net::{IpAddr, Ipv4Addr, SocketAddr};
 use std::sync::PoisonError;
+use std::time::Duration;
 
 use axum::body::Body;
 use axum::extract::rejection::{JsonRejection, QueryRejection};
@@ -21,20 +22,21 @@ use serde::Deserialize;
 use serde_json::json;
 use tokio::time::Instant;
 use tower_http::services::{ServeDir, ServeFile};
+use tower_http::timeout::TimeoutLayer;
 
 use crate::Ctx;
 use crate::auth::{COOKIE_DEVICE, COOKIE_GM, Pending, StartOutcome, hash_token, new_token};
 use crate::config::Config;
 use crate::error::{ActionError, ActionResult, err};
-use crate::game::Cmd;
+use crate::game::{Cmd, Game};
 use crate::hub::cams::debug_stream;
 use crate::hub::{Hello, Scope, Want, resolve};
 use crate::players::COOKIE_PLAYER;
 use crate::storage::{DeviceRow, GmSessionRow};
 use crate::views::waiting;
 use crate::wire::{
-    GmStatus, Health, JoinBody, PairState, PairStatus, PinBody, PlayerMe, PublicInfo, PushKey,
-    PushSub, RelinkBody, SetupBody,
+    ColorTaken, GmStatus, Health, JoinBody, PairState, PairStatus, PinBody, PlayerMe, PublicInfo,
+    PushKey, PushSub, RelinkBody, SetupBody, is_token,
 };
 
 const YEAR_SECONDS: u64 = 365 * 24 * 60 * 60;
@@ -42,6 +44,9 @@ const YEAR_SECONDS: u64 = 365 * 24 * 60 * 60;
 const PLAYER_SECONDS: u64 = 12 * 60 * 60;
 /// Of a POST body and of a WebSocket message.
 const MAX_BODY: usize = 64 * 1024;
+/// From the head of a request to the head of its answer. Whoever sends half a body would hold the
+/// connection for good. A WebSocket and the video are answered at once.
+const MAX_WAIT: Duration = Duration::from_secs(10);
 const INDEX: &str = "index.html";
 const SERVICE_WORKER: &str = "sw.js";
 
@@ -109,6 +114,10 @@ fn guarded(routes: Router<Ctx>, listener: Listener, ctx: Ctx) -> Router<Ctx> {
         .route_layer(from_fn_with_state((listener, ctx), guard))
         .layer(DefaultBodyLimit::max(MAX_BODY))
         .layer(Extension(listener))
+        .layer(TimeoutLayer::with_status_code(
+            StatusCode::REQUEST_TIMEOUT,
+            MAX_WAIT,
+        ))
 }
 
 // ---------------------------------------------------------------- who may ask
@@ -195,7 +204,8 @@ impl IntoResponse for ActionError {
             | "err.bad_setup_token"
             | "err.forbidden"
             | "err.bad_join_code"
-            | "err.bad_short_code" => StatusCode::FORBIDDEN,
+            | "err.bad_short_code"
+            | "err.bad_ticket" => StatusCode::FORBIDDEN,
             "err.pairing_full" | "err.pin_exists" | "err.name_taken" | "err.color_taken"
             | "err.lobby_full" | "err.game_running" => StatusCode::CONFLICT,
             "err.name_invalid" | "err.bad_push_endpoint" => StatusCode::UNPROCESSABLE_ENTITY,
@@ -236,9 +246,7 @@ fn cookie<'a>(headers: &'a HeaderMap, name: &str) -> Option<&'a str> {
         .flat_map(|line| line.split(';'))
         .filter_map(|pair| pair.trim().split_once('='));
     let (_, token) = pairs.find(|(key, _)| *key == name)?;
-    // 32 bytes as base64url.
-    let ours = |b: u8| b.is_ascii_alphanumeric() || b == b'-' || b == b'_';
-    (token.len() == 43 && token.bytes().all(ours)).then_some(token)
+    is_token(token).then_some(token)
 }
 
 /// Not `Secure`: these cookies belong to the LAN listener, which is plain http.
@@ -431,7 +439,17 @@ async fn join(
     let body = parsed(body)?;
     body.validate()?;
     let address = client_address(listener, peer, &headers);
-    let token = ctx.players.join(&ctx, &body, address)?;
+    let token = match ctx.players.join(&ctx, &body, address) {
+        // The code was right: only then the game looks at the colour.
+        Err(ActionError { code, .. }) if code == "err.color_taken" => {
+            let refused = ColorTaken {
+                detail: code.into(),
+                free_colors: ctx.game.read(Game::free_colors),
+            };
+            return Ok((StatusCode::CONFLICT, Json(refused)).into_response());
+        }
+        joined => joined?,
+    };
     let cookie = player_cookie(listener, &token);
     Ok((StatusCode::NO_CONTENT, [(SET_COOKIE, cookie)]).into_response())
 }
@@ -454,8 +472,25 @@ async fn relink(
 ) -> ActionResult<impl IntoResponse> {
     let body = parsed(body)?;
     body.validate()?;
-    let address = client_address(listener, peer, &headers);
-    let token = ctx.players.relink(&ctx, &body.short_code, address)?;
+    let had = ctx
+        .players
+        .player_for_token(cookie(&headers, COOKIE_PLAYER));
+    let token = match (&body.short_code, &body.ticket) {
+        (Some(short_code), None) => {
+            let address = client_address(listener, peer, &headers);
+            ctx.players.relink(&ctx, short_code, address)?
+        }
+        (None, Some(ticket)) => ctx.players.relink_with_ticket(&ctx, ticket)?,
+        _ => return Err(err("err.bad_request")),
+    };
+    // Whoever had this browser before must not get push messages on it any more.
+    let has = ctx.players.player_for_token(Some(&token));
+    if let Some(id) = had
+        && Some(&id) != has.as_ref()
+    {
+        ctx.push.forget(&id);
+        let _ = ctx.game.apply(&ctx, Cmd::SetPush { id, on: false });
+    }
     let cookie = player_cookie(listener, &token);
     Ok((StatusCode::NO_CONTENT, [(SET_COOKIE, cookie)]))
 }
@@ -476,8 +511,8 @@ async fn push_subscribe(
     headers: HeaderMap,
     body: JsonBody<PushSub>,
 ) -> ActionResult<Response> {
-    let player = cookie(&headers, COOKIE_PLAYER);
-    let Some(id) = ctx.players.player_for_token(player) else {
+    let token = cookie(&headers, COOKIE_PLAYER);
+    let (Some(token), Some(id)) = (token, ctx.players.player_for_token(token)) else {
         return Ok(unauthenticated());
     };
     if ctx.push.public_key().is_none() {
@@ -488,7 +523,7 @@ async fn push_subscribe(
     if !ctx.players.may_subscribe(&id) {
         return Err(err("err.rate_limited"));
     }
-    ctx.push.subscribe(&id, &body)?;
+    ctx.push.subscribe(&id, &hash_token(token), &body)?;
     ctx.game.apply(&ctx, Cmd::SetPush { id, on: true })?;
     Ok(StatusCode::NO_CONTENT.into_response())
 }

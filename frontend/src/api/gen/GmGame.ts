@@ -6,6 +6,7 @@ import type { GmBadge } from "./GmBadge";
 import type { GmComms } from "./GmComms";
 import type { GmMeeting } from "./GmMeeting";
 import type { GmPlayer } from "./GmPlayer";
+import type { WinReason } from "./WinReason";
 import type { Winner } from "./Winner";
 
-export type GmGame = { phase: GamePhaseName, join_code: string, join_url: string, settings: GameSettings, start_problems: Array<string>, players: Array<GmPlayer>, badges: Array<GmBadge>, meeting: GmMeeting | null, comms: GmComms, emergency_ready_at: number, winner: Winner | null, log: Array<GameLogEntry>, };
+export type GmGame = { phase: GamePhaseName, join_code: string, join_url: string, settings: GameSettings, start_problems: Array<string>, players: Array<GmPlayer>, badges: Array<GmBadge>, meeting: GmMeeting | null, comms: GmComms, emergency_ready_at: number, winner: Winner | null, reason: WinReason | null, log: Array<GameLogEntry>, };

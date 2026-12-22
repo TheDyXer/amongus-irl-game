@@ -1,0 +1,456 @@
+/* The live game, the players and the game settings (design/mockups/GMLive.dc.html). A table's rows
+   follow the width of their panel, not the page's: below 640 px a row becomes a small card. */
+
+.live-cols {
+  grid-template-columns: minmax(0, 14fr) minmax(0, 6fr);
+}
+
+.live-table {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.live-th,
+.live-row {
+  display: grid;
+  grid-template-columns: 150px 92px minmax(0, 1fr) 72px 76px 104px;
+  gap: 6px 10px;
+}
+
+.live-th.is-lobby,
+.live-row.is-lobby {
+  grid-template-columns: minmax(0, 1fr) 84px 76px 104px;
+}
+
+.live-th {
+  padding: 0 13px;
+  color: var(--c-muted);
+  font-family: var(--f-ui);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.live-row {
+  align-items: center;
+  min-height: 50px;
+  padding: 3px 10px;
+  background: var(--c-card);
+  border: var(--w-outline) solid var(--c-ink);
+  border-radius: var(--r-btn);
+  color: var(--c-text-2);
+  font-size: 16px;
+}
+
+/* Only the picture and the texts: the button has to look like one that works. */
+.live-row.is-out > :not(.live-act) {
+  opacity: 0.7;
+}
+
+.live-who {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.live-who svg {
+  flex: none;
+}
+
+.live-name {
+  overflow: hidden;
+  color: var(--c-text);
+  font-family: var(--f-ui);
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: 1px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.live-tag {
+  justify-self: start;
+  padding: 2px 8px;
+  background: var(--c-panel);
+  border-radius: 6px;
+  color: var(--c-muted);
+  font-family: var(--f-ui);
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 18px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.live-tag.is-none {
+  visibility: hidden;
+}
+
+.live-tag.is-crew {
+  background: var(--c-accent-bg);
+  color: var(--c-accent);
+}
+
+.live-tag.is-saboteur {
+  background: #2a0b0b;
+  color: var(--c-saboteur);
+}
+
+.live-tag.is-ok {
+  background: #12301a;
+  color: var(--c-green-2);
+}
+
+.live-tag.is-warn {
+  background: #2b2709;
+  color: var(--c-yellow);
+}
+
+.live-tag.is-danger {
+  background: #2a0b0b;
+  color: #ff6b61;
+}
+
+.live-state {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+}
+
+.live-note {
+  color: var(--c-muted);
+  font-size: 13px;
+  line-height: 1.2;
+}
+
+.gm-field.live-badge {
+  padding: 0 4px;
+  font-family: var(--f-mono);
+  font-size: 22px;
+}
+
+.gm-field.live-badge.is-missing {
+  color: var(--c-yellow);
+}
+
+.live-short {
+  color: var(--c-muted);
+  font-family: var(--f-mono);
+  font-size: 20px;
+}
+
+.live-phone {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--c-muted);
+  font-size: 14px;
+  line-height: 1.2;
+}
+
+.live-phone-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.live-act {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.live-act .btn {
+  flex: 1;
+  width: 100%;
+  padding: 4px 6px;
+  font-size: 14px;
+  letter-spacing: 1px;
+}
+
+/* Where there is room, two buttons stand side by side; UNDO KILL goes below them. */
+@container (min-width: 600px) {
+  .live-th.is-lobby,
+  .live-row.is-lobby {
+    grid-template-columns: minmax(0, 1fr) 84px 76px 214px;
+  }
+
+  .is-lobby > .live-act {
+    flex-direction: row;
+  }
+}
+
+@container (min-width: 780px) {
+  .live-th:not(.is-lobby),
+  .live-row:not(.is-lobby) {
+    grid-template-columns: 150px 92px minmax(0, 1fr) 72px 76px 214px;
+  }
+
+  .live-act {
+    flex-flow: row wrap;
+  }
+
+  .live-act .btn {
+    flex-basis: 100px;
+  }
+}
+
+@container (max-width: 639px) {
+  .live-th:not(.is-lobby) {
+    display: none;
+  }
+
+  .live-row:not(.is-lobby) {
+    grid-template-columns: minmax(0, 1fr) 104px;
+    grid-template-areas: 'who act' 'state badge' 'role phone';
+    padding-block: 8px;
+  }
+
+  .live-row:not(.is-lobby) > .live-who {
+    grid-area: who;
+  }
+
+  .live-row:not(.is-lobby) > .live-act {
+    grid-area: act;
+  }
+
+  .live-row:not(.is-lobby) > .live-state {
+    grid-area: state;
+  }
+
+  .live-row:not(.is-lobby) > .live-badge {
+    grid-area: badge;
+  }
+
+  .live-row > .live-role {
+    grid-area: role;
+  }
+
+  .live-row > .live-phone {
+    grid-area: phone;
+  }
+}
+
+@container (max-width: 439px) {
+  .live-th.is-lobby {
+    display: none;
+  }
+
+  .live-row.is-lobby {
+    grid-template-columns: minmax(0, 1fr) 104px;
+    grid-template-areas: 'who act' 'code badge';
+    padding-block: 8px;
+  }
+
+  .live-row.is-lobby > .live-who {
+    grid-area: who;
+  }
+
+  .live-row.is-lobby > .live-act {
+    grid-area: act;
+  }
+
+  .live-row.is-lobby > .live-short {
+    grid-area: code;
+  }
+
+  .live-row.is-lobby > .live-badge {
+    grid-area: badge;
+  }
+}
+
+/* The lobby */
+.live-code {
+  color: var(--c-accent);
+  font-family: var(--f-mono);
+  font-size: 44px;
+  line-height: 1;
+  letter-spacing: 4px;
+}
+
+.live-start {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.live-problem {
+  color: var(--c-yellow);
+  font-size: 15px;
+  line-height: 20px;
+}
+
+/* The code that moves a player to another phone */
+.live-move {
+  width: min(400px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  padding: 20px 16px;
+  background: var(--c-card);
+  border: 4px solid var(--c-ink);
+  border-radius: var(--r-card);
+  color: var(--c-text);
+  text-align: center;
+}
+
+.live-move[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.live-move::backdrop {
+  background: rgb(5 6 13 / 0.8);
+}
+
+.live-move h2,
+.live-move p {
+  margin: 0;
+}
+
+.live-move h2 {
+  font-family: var(--f-ui);
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.live-move > svg {
+  flex: none;
+  align-self: center;
+  width: min(300px, 100%);
+  border-radius: var(--r-btn);
+}
+
+/* Controls */
+.live-controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.live-controls .btn {
+  padding: 6px 8px;
+  font-size: 16px;
+}
+
+.live-controls .btn:last-child {
+  grid-column: 1 / -1;
+}
+
+.btn.live-red {
+  --btn-bg: var(--c-alert);
+  --btn-fg: #1a0503;
+}
+
+.btn.live-orange {
+  --btn-bg: #f58a1f;
+  --btn-fg: #1a0d02;
+}
+
+/* Meeting and log */
+.live-timer {
+  color: var(--c-yellow);
+  font-family: var(--f-mono);
+  font-size: 28px;
+  line-height: 1;
+}
+
+.live-lines {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.live-lines li {
+  display: flex;
+  gap: 10px;
+  padding: 5px 0;
+  border-top: 2px solid var(--c-ink);
+  color: var(--c-text-2);
+  font-size: 15px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.live-log {
+  max-height: 420px;
+  overflow-y: auto;
+}
+
+.live-at {
+  flex: none;
+  color: var(--c-accent);
+  font-family: var(--f-mono);
+  font-size: 20px;
+  line-height: 1;
+}
+
+/* Game settings */
+.live-set {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+  min-height: 50px;
+  padding: 2px 4px;
+  border-top: 2px solid var(--c-ink);
+  color: var(--c-text-2);
+  font-family: var(--f-body);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.live-stepper {
+  flex: none;
+  display: grid;
+  grid-template-columns: 44px 62px 44px;
+  align-items: center;
+  background: var(--c-bg);
+  border: 2px solid var(--c-ink);
+  border-radius: 10px;
+}
+
+.live-value {
+  font-family: var(--f-mono);
+  font-size: 24px;
+  line-height: 1;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.live-step {
+  height: 44px;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 8px;
+  color: var(--c-text-3);
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.live-step:disabled,
+.live-step[aria-disabled='true'] {
+  color: var(--c-steel);
+  cursor: not-allowed;
+}
+
+/* Again as in gm.css: the rule for .live-cols above comes after that one. */
+@media (max-width: 1100px) {
+  .live-cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

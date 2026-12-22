@@ -108,11 +108,15 @@ pub async fn dispatch(ctx: &Ctx, conn: &ConnInfo, action: Action) -> ActionResul
         Action::NewLobby(_) => play(Cmd::NewLobby)?,
         Action::RotateJoinCode(_) => play(Cmd::RotateJoinCode)?,
         Action::GmCallMeeting(_) => play(Cmd::CallMeeting { caller: None })?,
-        Action::MeetingAdvance(_) => play(Cmd::MeetingAdvance)?,
+        Action::MeetingAdvance(a) => play(Cmd::MeetingAdvance { stage: a.stage })?,
         Action::GmSabotageComms(_) => play(Cmd::Sabotage { by: Actor::Gm })?,
         Action::ClearComms(_) => play(Cmd::CommsFixed { by: Actor::Gm })?,
         Action::UndoKill(a) => play(Cmd::UndoKill { id: a.player_id })?,
         Action::KickPlayer(a) => play(Cmd::Kick { id: a.player_id })?,
+        Action::MovePlayer(a) => {
+            let ticket = ctx.players.move_ticket(ctx, &a.player_id)?;
+            hub.send_event(Target::Conn(conn.id), Event::MoveTicket(ticket));
+        }
         Action::LinkBadge(a) => play(Cmd::LinkBadge {
             id: a.player_id,
             badge: a.badge,

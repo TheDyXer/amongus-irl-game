@@ -159,6 +159,33 @@ async fn bad_bodies() {
     assert_eq!((status, body), (405, detail("err.bad_request")));
 }
 
+/// Whoever sends only a part of a request does not hold its place for long.
+#[tokio::test]
+async fn half_a_body_is_not_waited_for() {
+    let app = test_app().await;
+    let own = format!("http://{}", app.lan);
+    let half = async |address: SocketAddr, origin: &str, path: &str| {
+        let mut stream = TcpStream::connect(address).await.unwrap();
+        let head = format!(
+            "POST {path} HTTP/1.1\r\nHost: {address}\r\nOrigin: {origin}\r\n\
+             Content-Type: application/json\r\nContent-Length: 100\r\n\r\n{{"
+        );
+        stream.write_all(head.as_bytes()).await.unwrap();
+        let mut answer = String::new();
+        // Until the server closes.
+        let read = timeout(Duration::from_secs(15), stream.read_to_string(&mut answer));
+        read.await.expect("still open").unwrap();
+        assert!(answer.starts_with("HTTP/1.1 408 "), "{path}: {answer}");
+    };
+    let public = &app.ctx.config.public_url;
+    tokio::join!(
+        half(app.public, public, "/api/join"),
+        half(app.public, public, "/api/player/relink"),
+        half(app.public, public, "/api/push/subscribe"),
+        half(app.lan, &own, "/api/gm/login"),
+    );
+}
+
 #[tokio::test]
 async fn pair_start_closed() {
     let app = test_app().await;

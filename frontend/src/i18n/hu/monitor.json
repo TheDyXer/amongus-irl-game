@@ -10,6 +10,6 @@
   "no_signal": "Nincs jel",
   "cams_off": "Kamerák kikapcsolva",
   "comms_down": "[NINCS KAPCSOLAT]",
-  "meeting": "Megbeszélés folyik",
-  "meeting_hint": "A kamerák a megbeszélés végéig ki vannak kapcsolva"
+  "meeting": "Gyűlés folyik",
+  "meeting_hint": "A kamerák a gyűlés végéig ki vannak kapcsolva"
 }

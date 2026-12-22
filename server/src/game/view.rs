@@ -5,10 +5,10 @@ use super::state::Player;
 use super::{Game, MAX_PLAYERS, MIN_PLAYERS};
 use crate::wire::{
     Color, CommsBody, EmergencyBody, EmergencyCaller, EmergencyState, EndedOverlay, EndedPhase,
-    GamePhaseName, GmBadge, GmComms, GmGame, GmMeeting, GmPlayer, LobbyOverlay, LobbyPhase,
-    LobbyPlayer, Me, MeetingCalledOverlay, MeetingPhase, MeetingPlayer, MeetingStage, MonitorMode,
-    MyVote, Overlay, PlayerPhase, PlayerRole, PlayingPhase, PublicPlayer, RevealPhase, Role,
-    SaboteurInfo, ScreenGame, ShhOverlay, ViewName, VoteOutOverlay, Winner,
+    GamePhaseName, GmBadge, GmComms, GmGame, GmMeeting, GmPlayer, HushOverlay, LobbyOverlay,
+    LobbyPhase, LobbyPlayer, Me, MeetingCalledOverlay, MeetingPhase, MeetingPlayer, MeetingStage,
+    MonitorMode, MyVote, Overlay, PlayerPhase, PlayerRole, PlayingPhase, PublicPlayer, RevealPhase,
+    Role, SaboteurInfo, ScreenGame, ViewName, VoteOutOverlay, Winner,
 };
 
 impl Game {
@@ -25,6 +25,7 @@ impl Game {
             role: player.role,
             alive: player.death.is_none(),
             death: player.death.clone(),
+            body: player.body,
             meetings_left: player.meetings_left,
             push: player.push,
         };
@@ -63,15 +64,19 @@ impl Game {
         Some((me, phase))
     }
 
-    fn lobby_phase(&self) -> LobbyPhase {
+    pub fn free_colors(&self) -> Vec<Color> {
         let used = |color: &Color| self.players.iter().any(|player| player.color == *color);
+        Color::ALL.into_iter().filter(|c| !used(c)).collect()
+    }
+
+    fn lobby_phase(&self) -> LobbyPhase {
         let players = self.players.iter().map(|player| LobbyPlayer {
             player: player.public(),
             has_badge: player.badge.is_some(),
         });
         LobbyPhase {
             players: players.collect(),
-            free_colors: Color::ALL.into_iter().filter(|c| !used(c)).collect(),
+            free_colors: self.free_colors(),
             min_players: MIN_PLAYERS,
             max_players: MAX_PLAYERS,
         }
@@ -92,12 +97,14 @@ impl Game {
             (count, voters)
         };
         let vote_of = |id: &str| meeting.votes.iter().find(|vote| vote.voter == id);
+        let votes_again = |id: &str| meeting.revote.iter().any(|voter| voter == id);
         let players = self.players.iter().map(|player| {
             let (vote_count, voters) = votes_for(Some(&player.id));
             MeetingPlayer {
                 player: player.public(),
                 alive: player.death.is_none(),
-                voted: vote_of(&player.id).is_some(),
+                voted: vote_of(&player.id).is_some()
+                    || (player.id != me.id && votes_again(&player.id)),
                 vote_count,
                 voters,
             }
@@ -118,6 +125,7 @@ impl Game {
             can_vote: meeting.stage == MeetingStage::Voting
                 && me.death.is_none()
                 && my_vote.is_none(),
+            vote_again: meeting.stage == MeetingStage::Voting && votes_again(&me.id),
             my_vote,
             result: meeting.result.clone(),
         })
@@ -171,6 +179,7 @@ impl Game {
             },
             emergency_ready_at: self.emergency_ready_at,
             winner: self.outcome.as_ref().map(|outcome| outcome.winner),
+            reason: self.outcome.as_ref().map(|outcome| outcome.reason),
             log: self.log.clone(),
         }
     }
@@ -189,9 +198,10 @@ impl Game {
                 join_code: self.join_code.clone(),
                 players: self.players.iter().map(Player::public).collect(),
                 max_players: MAX_PLAYERS,
+                saboteurs: self.saboteurs_to_deal() as u8,
             }),
             GamePhaseName::Lobby | GamePhaseName::Playing => return None,
-            GamePhaseName::Reveal => Overlay::Shh(ShhOverlay {
+            GamePhaseName::Reveal => Overlay::Hush(HushOverlay {
                 until: self.ends_at?,
             }),
             GamePhaseName::Meeting => {
@@ -212,6 +222,7 @@ impl Game {
             }
             GamePhaseName::Ended => Overlay::Ended(EndedOverlay {
                 winner: self.outcome.as_ref()?.winner,
+                reason: self.outcome.as_ref()?.reason,
                 roles: self.roles(),
             }),
         })
@@ -299,7 +310,8 @@ impl Game {
     }
 }
 
-fn link(public_url: &str, path: &str) -> String {
+/// The address of a page for the players.
+pub(crate) fn link(public_url: &str, path: &str) -> String {
     format!("{}/{path}", public_url.trim_end_matches('/'))
 }
 
@@ -309,7 +321,7 @@ mod tests {
 
     use super::*;
     use crate::game::lobby::tests::{NOW, link, ok, ready, started};
-    use crate::game::play::tests::{LANDED, PLAYING, T, at, kick, kill, playing};
+    use crate::game::play::tests::{LANDED, PLAYING, T, advance, at, kick, kill, playing};
     use crate::game::{Actor, Cmd, LOG_SIZE};
     use crate::wire::{Death, DeathCause, MeetingReason, WinReason};
 
@@ -360,7 +372,7 @@ mod tests {
     #[track_caller]
     fn advance_to(game: &mut Game, stage: MeetingStage) {
         while game.meeting.as_ref().unwrap().stage != stage {
-            at(game, T, Cmd::MeetingAdvance);
+            advance(game, T);
         }
     }
 
@@ -397,7 +409,7 @@ mod tests {
             assert_eq!(game.monitor_override(), expected);
             assert!(game.blocks_watching());
         }
-        at(&mut game, T, Cmd::MeetingAdvance);
+        advance(&mut game, T);
         assert_eq!(game.monitor_override(), comms_down);
     }
 
@@ -616,13 +628,14 @@ mod tests {
             "join_code": game.join_code,
             "players": players,
             "max_players": 15,
+            "saboteurs": 1,
         });
         assert_eq!(overlay(&game, ViewName::Spectator), expected);
         // An address that ends in a slash gives the same link.
         let slash = game.screen_game(ViewName::Spectator, "https://game.example/");
         assert_eq!(serde_json::to_value(slash.overlay).unwrap(), expected);
 
-        both(&started(4), &json!({ "kind": "shh", "until": NOW + 8000 }));
+        both(&started(4), &json!({ "kind": "hush", "until": NOW + 8000 }));
 
         let mut game = playing(1, 4);
         both(&game, &Value::Null);
@@ -669,14 +682,19 @@ mod tests {
         both(&game, &vote_out);
 
         // One saboteur against two crew members goes on.
-        at(&mut game, T, Cmd::MeetingAdvance);
+        advance(&mut game, T);
         both(&game, &Value::Null);
         let winner = Winner::Saboteurs;
         ok(&mut game, Cmd::End { winner });
         let role = |i| if i == 0 { "saboteur" } else { "crew" };
         let roles = (0..5).map(|i| json!({ "player": public(&game, i), "role": role(i) }));
         let roles: Vec<Value> = roles.collect();
-        let ended = json!({ "kind": "ended", "winner": "saboteurs", "roles": roles });
+        let ended = json!({
+            "kind": "ended",
+            "winner": "saboteurs",
+            "reason": "gm",
+            "roles": roles,
+        });
         both(&game, &ended);
     }
 
@@ -695,6 +713,7 @@ mod tests {
             role: None,
             alive: true,
             death: None,
+            body: false,
             meetings_left: 0,
             push: false,
         };
@@ -765,7 +784,7 @@ mod tests {
             vote(&mut game, i, Some(0));
         }
         advance_to(&mut game, MeetingStage::VoteOut);
-        at(&mut game, T, Cmd::MeetingAdvance);
+        advance(&mut game, T);
         let info = playing_view(&game, 0).saboteur.unwrap();
         assert_eq!(info.kill_ready_at, None);
         assert_eq!(info.sabotage_ready_at, game.sabotage_ready_at);
@@ -824,6 +843,144 @@ mod tests {
             assert_eq!((phase.skip_count, phase.skip_voters), (0, vec![]));
             assert_eq!(phase.result, None);
         }
+    }
+
+    /// Whoever has to vote again must have voted for the player who was kicked.
+    #[test]
+    fn a_kick_does_not_tell_whose_vote_went_back() {
+        let mut game = playing(2, 6);
+        call(&mut game);
+        advance_to(&mut game, MeetingStage::Voting);
+        for (i, target) in [
+            (0, Some(3)),
+            (1, Some(3)),
+            (2, Some(0)),
+            (3, None),
+            (4, None),
+        ] {
+            vote(&mut game, i, target);
+        }
+        let screens = |game: &Game| {
+            [ViewName::Security, ViewName::Spectator].map(|view| game.screen_game(view, URL))
+        };
+        let before = (meeting_view(&game, 5), screens(&game));
+        at(&mut game, T, kick(3));
+
+        // The others see the kick and nothing else.
+        let mut expected = before.0;
+        expected.players[3].alive = false;
+        expected.players[3].voted = false;
+        assert_eq!(meeting_view(&game, 5), expected);
+        assert_eq!(screens(&game), before.1);
+        let own = meeting_view(&game, 0);
+        assert_eq!(
+            (own.my_vote, own.can_vote, own.vote_again),
+            (None, true, true)
+        );
+        // Not a word of the other one, who is in the same place.
+        let voted: Vec<bool> = own.players.iter().map(|p| p.voted).collect();
+        assert_eq!(voted, [false, true, true, false, true, false, false, false]);
+        let kept = meeting_view(&game, 2);
+        assert!(kept.my_vote.is_some() && !kept.can_vote && !kept.vote_again);
+        // The GM sees what is so.
+        let votes = game.gm_game(URL, &|_| true).meeting.unwrap().votes;
+        let voters: Vec<&str> = votes.iter().map(|vote| vote.voter.as_str()).collect();
+        assert_eq!(voters, ["2", "4"]);
+
+        vote(&mut game, 0, Some(2));
+        let own = meeting_view(&game, 0);
+        assert!(own.my_vote.is_some() && !own.can_vote && !own.vote_again);
+        assert!(own.players[0].voted);
+        assert_eq!(meeting_view(&game, 5), expected);
+    }
+
+    /// The marks do not change when the votes are counted either.
+    #[test]
+    fn results_do_not_tell_whose_vote_went_back() {
+        let mut game = playing(2, 6);
+        game.settings.anonymous_votes = true;
+        call(&mut game);
+        advance_to(&mut game, MeetingStage::Voting);
+        for (i, target) in [(0, Some(3)), (4, Some(2))] {
+            vote(&mut game, i, target);
+        }
+        at(&mut game, T, kick(3));
+        let marks = |game: &Game, i: usize| -> Vec<bool> {
+            let players = meeting_view(game, i).players;
+            players.iter().map(|player| player.voted).collect()
+        };
+        let before = marks(&game, 5);
+        assert!(before[0]);
+        assert!(meeting_view(&game, 0).vote_again);
+        for stage in [MeetingStage::Results, MeetingStage::VoteOut] {
+            advance_to(&mut game, stage);
+            assert_eq!(marks(&game, 5), before);
+            let own = meeting_view(&game, 0);
+            assert!(!own.vote_again && !own.can_vote);
+            assert_eq!(own.my_vote, None);
+            // Only the real vote counts, also for the GM.
+            let counts = own.players.iter().map(|player| player.vote_count);
+            assert_eq!(counts.sum::<u8>() + own.skip_count, 1);
+            let votes = game.gm_game(URL, &|_| true).meeting.unwrap().votes;
+            assert_eq!(votes.len(), 1);
+        }
+        assert_eq!(
+            game.players[2].death.as_ref().unwrap().cause,
+            DeathCause::VotedOut
+        );
+    }
+
+    #[test]
+    fn lobby_overlay_tells_the_number_of_saboteurs() {
+        let shown = |game: &Game| match game.screen_game(ViewName::Spectator, URL).overlay {
+            Some(Overlay::Lobby(lobby)) => usize::from(lobby.saboteurs),
+            other => panic!("not the lobby: {other:?}"),
+        };
+        for players in [4, 7, 10] {
+            let dealt = started(players).saboteurs().count();
+            assert_eq!(shown(&ready(players)), dealt, "{players} players");
+        }
+        // As the setting says, also when that would stop the start.
+        let mut game = ready(3);
+        assert_eq!(shown(&game), 1);
+        game.settings.saboteurs = 3;
+        assert_eq!(shown(&game), 3);
+    }
+
+    #[test]
+    fn only_the_victim_is_told_of_the_body() {
+        let bodies =
+            |game: &Game| -> Vec<usize> { (0..7).filter(|i| view(game, *i).0.body).collect() };
+        let mut game = playing(2, 5);
+        let due = kill(&mut game, 0, 2, T);
+        // A pending kill is still a secret.
+        assert_eq!(bodies(&game), [0; 0]);
+        at(&mut game, due, Cmd::Tick);
+        assert_eq!(bodies(&game), [2]);
+
+        let id = "2".to_string();
+        let token = game.badges[2].token.clone();
+        for cmd in [
+            Cmd::UndoKill { id },
+            kick(2),
+            Cmd::CallMeeting { caller: None },
+            Cmd::Scan {
+                id: "3".into(),
+                token,
+            },
+        ] {
+            let mut game = game.clone();
+            at(&mut game, due, cmd);
+            assert_eq!(bodies(&game), [0; 0]);
+        }
+
+        // Nobody is killed by a vote.
+        call(&mut game);
+        advance_to(&mut game, MeetingStage::Voting);
+        vote(&mut game, 1, Some(3));
+        advance_to(&mut game, MeetingStage::VoteOut);
+        assert!(!view(&game, 3).0.alive);
+        assert_eq!(bodies(&game), [0; 0]);
     }
 
     #[test]
@@ -908,7 +1065,10 @@ mod tests {
         assert_eq!(lobby.join_url, format!("{URL}/join?c={}", game.join_code));
         assert_eq!(lobby.start_problems, ["err.badge_missing"]);
         assert_eq!(lobby.settings, game.settings);
-        assert_eq!((lobby.meeting, lobby.winner), (None, None));
+        assert_eq!(
+            (lobby.meeting, lobby.winner, lobby.reason),
+            (None, None, None)
+        );
         assert_eq!((lobby.comms.ready_at, lobby.emergency_ready_at), (0, 0));
         assert_eq!(lobby.badges.len(), 15);
         let token = &game.badges[1].token;
@@ -967,7 +1127,10 @@ mod tests {
 
         let winner = Winner::Saboteurs;
         ok(&mut game, Cmd::End { winner });
-        assert_eq!(gm(&game).winner, Some(winner));
+        assert_eq!(
+            (gm(&game).winner, gm(&game).reason),
+            (Some(winner), Some(WinReason::Gm))
+        );
 
         for _ in 0..200 {
             game.log(T, "game.log.vote", &[]);

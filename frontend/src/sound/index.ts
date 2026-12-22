@@ -1,5 +1,7 @@
 // Synthesized WebAudio only: plain http is not a secure context, so no AudioWorklet and no files.
-export type SoundName = 'open' | 'close' | 'static' | 'paired';
+import type { SoundCue } from '../api/types';
+
+export type SoundName = 'open' | 'close' | 'static' | 'paired' | 'kill' | 'scan' | SoundCue;
 
 interface ToneSpec {
   type: OscillatorType;
@@ -93,6 +95,56 @@ const voices: Record<SoundName, Voice> = {
       tone(ctx, out, at, { type: 'sine', from: hz, dur, peak: 0.22, delay });
       tone(ctx, out, at, { type: 'sine', from: hz * 2, dur: dur * 0.6, peak: 0.05, delay });
     }
+  },
+  // A slow swell up out of a low rumble.
+  reveal: (ctx, out, at) => {
+    tone(ctx, out, at, { type: 'sine', from: 70, to: 140, dur: 1.1, peak: 0.35 });
+    tone(ctx, out, at, { type: 'sawtooth', from: 110, to: 440, dur: 1.1, peak: 0.12, lowpass: 1200 });
+  },
+  // Meeting called: three two-note honks.
+  alarm: (ctx, out, at) => {
+    for (const delay of [0, 0.32, 0.64]) {
+      tone(ctx, out, at, { type: 'square', from: 520, dur: 0.16, peak: 0.2, lowpass: 2200, delay });
+      tone(ctx, out, at, { type: 'square', from: 390, dur: 0.16, peak: 0.2, lowpass: 2200, delay: delay + 0.15 });
+    }
+  },
+  // Comms down: two falling sweeps.
+  alert: (ctx, out, at) => {
+    for (const delay of [0, 0.4]) tone(ctx, out, at, { type: 'sawtooth', from: 700, to: 260, dur: 0.38, peak: 0.18, lowpass: 1800, delay });
+  },
+  // Comms back: three quick rising notes.
+  fixed: (ctx, out, at) => {
+    for (const [delay, hz] of [[0, 523.25], [0.09, 659.25], [0.18, 880]] as const) {
+      tone(ctx, out, at, { type: 'triangle', from: hz, dur: 0.3, peak: 0.24, delay });
+    }
+  },
+  vote: (ctx, out, at) => {
+    tone(ctx, out, at, { type: 'square', from: 330, dur: 0.06, peak: 0.14, lowpass: 2000 });
+    tone(ctx, out, at, { type: 'triangle', from: 660, dur: 0.16, peak: 0.24, delay: 0.07 });
+  },
+  // A long slide down that ends in a thud.
+  vote_out: (ctx, out, at) => {
+    tone(ctx, out, at, { type: 'triangle', from: 620, to: 90, dur: 0.9, peak: 0.26 });
+    tone(ctx, out, at, { type: 'sine', from: 110, to: 45, dur: 0.35, peak: 0.45, delay: 0.75 });
+  },
+  victory: (ctx, out, at) => {
+    for (const [delay, hz, dur] of [[0, 392, 0.25], [0.13, 493.88, 0.25], [0.26, 587.33, 0.25], [0.39, 783.99, 0.8]] as const) {
+      tone(ctx, out, at, { type: 'triangle', from: hz, dur, peak: 0.26, delay });
+      tone(ctx, out, at, { type: 'sine', from: hz * 2, dur: dur * 0.6, peak: 0.05, delay });
+    }
+  },
+  defeat: (ctx, out, at) => {
+    for (const [delay, hz, dur] of [[0, 311.13, 0.35], [0.24, 261.63, 0.35], [0.48, 185, 0.9]] as const) {
+      tone(ctx, out, at, { type: 'sawtooth', from: hz, dur, peak: 0.18, lowpass: 900, delay });
+    }
+  },
+  // A hard low hit under a short falling buzz.
+  kill: (ctx, out, at) => {
+    tone(ctx, out, at, { type: 'sine', from: 180, to: 40, dur: 0.5, peak: 0.5 });
+    tone(ctx, out, at, { type: 'sawtooth', from: 900, to: 120, dur: 0.25, peak: 0.16, lowpass: 2600 });
+  },
+  scan: (ctx, out, at) => {
+    tone(ctx, out, at, { type: 'square', from: 1175, dur: 0.09, peak: 0.14, lowpass: 3200 });
   },
 };
 

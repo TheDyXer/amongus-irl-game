@@ -24,7 +24,7 @@ serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 sha2 = "0.11"
 tokio = { version = "1", features = ["full"] }
-tower-http = { version = "0.7", features = ["fs"] }
+tower-http = { version = "0.7", features = ["fs", "timeout"] }
 tracing = "0.1"
 # No default features: colour codes would end up in the Docker log. tracing-log: mdns-sd uses `log`.
 tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt", "tracing-log"] }

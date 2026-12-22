@@ -1,0 +1,379 @@
+/* design/mockups/PhoneScan.dc.html, and the SCAN button of PhonePlay */
+.scan-button {
+  width: 100%;
+  min-height: 68px;
+  font-size: 30px;
+}
+
+.scan-wide {
+  width: 100%;
+}
+
+.scan-heading {
+  margin: 0;
+  font-family: var(--f-ui);
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.scan-text {
+  margin: 0;
+  color: var(--c-text-2);
+  font-size: 17px;
+  line-height: 1.35;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+
+.scan-text b {
+  color: var(--c-text);
+  font-weight: 700;
+}
+
+.scan-card {
+  padding: 14px 16px;
+  background: var(--c-card);
+  border: var(--w-outline) solid var(--c-ink);
+  border-radius: var(--r-card);
+}
+
+/* The full-screen <dialog>: undoes the browser's own box. */
+.scan-layer {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: max(18px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom))
+    max(16px, env(safe-area-inset-left));
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  border: 0;
+  background: var(--c-bg);
+  color: var(--c-text);
+}
+
+/* Scanner */
+.scan-camera {
+  gap: 16px;
+  overflow: hidden;
+  background: var(--c-card-2);
+}
+
+.scan-camera__video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.scan-camera > :not(.scan-camera__video) {
+  position: relative;
+}
+
+.scan-camera__top {
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 52px 1fr 52px;
+  align-items: center;
+  text-align: center;
+}
+
+.scan-camera__close {
+  width: 52px;
+  min-height: 52px;
+  padding: 0;
+}
+
+.scan-camera > .scan-card {
+  z-index: 1;
+}
+
+.scan-camera__middle {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+}
+
+/* The shadow darkens everything round the frame. */
+.scan-camera__frame {
+  width: min(350px, calc(100% - 8px));
+  aspect-ratio: 1;
+  border-radius: 20px;
+  box-shadow: 0 0 0 100vmax rgb(5 6 13 / 0.62);
+}
+
+.scan-camera__frame svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.scan-camera__sweep {
+  animation: scan-sweep 1.6s ease-in-out infinite alternate;
+}
+
+@keyframes scan-sweep {
+  from {
+    transform: translateY(-100px);
+  }
+  to {
+    transform: translateY(100px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scan-camera__sweep {
+    animation: none;
+  }
+}
+
+/* No camera */
+.scan-hint {
+  background: var(--c-space);
+}
+
+.scan-hint__card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin-top: auto;
+  padding: 20px 16px;
+  text-align: center;
+}
+
+.scan-hint__icon {
+  width: 72px;
+  height: 72px;
+}
+
+.scan-hint__title {
+  font-size: min(28px, 8vw);
+}
+
+/* Scan result */
+.scan-result {
+  --scan-disc: var(--c-neutral);
+  --scan-ink: #ffffff;
+  align-items: center;
+  justify-content: safe center;
+  gap: 18px;
+  padding-inline: 20px;
+  text-align: center;
+}
+
+.scan-result--kill,
+.scan-result--report {
+  --scan-disc: #c01818;
+  background: #2a0b0b;
+}
+
+.scan-result--report {
+  --scan-ink: var(--c-alert);
+}
+
+.scan-result--teammate {
+  --scan-disc: #c01818;
+}
+
+.scan-result--linked {
+  --scan-disc: #1f8f3a;
+  --scan-ink: var(--c-accent);
+}
+
+.scan-result--badge_taken {
+  --scan-disc: #8a6d00;
+  --scan-ink: var(--c-yellow);
+}
+
+.scan-result__disc {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 112px;
+  height: 112px;
+  background: var(--scan-disc);
+  border: 4px solid var(--c-ink);
+  border-radius: 50%;
+}
+
+.scan-result__disc svg {
+  width: 72px;
+  height: 72px;
+}
+
+.scan-result__heading {
+  max-width: 100%;
+  margin: 0;
+  font-size: 38px;
+  line-height: 1.1;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.scan-result__title {
+  color: var(--scan-ink);
+}
+
+.scan-result__player {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 100%;
+}
+
+.scan-result__player svg {
+  flex: none;
+}
+
+.scan-result__who {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+}
+
+.scan-result__name {
+  max-width: 100%;
+  overflow: hidden;
+  font-family: var(--f-ui);
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: 1px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.scan-result__role {
+  padding: 3px 12px 3px 14px;
+  border: 2px solid var(--c-saboteur);
+  border-radius: 999px;
+  background: #2a0b0b;
+  color: var(--c-saboteur);
+  font-family: var(--f-ui);
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.scan-result__text {
+  font-size: 19px;
+}
+
+.scan-result__timer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.scan-result__label {
+  color: var(--c-text-2);
+  font-family: var(--f-ui);
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.scan-result__time {
+  color: var(--c-yellow);
+  font-family: var(--f-mono);
+  font-size: 64px;
+  line-height: 1;
+}
+
+.scan-result > .btn {
+  margin-top: 8px;
+}
+
+/* You were killed */
+.scan-killed {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: safe center;
+  gap: 18px;
+  min-height: 100%;
+  padding: 24px max(20px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom))
+    max(20px, env(safe-area-inset-left));
+  background: #000000;
+  text-align: center;
+}
+
+.scan-killed > svg {
+  flex: none;
+}
+
+.scan-killed__title {
+  margin: 0;
+  color: var(--c-alert);
+  font-size: 54px;
+  line-height: 1.05;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.scan-killed__card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-self: stretch;
+  text-align: left;
+}
+
+.scan-killed__after {
+  margin: 0;
+  color: var(--c-muted);
+  font-size: 15px;
+  line-height: 1.35;
+}
+
+/* A small phone: the button stays in view. */
+@media (max-height: 640px) {
+  .scan-result {
+    gap: 12px;
+  }
+
+  .scan-result__disc {
+    width: 80px;
+    height: 80px;
+  }
+
+  .scan-result__disc svg {
+    width: 52px;
+    height: 52px;
+  }
+
+  .scan-killed {
+    gap: 12px;
+    padding-top: 10px;
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+  }
+
+  .scan-killed > svg {
+    width: 80px;
+    height: auto;
+  }
+
+  .scan-killed__title {
+    font-size: 46px;
+  }
+}

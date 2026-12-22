@@ -131,6 +131,8 @@ impl Storage {
     pub fn open(path: &Path) -> Result<Storage, BoxErr> {
         let mut db = Connection::open(path)?;
         db.pragma_update(None, "journal_mode", "WAL")?;
+        // A save under the game's lock must not wait for the disk; WAL keeps the file intact.
+        db.pragma_update(None, "synchronous", "NORMAL")?;
         let done: i64 = db.pragma_query_value(None, "user_version", |row| row.get(0))?;
         let missing = usize::try_from(done)
             .ok()
@@ -349,13 +351,14 @@ impl Storage {
         self.rows("SELECT id FROM players", [], |row| row.get(0))
     }
 
-    /// The push subscription of a player who has a session, in place of the one before.
-    pub fn save_push_sub(&self, player: &str, sub: &PushSub) {
+    /// The push subscription of a player, in place of the one before. False when `token_hash` is not
+    /// the player's session any more; then nothing changes.
+    pub fn save_push_sub(&self, player: &str, token_hash: &str, sub: &PushSub) -> bool {
         self.run(
             "REPLACE INTO push_subs (player_id, endpoint, p256dh, auth)
-             SELECT id, ?2, ?3, ?4 FROM players WHERE id = ?1",
-            [player, &sub.endpoint, &sub.p256dh, &sub.auth],
-        );
+             SELECT id, ?3, ?4, ?5 FROM players WHERE id = ?1 AND token_hash = ?2",
+            [player, token_hash, &sub.endpoint, &sub.p256dh, &sub.auth],
+        ) == 1
     }
 
     pub fn push_sub(&self, player: &str) -> Option<PushSub> {
@@ -813,6 +816,43 @@ mod tests {
         assert_eq!(storage.list_players(), ["p2"]);
     }
 
+    fn push_sub(name: &str) -> PushSub {
+        PushSub {
+            endpoint: format!("https://fcm.googleapis.com/fcm/send/{name}"),
+            p256dh: "key".into(),
+            auth: "auth".into(),
+        }
+    }
+
+    #[test]
+    fn push_sub_needs_the_current_session() {
+        let storage = memory();
+        let sub = push_sub("x");
+        assert!(storage.add_player("p1", "hash-1", "AAAAAA"));
+        assert!(storage.add_player("p2", "hash-2", "CCCCCC"));
+        storage.relink_player("AAAAAA", "hash-3").unwrap();
+        for hash in ["hash-1", "hash-2", ""] {
+            assert!(!storage.save_push_sub("p1", hash, &sub), "{hash}");
+            assert_eq!(storage.push_sub("p1"), None);
+        }
+        assert!(storage.save_push_sub("p1", "hash-3", &sub));
+        assert_eq!(storage.push_sub("p1"), Some(sub));
+    }
+
+    /// The answer "gone" to a message can come after the player has subscribed again.
+    #[test]
+    fn a_newer_push_sub_stays() {
+        let storage = memory();
+        let (old, new) = (push_sub("old"), push_sub("new"));
+        assert!(storage.add_player("p1", "hash-1", "AAAAAA"));
+        assert!(storage.save_push_sub("p1", "hash-1", &old));
+        assert!(storage.save_push_sub("p1", "hash-1", &new));
+        storage.delete_push_endpoint(&old.endpoint);
+        assert_eq!(storage.push_sub("p1"), Some(new.clone()));
+        storage.delete_push_endpoint(&new.endpoint);
+        assert_eq!(storage.push_sub("p1"), None);
+    }
+
     #[test]
     fn gm_session_expiry() {
         let storage = memory();
@@ -894,6 +934,8 @@ mod tests {
         };
         assert_eq!(pragma("user_version"), MIGRATIONS.len().to_string());
         assert_eq!(pragma("journal_mode"), "wal");
+        // NORMAL.
+        assert_eq!(pragma("synchronous"), "1");
     }
 
     #[test]

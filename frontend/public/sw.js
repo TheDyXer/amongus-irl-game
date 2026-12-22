@@ -7,7 +7,7 @@ const TEXTS = {
   },
   hu: {
     killed: ['Megöltek', 'Nyisd meg a játékot, hogy lásd, mi a dolgod most.'],
-    meeting: ['Megbeszélés kezdődik', 'Menj a megbeszélés helyére.'],
+    meeting: ['Gyűlés kezdődik', 'Menj a gyűlés helyére.'],
   },
 };
 
@@ -15,11 +15,22 @@ const TEXTS = {
 self.addEventListener('install', () => self.skipWaiting());
 
 self.addEventListener('push', (event) => {
-  const { t, lang } = event.data.json();
-  const [title, body] = TEXTS[lang][t];
+  const { title, body, lang } = textOf(event.data);
   // One notification for the game: a new message takes the place of the last one, with a new alert.
   event.waitUntil(self.registration.showNotification(title, { body, lang, tag: 'aui', renotify: true }));
 });
+
+// Never throws: the browser wants to see a notification for every message.
+function textOf(data) {
+  try {
+    const message = data.json();
+    const lang = message.lang === 'hu' ? 'hu' : 'en';
+    const [title, body] = TEXTS[lang][message.t];
+    return { title, body, lang };
+  } catch {
+    return { title: 'Sus House', body: 'Open the game.', lang: 'en' };
+  }
+}
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();

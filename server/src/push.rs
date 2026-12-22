@@ -33,10 +33,8 @@ const TTL_SECONDS: u64 = 30;
 /// For one message, from the connection to the answer.
 const LIMIT: Duration = Duration::from_secs(10);
 
-/// Messages that are on their way at the same time.
-// shortcut: with more than 8 subscribed players a meeting reaches only the first 8; raise this to
-// the 15 places of a game when that many have allowed it.
-const MAX_SENDING: usize = 8;
+/// At the same time: a full lobby's 15 for a meeting and the up to 14 kills that land with it.
+const MAX_SENDING: usize = 32;
 
 /// How a message leaves the server. The tests bring their own, so none of them reaches a push
 /// service.
@@ -49,14 +47,13 @@ pub struct HttpSender(Client);
 
 impl HttpSender {
     /// Fails when the system has no certificates to check the push services with.
-    pub fn new() -> Result<HttpSender, BoxErr> {
+    pub fn new() -> reqwest::Result<HttpSender> {
         let client = Client::builder()
             .no_proxy()
             .https_only(true)
             // An answer must not send the server to any other address.
             .redirect(redirect::Policy::none())
-            .build()
-            .map_err(|error| format!("cannot set up https for push messages: {error:?}"))?;
+            .build()?;
         Ok(HttpSender(client))
     }
 }
@@ -65,8 +62,9 @@ impl PushSender for HttpSender {
     fn send(&self, request: Request<Vec<u8>>) -> BoxFuture<'static, Result<StatusCode, BoxErr>> {
         let client = self.0.clone();
         Box::pin(async move {
-            let answer = client.execute(request.try_into()?).await;
-            // The address is as good as a key.
+            // The errors are logged, and the address is as good as a key.
+            let request = request.try_into().map_err(reqwest::Error::without_url)?;
+            let answer = client.execute(request).await;
             Ok(answer.map_err(reqwest::Error::without_url)?.status())
         })
     }
@@ -76,27 +74,38 @@ pub struct Push {
     storage: Arc<Storage>,
     /// `None` when push is off.
     vapid: Option<Arc<Vapid>>,
-    sender: Arc<dyn PushSender>,
     slots: Arc<Semaphore>,
 }
 
-/// Who the push services see as the sender.
+/// Who the push services see as the sender, and the way to them.
 struct Vapid {
     keys: ES256KeyPair,
     subject: String,
+    sender: Arc<dyn PushSender>,
 }
 
 impl Push {
     /// Off when `subject` is empty.
     pub fn new(storage: Arc<Storage>, subject: String, sender: Arc<dyn PushSender>) -> Push {
-        let vapid = (!subject.is_empty()).then(|| {
-            let keys = saved_keys(&storage);
-            Arc::new(Vapid { keys, subject })
-        });
+        if subject.is_empty() {
+            return Push::off(storage);
+        }
+        let vapid = Vapid {
+            keys: saved_keys(&storage),
+            subject,
+            sender,
+        };
+        Push {
+            vapid: Some(Arc::new(vapid)),
+            ..Push::off(storage)
+        }
+    }
+
+    /// Sends nothing and makes no key.
+    pub fn off(storage: Arc<Storage>) -> Push {
         Push {
             storage,
-            vapid,
-            sender,
+            vapid: None,
             slots: Arc::new(Semaphore::new(MAX_SENDING)),
         }
     }
@@ -107,12 +116,15 @@ impl Push {
         Some(BASE64_URL_SAFE_NO_PAD.encode(key.public_key().to_bytes_uncompressed()))
     }
 
-    /// Takes the place of the player's subscription before.
-    pub fn subscribe(&self, player: &str, sub: &PushSub) -> ActionResult<()> {
+    /// Takes the place of the player's subscription before. `token_hash` is the session that asks:
+    /// it may have moved to another phone since the request came in.
+    pub fn subscribe(&self, player: &str, token_hash: &str, sub: &PushSub) -> ActionResult<()> {
         if message_to(sub).is_none() {
             return Err(err("err.bad_push_endpoint"));
         }
-        self.storage.save_push_sub(player, sub);
+        if !self.storage.save_push_sub(player, token_hash, sub) {
+            return Err(err("err.forbidden"));
+        }
         Ok(())
     }
 
@@ -132,14 +144,14 @@ impl Push {
             tracing::warn!("a push message is dropped: too many are on their way");
             return;
         };
-        let (sender, storage) = (self.sender.clone(), self.storage.clone());
+        let storage = self.storage.clone();
         tokio::spawn(async move {
             let _slot = slot;
             let Some(request) = vapid.request(&sub, kind, lang) else {
                 tracing::warn!("a push message could not be made");
                 return;
             };
-            match timeout(LIMIT, sender.send(request)).await {
+            match timeout(LIMIT, vapid.sender.send(request)).await {
                 Ok(Ok(status)) if status.is_success() => {}
                 // The browser has ended the subscription.
                 Ok(Ok(StatusCode::NOT_FOUND | StatusCode::GONE)) => {
@@ -217,6 +229,7 @@ mod tests {
     use std::path::Path;
 
     use super::*;
+    use crate::config::Config;
 
     struct Nowhere;
 
@@ -265,6 +278,20 @@ mod tests {
         assert!(!error.to_string().contains("secret"), "{error}");
         let error = error.downcast::<reqwest::Error>().unwrap();
         assert!(error.is_builder());
+    }
+
+    /// What `build` does when `HttpSender` cannot be made.
+    #[tokio::test]
+    async fn server_starts_without_a_sender() {
+        let dir = std::env::temp_dir().join(format!("aui-no-sender-{}", std::process::id()));
+        let mut config = Config::for_test(&dir);
+        config.vapid_subject = "mailto:admin@example.org".into();
+        let app = crate::build_with(config, None).await.unwrap();
+        assert_eq!(app.push.public_key(), None);
+        assert_eq!(app.storage.get_json::<String>(VAPID_KEY), None);
+        crate::shutdown(&app).await;
+        drop(app);
+        let _ = std::fs::remove_dir_all(dir);
     }
 
     #[test]

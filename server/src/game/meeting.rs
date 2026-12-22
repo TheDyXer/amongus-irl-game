@@ -79,6 +79,7 @@ impl Game {
             body,
             splash_until: Some(after(at, SPLASH_S)),
             votes: Vec::new(),
+            revote: Vec::new(),
             voted_out: None,
             tie: false,
             result: None,
@@ -91,9 +92,15 @@ impl Game {
         effects
     }
 
-    pub(super) fn advance_meeting(&mut self, now_ms: u64) -> ActionResult<Vec<Effect>> {
-        if self.meeting.is_none() {
-            return Err(err("err.bad_request"));
+    /// `stage` is the one the GM saw. It may have ended by itself since, and the next one must not
+    /// end with it.
+    pub(super) fn advance_meeting(
+        &mut self,
+        stage: MeetingStage,
+        now_ms: u64,
+    ) -> ActionResult<Vec<Effect>> {
+        if self.meeting.as_ref().map(|meeting| meeting.stage) != Some(stage) {
+            return Err(err("err.stage_over"));
         }
         Ok(self.end_stage(now_ms))
     }
@@ -163,6 +170,7 @@ impl Game {
         self.log(now_ms, "game.log.vote", &params);
         let mut effects = vec![sound(To::Player(id.clone()), SoundCue::Vote)];
         if let Some(meeting) = &mut self.meeting {
+            meeting.revote.retain(|voter| *voter != id);
             meeting.votes.push(GmVote { voter: id, target });
         }
         effects.extend(self.end_voting_if_complete(now_ms));
@@ -246,7 +254,7 @@ mod tests {
     use crate::game::Cmd;
     use crate::game::lobby::tests::{fails, ok, ready, rng, started};
     use crate::game::play::tests::{
-        LANDED, T, at, dead, end_sounds, ended, gone, kick, kill, playing, undo,
+        LANDED, T, advance, at, dead, end_sounds, ended, gone, kick, kill, playing, undo,
     };
     use crate::wire::{Event, KilledEvent, ScanOutcome, WinReason, Winner};
 
@@ -299,6 +307,10 @@ mod tests {
         votes
             .map(|vote| (vote.voter.as_str(), vote.target.as_deref()))
             .collect()
+    }
+
+    fn revote(game: &Game) -> &[PlayerId] {
+        &game.meeting.as_ref().unwrap().revote
     }
 
     fn result(game: &Game) -> Option<VoteOut> {
@@ -523,7 +535,7 @@ mod tests {
         // It does not outlive the stage.
         let mut game = playing(1, 4);
         at(&mut game, T, by_gm());
-        at(&mut game, T + 1000, Cmd::MeetingAdvance);
+        advance(&mut game, T + 1000);
         assert_eq!(game.meeting.as_ref().unwrap().splash_until, None);
         assert_eq!(game.next_deadline(), Some(T + 91_000));
     }
@@ -542,22 +554,42 @@ mod tests {
     #[test]
     fn meeting_advance_skips_one_stage() {
         use MeetingStage::{Discussion, Results, VoteOut, Voting};
+        let over = |game: &mut Game, stage| {
+            fails(game, Cmd::MeetingAdvance { stage }, "err.stage_over");
+        };
         for mut game in [ready(5), started(5), playing(1, 4)] {
-            fails(&mut game, Cmd::MeetingAdvance, "err.bad_request");
+            over(&mut game, Voting);
         }
         let mut game = playing(1, 4);
         at(&mut game, T, by_gm());
         let stages = [(Discussion, 90), (Voting, 60), (Results, 6), (VoteOut, 7)];
         for (i, (expected, seconds)) in (1..).zip(stages) {
             let now = T + i * 1000;
-            at(&mut game, now, Cmd::MeetingAdvance);
+            advance(&mut game, now);
             assert_eq!(stage(&game), expected);
             assert_eq!(game.ends_at, Some(now + seconds * 1000));
         }
-        at(&mut game, T + 5000, Cmd::MeetingAdvance);
+        advance(&mut game, T + 5000);
         assert_eq!(game.phase, GamePhaseName::Playing);
         assert_eq!(game.players[0].kill_ready_at, Some(T + 65_000));
-        fails(&mut game, Cmd::MeetingAdvance, "err.bad_request");
+        over(&mut game, VoteOut);
+    }
+
+    /// A second press, or one that comes just after the stage has ended by itself.
+    #[test]
+    fn meeting_advance_ends_only_its_stage() {
+        use MeetingStage::{Discussion, Gather, Results, VoteOut, Voting};
+        let mut game = voting(1, 5);
+        at(&mut game, VOTING, vote(1, Some(0)));
+        for stage in [Gather, Discussion, Results, VoteOut] {
+            fails(&mut game, Cmd::MeetingAdvance { stage }, "err.stage_over");
+        }
+        at(&mut game, VOTED, Cmd::Tick);
+        let late = Cmd::MeetingAdvance { stage: Voting };
+        fails(&mut game, late, "err.stage_over");
+        assert_eq!(stage(&game), Results);
+        advance(&mut game, VOTED);
+        assert_eq!(stage(&game), VoteOut);
     }
 
     #[test]
@@ -793,7 +825,7 @@ mod tests {
             }
             let json = serde_json::to_string(&game).unwrap();
             assert_eq!(serde_json::from_str::<Game>(&json).unwrap(), game);
-            at(&mut game, VOTING, Cmd::MeetingAdvance);
+            advance(&mut game, VOTING);
         }
     }
 
@@ -813,10 +845,44 @@ mod tests {
         vote_all(&mut game, &targets);
         assert_eq!(at(&mut game, VOTING, kick(3)), [gone(3)]);
         assert_eq!(votes(&game), [("2", Some("0")), ("4", None)]);
+        assert_eq!(revote(&game), ["0", "1"]);
         assert_eq!(stage(&game), MeetingStage::Voting);
         // Those who voted for player 3 may vote again; the others may not.
         at(&mut game, VOTING, vote(0, Some(2)));
         fails(&mut game, vote(2, None), "err.already_voted");
+        assert_eq!(revote(&game), ["1"]);
+
+        // The voting waits for the votes that went back.
+        for i in [5, 6, 7] {
+            at(&mut game, VOTING, vote(i, None));
+        }
+        assert_eq!(stage(&game), MeetingStage::Voting);
+        let mut in_time = game.clone();
+        at(&mut in_time, VOTED, Cmd::Tick);
+        assert_eq!(stage(&in_time), MeetingStage::Results);
+        // Kept until the meeting is over: the marks stay as they were.
+        assert_eq!(revote(&in_time), ["1"]);
+        // Whoever is kicked does not vote again.
+        let mut kicked = game.clone();
+        at(&mut kicked, VOTING, kick(1));
+        assert_eq!(stage(&kicked), MeetingStage::Results);
+        // A second kick can take the new vote away as well.
+        let mut again = game.clone();
+        at(&mut again, VOTING, kick(2));
+        assert_eq!(revote(&again), ["1", "0"]);
+        at(&mut game, VOTING, vote(1, None));
+        assert_eq!(stage(&game), MeetingStage::Results);
+        assert_eq!(revote(&game), [""; 0]);
+    }
+
+    /// A meeting that a server without `revote` has saved.
+    #[test]
+    fn meeting_without_revote_loads() {
+        let game = voting(1, 4);
+        let mut saved = serde_json::to_value(&game).unwrap();
+        let meeting = saved["meeting"].as_object_mut().unwrap();
+        assert!(meeting.remove("revote").is_some());
+        assert_eq!(serde_json::from_value::<Game>(saved).unwrap(), game);
     }
 
     #[test]
@@ -948,7 +1014,7 @@ mod tests {
             ended(&over, Winner::Crew, WinReason::Gm);
             assert_eq!(over.meeting, None);
             assert_eq!(effects, end_sounds(&over, Role::Crew));
-            at(&mut game, T, Cmd::MeetingAdvance);
+            advance(&mut game, T);
         }
         assert_eq!(game.phase, GamePhaseName::Playing);
     }

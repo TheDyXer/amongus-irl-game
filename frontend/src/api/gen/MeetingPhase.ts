@@ -6,4 +6,8 @@ import type { MyVote } from "./MyVote";
 import type { PublicPlayer } from "./PublicPlayer";
 import type { VoteOut } from "./VoteOut";
 
-export type MeetingPhase = { stage: MeetingStage, ends_at: number, reason: MeetingReason, caller: PublicPlayer | null, body: PublicPlayer | null, players: Array<MeetingPlayer>, skip_count: number, skip_voters: Array<PublicPlayer>, my_vote: MyVote | null, can_vote: boolean, result: VoteOut | null, };
+export type MeetingPhase = { stage: MeetingStage, ends_at: number, reason: MeetingReason, caller: PublicPlayer | null, body: PublicPlayer | null, players: Array<MeetingPlayer>, skip_count: number, skip_voters: Array<PublicPlayer>, my_vote: MyVote | null, can_vote: boolean, 
+/**
+ * A kick has taken the player's vote away. Only this player is told.
+ */
+vote_again: boolean, result: VoteOut | null, };

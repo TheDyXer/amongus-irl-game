@@ -7,10 +7,12 @@ import { OpenedElsewhere, Splash } from '../ComingSoon';
 import Console from './Console';
 import GmLogin from './GmLogin';
 import GmSetup from './GmSetup';
+import BadgeSheet from './print/BadgeSheet';
+import RulesSheet from './print/RulesSheet';
 
 type Phase = 'setup' | 'login' | 'console';
 
-/** /gm: first-run PIN setup or login, then the console on /ws?as=gm. A 4401 close or an anonymous
+/** /gm: first-run PIN setup or login, then the console on /ws?as=gm, or a sheet to print. A 4401 close or an anonymous
  * view (the session ended elsewhere) returns to the login. */
 export default function GmApp() {
   const t = useT();
@@ -64,5 +66,8 @@ export default function GmApp() {
   if (phase === 'setup') return <GmSetup onDone={() => setPhase('console')} onPinExists={() => setPhase('login')} />;
   if (phase === 'login') return <GmLogin onDone={() => setPhase('console')} />;
   if (ended === 'replaced') return <OpenedElsewhere />;
+  const path = location.pathname.replace(/\/+$/, '');
+  if (path === '/gm/print/badges') return <BadgeSheet />;
+  if (path === '/gm/print/rules') return <RulesSheet />;
   return <Console onLogout={logout} />;
 }

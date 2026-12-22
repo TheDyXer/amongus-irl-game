@@ -4,12 +4,15 @@ import type { GmStatus, PairStatus, PinBody, PublicInfo, SetupBody } from './typ
 export class ApiError extends Error {
   code: string;
   status: number;
+  /** The whole answer: some codes come with more. */
+  body: unknown;
 
-  constructor(code: string, status: number) {
+  constructor(code: string, status: number, body: unknown = null) {
     super(code);
     this.name = 'ApiError';
     this.code = code;
     this.status = status;
+    this.body = body;
   }
 }
 
@@ -32,7 +35,7 @@ export async function request<T>(method: 'GET' | 'POST', path: string, body: obj
     signal: AbortSignal.timeout(TIMEOUT_MS),
   });
   const data: unknown = await res.json().catch(() => null);
-  if (!res.ok) throw new ApiError(errorCode(data), res.status);
+  if (!res.ok) throw new ApiError(errorCode(data), res.status, data);
   return data as T;
 }
 

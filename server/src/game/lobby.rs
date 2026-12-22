@@ -61,12 +61,21 @@ impl Game {
             return Err(err("err.name_invalid"));
         }
         let others = || self.players.iter().filter(|other| other.id != id);
-        if others().any(|other| other.name.to_lowercase() == name.to_lowercase()) {
+        if others().any(|other| name_key(&other.name) == name_key(name)) {
             return Err(err("err.name_taken"));
         }
         if others().any(|other| other.color == color) {
             return Err(err("err.color_taken"));
         }
+        Ok(())
+    }
+
+    /// The new phone has not allowed push messages yet. `code` tells the GM how the player moved.
+    pub(super) fn moved(&mut self, id: &str, code: &str, now_ms: u64) -> ActionResult<()> {
+        let player = self.player_mut(id)?;
+        player.push = false;
+        let name = player.name.clone();
+        self.log(now_ms, code, &[("name", name)]);
         Ok(())
     }
 
@@ -97,21 +106,22 @@ impl Game {
     pub(super) fn scan(&mut self, id: PlayerId, token: &str) -> ActionResult<Vec<Effect>> {
         self.player(&id)?;
         let badge = self.badges.iter().find(|badge| badge.token == token);
-        let (outcome, number) = match badge.map(|badge| badge.number) {
+        let (outcome, number, player) = match badge.map(|badge| badge.number) {
             Some(number) if self.phase == GamePhaseName::Lobby => {
                 let holder = self.players.iter().find(|p| p.badge == Some(number));
-                if holder.is_some_and(|holder| holder.id != id) {
-                    (ScanOutcome::BadgeTaken, None)
+                if let Some(holder) = holder.filter(|holder| holder.id != id) {
+                    let holder = Some(holder.public());
+                    (ScanOutcome::BadgeTaken, Some(number), holder)
                 } else {
                     self.link_badge(&id, Some(number))?;
-                    (ScanOutcome::Linked, Some(number))
+                    (ScanOutcome::Linked, Some(number), None)
                 }
             }
-            _ => (ScanOutcome::Nothing, None),
+            _ => (ScanOutcome::Nothing, None, None),
         };
         let result = ScanResultEvent {
             outcome,
-            player: None,
+            player,
             number,
             ready_at: None,
         };
@@ -122,7 +132,7 @@ impl Game {
     }
 
     /// How many saboteurs a start deals now.
-    fn saboteurs_to_deal(&self) -> usize {
+    pub(super) fn saboteurs_to_deal(&self) -> usize {
         match (self.settings.saboteurs, self.players.len()) {
             (0, ..=6) => 1,
             (0, 7..=9) => 2,
@@ -205,6 +215,14 @@ impl Game {
             }
         }
     }
+}
+
+/// Equal for names that count as the same: a symbol looks alike with and without the selector of
+/// its emoji form, and so do two with and without a joiner that makes no emoji of them. A page draws
+/// several spaces like one.
+fn name_key(name: &str) -> String {
+    let name = name.to_lowercase().replace(['\u{FE0F}', '\u{200D}'], "");
+    name.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
 #[cfg(test)]
@@ -320,7 +338,12 @@ pub(super) mod tests {
                 },
             ] => {
                 assert_eq!(*to, id);
-                assert_eq!((&result.player, result.ready_at), (&None, None));
+                let mut players = game.players.iter();
+                let holder = players.find(|p| p.badge.is_some() && p.badge == result.number);
+                let taken = result.outcome == ScanOutcome::BadgeTaken;
+                let named = holder.filter(|_| taken).map(Player::public);
+                assert_eq!(result.player.is_some(), taken);
+                assert_eq!((&result.player, result.ready_at), (&named, None));
                 (result.outcome, result.number)
             }
             other => panic!("not one scan result: {other:?}"),
@@ -387,6 +410,46 @@ pub(super) mod tests {
         let mut full = lobby(15);
         let cmd = join(&full, 15, "Bo", Color::Red);
         fails(&mut full, cmd, "err.lobby_full");
+    }
+
+    /// They look the same, or nearly so.
+    #[test]
+    fn emoji_selector_makes_no_other_name() {
+        let mut game = Game::new(&mut rng());
+        let cmd = join(&game, 0, "Ann\u{2764}\u{FE0F}", Color::Red);
+        ok(&mut game, cmd);
+        assert_eq!(game.players[0].name, "Ann\u{2764}\u{FE0F}");
+        for name in ["Ann\u{2764}", "ANN\u{2764}\u{FE0F}"] {
+            let cmd = join(&game, 1, name, Color::Blue);
+            fails(&mut game, cmd, "err.name_taken");
+        }
+        let cmd = join(&game, 1, "Bo", Color::Blue);
+        ok(&mut game, cmd);
+        let cmd = profile(1, "ann\u{2764}", Color::Blue);
+        fails(&mut game, cmd, "err.name_taken");
+        // The own name is free, as ever.
+        ok(&mut game, profile(0, "Ann\u{2764}", Color::Red));
+
+        // Two symbols that a joiner makes no emoji of look like the two alone.
+        ok(&mut game, profile(0, "😀😀", Color::Red));
+        let joined = "😀\u{200D}😀";
+        fails(&mut game, profile(1, joined, Color::Blue), "err.name_taken");
+        let cmd = join(&game, 2, joined, Color::Green);
+        fails(&mut game, cmd, "err.name_taken");
+    }
+
+    /// A page draws several spaces like one.
+    #[test]
+    fn more_spaces_make_no_other_name() {
+        let mut game = Game::new(&mut rng());
+        let cmd = join(&game, 0, "A B", Color::Red);
+        ok(&mut game, cmd);
+        for name in ["A  B", "a   b"] {
+            let cmd = join(&game, 1, name, Color::Blue);
+            fails(&mut game, cmd, "err.name_taken");
+        }
+        let cmd = join(&game, 1, "AB", Color::Blue);
+        ok(&mut game, cmd);
     }
 
     #[test]
@@ -466,7 +529,7 @@ pub(super) mod tests {
         assert_eq!(badges(&game), [Some(7), None]);
 
         let before = game.clone();
-        assert_eq!(scan(&mut game, 1, 7), (ScanOutcome::BadgeTaken, None));
+        assert_eq!(scan(&mut game, 1, 7), (ScanOutcome::BadgeTaken, Some(7)));
         let unknown = scan_token(&mut game, 1, "no badge".into());
         assert_eq!(unknown, (ScanOutcome::Nothing, None));
         assert_eq!(game, before);
@@ -666,6 +729,25 @@ pub(super) mod tests {
             Cmd::SetPush { id, on: true },
             "err.unknown_player",
         );
+    }
+
+    #[test]
+    fn moved_to_another_phone() {
+        let id = || "1".to_string();
+        let mut game = started(4);
+        ok(&mut game, Cmd::SetPush { id: id(), on: true });
+        assert_eq!(ok(&mut game, Cmd::Moved { id: id() }), []);
+        // The new phone has not allowed it yet.
+        assert!(!game.players[1].push);
+        let entry = game.log.last().unwrap();
+        assert_eq!((entry.at, entry.code.as_str()), (NOW, "game.log.moved"));
+        assert_eq!(entry.params["name"], "P1");
+        ok(&mut game, Cmd::SetPush { id: id(), on: true });
+        ok(&mut game, Cmd::Relinked { id: id() });
+        assert!(!game.players[1].push);
+        assert_eq!(game.log.last().unwrap().code, "game.log.relinked");
+        let id = "9".to_string();
+        fails(&mut game, Cmd::Moved { id }, "err.unknown_player");
     }
 
     #[test]

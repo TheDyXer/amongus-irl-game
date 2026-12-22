@@ -405,6 +405,14 @@ pub struct JoinBody {
     pub color: Color,
 }
 
+/// The answer to a `JoinBody` with `err.color_taken`, so that nobody has to guess on.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct ColorTaken {
+    pub detail: String,
+    pub free_colors: Vec<Color>,
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct PlayerMe {
@@ -413,9 +421,11 @@ pub struct PlayerMe {
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[serde(deny_unknown_fields)]
-#[ts(export)]
+#[ts(export, optional_fields = nullable)]
 pub struct RelinkBody {
-    pub short_code: String,
+    pub short_code: Option<String>,
+    /// Of a `MoveTicketEvent`.
+    pub ticket: Option<String>,
 }
 
 /// The server's public VAPID key, base64url.
@@ -479,6 +489,8 @@ pub struct Me {
     pub role: Option<Role>,
     pub alive: bool,
     pub death: Option<Death>,
+    /// Killed, and nobody has reported the body or called a meeting since.
+    pub body: bool,
     pub meetings_left: u8,
     pub push: bool,
 }
@@ -557,6 +569,8 @@ pub struct MeetingPhase {
     pub skip_voters: Vec<PublicPlayer>,
     pub my_vote: Option<MyVote>,
     pub can_vote: bool,
+    /// A kick has taken the player's vote away. Only this player is told.
+    pub vote_again: bool,
     pub result: Option<VoteOut>,
 }
 
@@ -602,11 +616,13 @@ pub struct LobbyOverlay {
     pub join_code: String,
     pub players: Vec<PublicPlayer>,
     pub max_players: u8,
+    /// How many a start would deal now.
+    pub saboteurs: u8,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[ts(export)]
-pub struct ShhOverlay {
+pub struct HushOverlay {
     pub until: u64,
 }
 
@@ -630,6 +646,7 @@ pub struct VoteOutOverlay {
 #[ts(export)]
 pub struct EndedOverlay {
     pub winner: Winner,
+    pub reason: WinReason,
     pub roles: Vec<PlayerRole>,
 }
 
@@ -638,7 +655,7 @@ pub struct EndedOverlay {
 #[ts(export)]
 pub enum Overlay {
     Lobby(LobbyOverlay),
-    Shh(ShhOverlay),
+    Hush(HushOverlay),
     MeetingCalled(MeetingCalledOverlay),
     VoteOut(VoteOutOverlay),
     Ended(EndedOverlay),
@@ -959,6 +976,7 @@ pub struct GmGame {
     pub comms: GmComms,
     pub emergency_ready_at: u64,
     pub winner: Option<Winner>,
+    pub reason: Option<WinReason>,
     pub log: Vec<GameLogEntry>,
 }
 
@@ -1055,6 +1073,16 @@ pub struct SoundEvent {
     pub name: SoundCue,
 }
 
+/// The address that moves the player to the phone that opens it, once. A secret: only the GM page
+/// that asked gets it.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct MoveTicketEvent {
+    pub player_id: String,
+    pub url: String,
+    pub expires_at: u64,
+}
+
 /// `ServerEvent` in TypeScript, where `Event` is a DOM type.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[serde(tag = "type", rename_all = "snake_case")]
@@ -1065,6 +1093,7 @@ pub enum Event {
     ScanResult(ScanResultEvent),
     Killed(KilledEvent),
     Sound(SoundEvent),
+    MoveTicket(MoveTicketEvent),
 }
 
 // ---------------------------------------------------------------- actions (client -> server)
@@ -1297,11 +1326,13 @@ pub struct RotateJoinCode {}
 #[ts(export)]
 pub struct GmCallMeeting {}
 
-/// Ends the current stage of the meeting.
+/// Ends this stage of the meeting, the one the GM saw. If it is over already, nothing happens.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[serde(deny_unknown_fields)]
 #[ts(export)]
-pub struct MeetingAdvance {}
+pub struct MeetingAdvance {
+    pub stage: MeetingStage,
+}
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
 #[serde(deny_unknown_fields)]
@@ -1324,6 +1355,14 @@ pub struct UndoKill {
 #[serde(deny_unknown_fields)]
 #[ts(export)]
 pub struct KickPlayer {
+    pub player_id: String,
+}
+
+/// Asks for a `MoveTicketEvent`.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+#[serde(deny_unknown_fields)]
+#[ts(export)]
+pub struct MovePlayer {
     pub player_id: String,
 }
 
@@ -1397,6 +1436,7 @@ pub enum Action {
     ClearComms(ClearComms),
     UndoKill(UndoKill),
     KickPlayer(KickPlayer),
+    MovePlayer(MovePlayer),
     LinkBadge(LinkBadge),
     SetGameSettings(GameSettingsPatch),
 }
@@ -1441,6 +1481,7 @@ impl Action {
             Self::ClearComms(_) => "clear_comms",
             Self::UndoKill(_) => "undo_kill",
             Self::KickPlayer(_) => "kick_player",
+            Self::MovePlayer(_) => "move_player",
             Self::LinkBadge(_) => "link_badge",
             Self::SetGameSettings(_) => "set_game_settings",
         }
@@ -1491,6 +1532,7 @@ impl Action {
             Self::CallMeeting(a) => is_player_id(&a.player_id),
             Self::UndoKill(a) => is_player_id(&a.player_id),
             Self::KickPlayer(a) => is_player_id(&a.player_id),
+            Self::MovePlayer(a) => is_player_id(&a.player_id),
             // The game checks the number: its answer is `err.unknown_badge`.
             Self::LinkBadge(a) => is_player_id(&a.player_id),
             Self::SetGameSettings(a) => a.in_ranges(),
@@ -1524,10 +1566,13 @@ impl JoinBody {
 
 impl RelinkBody {
     pub fn validate(&self) -> ActionResult<()> {
-        if !is_pair_text(&self.short_code.to_ascii_uppercase(), 6) {
-            return Err(err("err.bad_short_code"));
+        match (&self.short_code, &self.ticket) {
+            (Some(code), None) if is_pair_text(&code.to_ascii_uppercase(), 6) => Ok(()),
+            (Some(_), None) => Err(err("err.bad_short_code")),
+            (None, Some(ticket)) if is_token(ticket) => Ok(()),
+            (None, Some(_)) => Err(err("err.bad_ticket")),
+            _ => Err(err("err.bad_request")),
         }
-        Ok(())
     }
 }
 
@@ -1590,12 +1635,34 @@ fn is_device_name(name: &str) -> bool {
 }
 
 /// A player's name, already trimmed. The game's `set_profile` uses this too, not only `JoinBody`.
+/// The front end has the same rule (docs/CONTRACT-PHASE2.md §8.1).
 pub fn valid_name(trimmed: &str) -> bool {
-    // The four Hangul fillers count as letters but draw as blank.
-    let solid = |c: char| c.is_alphanumeric() && !"\u{115F}\u{1160}\u{3164}\u{FFA0}".contains(c);
-    (1..=10).contains(&trimmed.chars().count())
-        && trimmed.chars().any(solid)
-        && trimmed.chars().all(|c| solid(c) || " -_.'".contains(c))
+    // Four Hangul fillers and two Egyptian blanks: letters that draw as nothing.
+    let blank = |c: char| "\u{115F}\u{1160}\u{3164}\u{FFA0}\u{13441}\u{13442}".contains(c);
+    let letter = |c: char| c.is_alphanumeric() && !blank(c);
+    // Blocks of drawn symbols, without a blank or a formatting character.
+    let symbol = |c: char| {
+        matches!(c, '\u{2300}'..='\u{23FF}' | '\u{2600}'..='\u{27BF}'
+            | '\u{2B00}'..='\u{2BFF}' | '\u{1F000}'..='\u{1FAFF}')
+    };
+    // One more than allowed is enough to see that it is too long.
+    let chars: Vec<char> = trimmed.chars().take(11).collect();
+    let allowed = |(i, c): (usize, &char)| {
+        let before = i.checked_sub(1).and_then(|i| chars.get(i).copied());
+        let after = chars.get(i + 1).copied();
+        match *c {
+            // The emoji form of the symbol before it.
+            '\u{FE0F}' => before.is_some_and(symbol),
+            // Joins two symbols into one emoji.
+            '\u{200D}' => {
+                before.is_some_and(|c| symbol(c) || c == '\u{FE0F}') && after.is_some_and(symbol)
+            }
+            c => letter(c) || symbol(c) || " -_.'".contains(c),
+        }
+    };
+    (1..=10).contains(&chars.len())
+        && chars.iter().any(|c| letter(*c) || symbol(*c))
+        && chars.iter().enumerate().all(allowed)
 }
 
 fn is_player_id(id: &str) -> bool {
@@ -1604,6 +1671,12 @@ fn is_player_id(id: &str) -> bool {
 
 fn is_pin(pin: &str) -> bool {
     (6..=8).contains(&pin.len()) && pin.bytes().all(|b| b.is_ascii_digit())
+}
+
+/// 32 bytes as base64url: a cookie or a move ticket of this server.
+pub(crate) fn is_token(text: &str) -> bool {
+    let ours = |b: u8| b.is_ascii_alphanumeric() || b == b'-' || b == b'_';
+    text.len() == 43 && text.bytes().all(ours)
 }
 
 fn is_pair_text(text: &str, len: usize) -> bool {
@@ -1668,6 +1741,7 @@ pub fn is_gm_action(a: &Action) -> bool {
         | Action::ClearComms(_)
         | Action::UndoKill(_)
         | Action::KickPlayer(_)
+        | Action::MovePlayer(_)
         | Action::LinkBadge(_)
         | Action::SetGameSettings(_) => true,
     }
@@ -1855,11 +1929,12 @@ mod tests {
             json!({"type": "new_lobby"}),
             json!({"type": "rotate_join_code"}),
             json!({"type": "gm_call_meeting"}),
-            json!({"type": "meeting_advance"}),
+            json!({"type": "meeting_advance", "stage": "voting"}),
             json!({"type": "gm_sabotage_comms"}),
             json!({"type": "clear_comms"}),
             json!({"type": "undo_kill", "player_id": "0011aabb"}),
             json!({"type": "kick_player", "player_id": "0011aabb"}),
+            json!({"type": "move_player", "player_id": "0011aabb"}),
             json!({"type": "link_badge", "player_id": "0011aabb", "badge": 15}),
             json!({"type": "set_game_settings", "saboteurs": 3, "kill_cooldown_s": 120,
                    "kill_delay_min_s": 0, "kill_delay_max_s": 90, "emergency_meetings": 3,
@@ -2001,6 +2076,7 @@ mod tests {
             json!({"type": "call_meeting", "player_id": long(9)}),
             json!({"type": "undo_kill", "player_id": long(9)}),
             json!({"type": "kick_player", "player_id": long(9)}),
+            json!({"type": "move_player", "player_id": long(9)}),
             json!({"type": "link_badge", "player_id": long(9), "badge": 1}),
             json!({"type": "set_game_settings", "voting_s": 301}),
         ] {
@@ -2122,7 +2198,7 @@ mod tests {
     #[test]
     fn every_action_roundtrips() {
         let samples = action_samples();
-        assert_eq!(samples.len(), 38);
+        assert_eq!(samples.len(), 39);
         for sample in samples {
             let action = action(sample.clone());
             assert_eq!(sample["type"], action.type_name());
@@ -2221,6 +2297,7 @@ mod tests {
                     skip_voters: vec![ann()],
                     my_vote: Some(MyVote { target: None }),
                     can_vote: false,
+                    vote_again: false,
                     result: Some(nobody_out()),
                 }),
                 json!({
@@ -2241,6 +2318,7 @@ mod tests {
                     "skip_voters": [{"id": "0011aabb", "name": "Ann", "color": "sky"}],
                     "my_vote": {"target": null},
                     "can_vote": false,
+                    "vote_again": false,
                     "result": {
                         "voted_out": null, "role": null, "saboteurs_left": null, "tie": true,
                     },
@@ -2282,6 +2360,7 @@ mod tests {
                     join_code: "ACDE".into(),
                     players: vec![],
                     max_players: 15,
+                    saboteurs: 1,
                 }),
                 json!({
                     "kind": "lobby",
@@ -2289,11 +2368,12 @@ mod tests {
                     "join_code": "ACDE",
                     "players": [],
                     "max_players": 15,
+                    "saboteurs": 1,
                 }),
             ),
             (
-                Overlay::Shh(ShhOverlay { until: 5 }),
-                json!({"kind": "shh", "until": 5}),
+                Overlay::Hush(HushOverlay { until: 5 }),
+                json!({"kind": "hush", "until": 5}),
             ),
             (
                 Overlay::MeetingCalled(MeetingCalledOverlay {
@@ -2326,9 +2406,10 @@ mod tests {
             (
                 Overlay::Ended(EndedOverlay {
                     winner: Winner::Crew,
+                    reason: WinReason::Gm,
                     roles: vec![],
                 }),
-                json!({"kind": "ended", "winner": "crew", "roles": []}),
+                json!({"kind": "ended", "winner": "crew", "reason": "gm", "roles": []}),
             ),
         ];
         for (overlay, wire) in overlays {
@@ -2353,6 +2434,7 @@ mod tests {
                     cause: DeathCause::VotedOut,
                     seen: false,
                 }),
+                body: false,
                 meetings_left: 1,
                 push: false,
             },
@@ -2377,6 +2459,7 @@ mod tests {
                     "role": "crew",
                     "alive": false,
                     "death": {"cause": "voted_out", "seen": false},
+                    "body": false,
                     "meetings_left": 1,
                     "push": false,
                 },
@@ -2409,6 +2492,19 @@ mod tests {
                     name: SoundCue::VoteOut,
                 }),
                 json!({"type": "sound", "name": "vote_out"}),
+            ),
+            (
+                Event::MoveTicket(MoveTicketEvent {
+                    player_id: "0011aabb".into(),
+                    url: "https://game.example/join?m=x".into(),
+                    expires_at: 5,
+                }),
+                json!({
+                    "type": "move_ticket",
+                    "player_id": "0011aabb",
+                    "url": "https://game.example/join?m=x",
+                    "expires_at": 5,
+                }),
             ),
         ];
         for (event, wire) in events {
@@ -2546,15 +2642,31 @@ mod tests {
         for code in ["ACD", "ACDEF", "ABCD", ""] {
             assert_eq!(join(code, "Ann"), Err(err("err.bad_join_code")), "{code}");
         }
+    }
 
-        let relink = |code: &str| {
-            let short_code = code.into();
-            RelinkBody { short_code }.validate()
+    #[test]
+    fn relink_body_bounds() {
+        let relink = |short_code: Option<&str>, ticket: Option<&str>| {
+            let (short_code, ticket) = (short_code.map(Into::into), ticket.map(Into::into));
+            RelinkBody { short_code, ticket }.validate()
         };
-        assert_eq!(relink("acdefh"), Ok(()));
-        for code in ["ACDEF", "ACDEFHJ", "ACDEFB"] {
-            assert_eq!(relink(code), Err(err("err.bad_short_code")), "{code}");
+        assert_eq!(relink(Some("acdefh"), None), Ok(()));
+        for code in ["ACDEF", "ACDEFHJ", "ACDEFB", ""] {
+            let bad = Err(err("err.bad_short_code"));
+            assert_eq!(relink(Some(code), None), bad, "{code}");
         }
+        let ticket = "aB3-_".repeat(8) + "xyz";
+        assert_eq!(relink(None, Some(&ticket)), Ok(()));
+        let (short, long) = (&ticket[1..], format!("{ticket}x"));
+        let strange = [&ticket[1..], "+"].concat();
+        for ticket in [short, &long, &strange, &"é".repeat(43), ""] {
+            let bad = Err(err("err.bad_ticket"));
+            assert_eq!(relink(None, Some(ticket)), bad, "{ticket}");
+        }
+        // Exactly one of them.
+        let bad = Err(err("err.bad_request"));
+        assert_eq!(relink(None, None), bad);
+        assert_eq!(relink(Some("ACDEFH"), Some(&ticket)), bad);
     }
 
     #[test]
@@ -2564,21 +2676,58 @@ mod tests {
             let color = Color::Red;
             JoinBody { code, name, color }.validate()
         };
-        for name in ["Űrhajós", "Ann-2", "O'Neil", "a b", "áéíóöőúüűÁ"] {
+        let ten = "😀".repeat(10);
+        for name in [
+            "Űrhajós",
+            "Ann-2",
+            "O'Neil",
+            "a b",
+            "áéíóöőúüűÁ",
+            "Ann😀",
+            "😀",
+            &ten,
+            "⌚☀✂⭐🚀",
+            "\u{1F1ED}\u{1F1FA}",
+            "\u{1F468}\u{200D}\u{1F469}\u{200D}\u{1F467}",
+            "Bo \u{2764}\u{FE0F}",
+            "\u{2764}\u{FE0F}\u{200D}\u{1F525}",
+            "\u{1F3F4}\u{200D}\u{2620}\u{FE0F}",
+        ] {
             assert_eq!(join(name), Ok(()), "{name:?}");
         }
+        let eleven = "😀".repeat(11);
         for name in [
             "\u{200B}",
             "An\0n",
             "An\nn",
             "An\u{202E}n",
-            "Ann😀",
             "---",
+            &eleven,
+            // The joiners have their place inside an emoji only.
+            "\u{200D}😀",
+            "😀\u{200D}",
+            "A\u{200D}😀",
+            "😀\u{200D}A",
+            "😀\u{200D}\u{200D}😀",
+            "An\u{200D}n",
+            "Ann\u{FE0F}",
+            "\u{FE0F}",
+            "😀\u{FE0F}\u{FE0F}",
+            "😀\u{200D}\u{FE0F}",
+            // A Braille blank, a flag made of tag characters, a keycap and another block.
+            "\u{2800}",
+            "Ann\u{2800}",
+            "\u{1F3F4}\u{E0067}\u{E007F}",
+            "1\u{20E3}",
+            "1\u{FE0F}\u{20E3}",
+            "Ann\u{20AC}",
             "áéíóöőúüűÁÉ",
             "\u{115F}",
             "\u{1160}",
             "\u{3164}",
             "A\u{FFA0}",
+            "\u{13441}",
+            "A\u{13442}",
         ] {
             assert_eq!(join(name), Err(err("err.name_invalid")), "{name:?}");
         }

@@ -18,38 +18,45 @@ The task-level checkboxes are in the plans under [docs/superpowers/plans/](docs/
 - ✅ Phase 1 contract v3; Phase 2 and Phase 3 contracts
 - ✅ Build plans for all three phases
 
-## Phase 0b — Missing mock-ups ⬜
+## Phase 0b — Missing mock-ups ✅
 
-- ⬜ `PhoneJoin`, `PhoneReveal`, `PhoneScan`, `PhoneMeeting`, `GMLive`, `Print`, `Tasks`, plus
+- ✅ `PhoneJoin`, `PhoneReveal`, `PhoneScan`, `PhoneMeeting`, `GMLive`, `Print`, `Tasks`, plus
   the missing states of `Emergency`, `PhoneComms` and `Splash`
-- ⬜ **Gate:** the owner approves them (needed before the front-end tasks of Phases 2 and 3)
+- ✅ **Gate:** the owner approved them on 2026-12-22, in the game's own look ("Sus House")
 
-## Phase 1 — Rust server, cameras, pairing, GM setup 🟡
+## Phase 1 — Rust server, cameras, pairing, GM setup ✅
 
 Plan: [2026-12-21-phase1-rust-cams.md](docs/superpowers/plans/2026-12-21-phase1-rust-cams.md)
 
-- ⬜ 1 Workspace, wire types, TypeScript export
-- ⬜ 2 Configuration, wall clock, storage
-- ⬜ 3 Auth
-- ⬜ 4 Camera I/O and the fake DroidCam
-- ⬜ 5 Signal, camera manager, torch, discovery
-- ⬜ 6 HTTP surface and the two listeners
-- ⬜ 7 Hub: `/ws`, views, actions
-- ⬜ 8 `/ws/cams` sender and the debug stream
-- 🟡 9 Theme (written in September, untested)
-- 🟡 10 Monitor and kiosk views (logic written, components missing)
-- 🟡 11 Shell and GM console (partly written)
-- ⬜ 12 Deploy files and documentation
-- ⬜ 13 End-to-end test and visual check
-- ⬜ 14 Deploy to the devserver and connect the tunnel
-- ⬜ 15 Phase review
+- ✅ 1 Workspace, wire types, TypeScript export
+- ✅ 2 Configuration, wall clock, storage
+- ✅ 3 Auth
+- ✅ 4 Camera I/O and the fake DroidCam
+- ✅ 5 Signal, camera manager, torch, discovery
+- ✅ 6 HTTP surface and the two listeners
+- ✅ 7 Hub: `/ws`, views, actions
+- ✅ 8 `/ws/cams` sender and the debug stream
+- ✅ 9 Theme
+- ✅ 10 Monitor and kiosk views
+- ✅ 11 Shell and GM console
+- ✅ 12 Deploy files and documentation
+- ✅ 13 End-to-end test and visual check
+- 🟡 14 Deploy to the devserver (done) and connect the tunnel (waits for the owner's sign-in)
+- ✅ 15 Phase review
 - ⬜ **Owner's test:** real phones (bandwidth, TV Bro with 4 streams, torch, heat and battery)
 
-## Phase 2 — Game core ⬜
+## Phase 2 — Game core ✅
 
 Plan: [2026-12-21-phase2-game-core.md](docs/superpowers/plans/2026-12-21-phase2-game-core.md)
 (15 tasks: wire types, four engine tasks, service, web push, six front-end tasks, end to end,
 review)
+
+- ✅ 1 to 7 Server: wire types, the game engine, sessions and sockets, web push
+- ✅ 8 to 13 Pages: the phone app, TV overlays, stations, the live console, print sheets
+- ✅ The owner's three additions: move a player to another phone, undo after a round that kills
+  ended, vote again in secret after a kick
+- ✅ 14 Two looks in a real browser, and an end-to-end round with a game master, a TV and five phones
+- ✅ 15 Whole-phase review and its fix round; deployed for the home network
 
 - ⬜ **Owner's test:** a real iPhone and a real Android phone
 
@@ -78,3 +85,9 @@ review)
   review each (15 tasks; 298 server tests, 92 front-end tests), checked against the mock-ups in
   a real browser, and deployed for the home network. Open: the test with real camera phones and
   the TV, and the public address for player phones. Phase 2 (game core) started.
+- **2026-12-22** — Phase 2 (game core) built, task by task with a review each, then reviewed as a
+  whole by four readers and fixed in one round (560 server tests, 244 front-end tests, an
+  end-to-end round in a real browser). Deployed for the home network; every update now saves a
+  copy of the game's data first. Open: the game master's PIN, the public address for player
+  phones, and the test with real phones ([docs/TESTING-PHASE2.md](docs/TESTING-PHASE2.md)).
+  Phase 3 (tasks) waits for the owner's yes.

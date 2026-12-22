@@ -4,6 +4,7 @@
 use std::collections::{HashMap, VecDeque};
 use std::net::IpAddr;
 use std::sync::{Arc, Mutex};
+use std::time::Duration;
 
 use tokio::time::Instant;
 
@@ -14,10 +15,10 @@ use crate::auth::{
 };
 use crate::error::{ActionResult, err};
 use crate::game::service::GameService;
-use crate::game::{Cmd, PlayerId};
+use crate::game::{Cmd, PlayerId, link};
 use crate::hub::Rate;
 use crate::storage::Storage;
-use crate::wire::{DeathCause, JoinBody};
+use crate::wire::{DeathCause, JoinBody, MoveTicketEvent};
 
 pub const COOKIE_PLAYER: &str = "aui_player";
 
@@ -28,8 +29,17 @@ const RELINKS_PER_ADDRESS: usize = 10;
 const RELINKS: usize = 20;
 const SCANS_PER_SECOND: usize = 2;
 const SUBSCRIBES_PER_MINUTE: usize = 5;
+/// How long a move ticket works.
+const TICKET: Duration = Duration::from_secs(5 * 60);
 /// For an id and a short code that nobody else has.
 const TRIES: usize = 50;
+
+/// Moves one player to another phone, once.
+struct Ticket {
+    hash: String,
+    short_code: String,
+    until: Instant,
+}
 
 /// No lock in here is held while another one is taken.
 pub struct Players {
@@ -40,6 +50,8 @@ pub struct Players {
     /// Not kept per socket: a new one must not start again at zero.
     scans: Mutex<HashMap<PlayerId, Rate>>,
     subscribes: Mutex<HashMap<PlayerId, Rate>>,
+    /// One per player. Only here, so a restart ends them.
+    tickets: Mutex<HashMap<PlayerId, Ticket>>,
 }
 
 impl Players {
@@ -60,6 +72,7 @@ impl Players {
             relinks: Mutex::default(),
             scans: Mutex::default(),
             subscribes: Mutex::default(),
+            tickets: Mutex::default(),
         }
     }
 
@@ -102,16 +115,58 @@ impl Players {
     /// the old one is closed, and the old phone gets no more push messages.
     pub fn relink(&self, ctx: &App, short_code: &str, address: IpAddr) -> ActionResult<String> {
         self.count_relink(address)?;
+        let moved = self.move_session(ctx, &short_code.to_ascii_uppercase());
+        let (id, token) = moved.ok_or_else(|| err("err.bad_short_code"))?;
+        // The session has moved, whatever the game says to this.
+        let _ = ctx.game.apply(ctx, Cmd::Relinked { id });
+        Ok(token)
+    }
+
+    /// The player's id and the new cookie token. The caller tells the game.
+    fn move_session(&self, ctx: &App, short_code: &str) -> Option<(PlayerId, String)> {
         let token = new_token();
-        let short_code = short_code.to_ascii_uppercase();
         let id = self
             .storage
-            .relink_player(&short_code, &hash_token(&token))
-            .ok_or_else(|| err("err.bad_short_code"))?;
+            .relink_player(short_code, &hash_token(&token))?;
         ctx.push.forget(&id);
         ctx.hub.reauth_player(&id);
-        // The session has moved, whatever the game says to this.
-        let _ = ctx.game.apply(ctx, Cmd::SetPush { id, on: false });
+        Some((id, token))
+    }
+
+    /// A new ticket for this player, in place of the one before.
+    pub fn move_ticket(&self, ctx: &App, id: &str) -> ActionResult<MoveTicketEvent> {
+        let players = ctx.game.read(|game| game.gm_game("", &|_| false).players);
+        let player = players.into_iter().find(|p| p.player.id == id);
+        let player = player.ok_or_else(|| err("err.unknown_player"))?;
+        if player.cause == Some(DeathCause::Kicked) {
+            return Err(err("err.bad_target"));
+        }
+        let ticket = new_token();
+        let now = Instant::now();
+        let until = now + TICKET;
+        let kept = Ticket {
+            hash: hash_token(&ticket),
+            short_code: player.short_code,
+            until,
+        };
+        let mut tickets = lock(&self.tickets);
+        // A kick at this very moment can leave a useless one behind: it goes here.
+        tickets.retain(|_, ticket| now < ticket.until);
+        tickets.insert(id.to_owned(), kept);
+        Ok(MoveTicketEvent {
+            player_id: id.to_owned(),
+            url: link(&ctx.config.public_url, &format!("join?m={ticket}")),
+            expires_at: ctx.wall.ms_at(until),
+        })
+    }
+
+    /// `relink` with a ticket. Not counted: nobody guesses 256 random bits, and too many tries with
+    /// short codes must not close this way as well.
+    pub fn relink_with_ticket(&self, ctx: &App, ticket: &str) -> ActionResult<String> {
+        let short_code = take_ticket(&mut lock(&self.tickets), ticket, Instant::now());
+        let moved = short_code.and_then(|short_code| self.move_session(ctx, &short_code));
+        let (id, token) = moved.ok_or_else(|| err("err.bad_ticket"))?;
+        let _ = ctx.game.apply(ctx, Cmd::Moved { id });
         Ok(token)
     }
 
@@ -137,11 +192,12 @@ impl Players {
         self.storage.player_by_token_hash(&hash_token(token?))
     }
 
-    /// Deletes the session and the push subscription. The caller tells the hub.
+    /// Deletes the session, the push subscription and the ticket. The caller tells the hub.
     pub fn forget(&self, id: &str) {
         self.storage.delete_player(id);
         lock(&self.scans).remove(id);
         lock(&self.subscribes).remove(id);
+        lock(&self.tickets).remove(id);
     }
 
     /// Counts one more scan, unless there were too many within a second.
@@ -175,11 +231,101 @@ fn count(
     Ok(())
 }
 
+/// Uses up the ticket and returns the short code of its player.
+fn take_ticket(
+    tickets: &mut HashMap<PlayerId, Ticket>,
+    ticket: &str,
+    now: Instant,
+) -> Option<String> {
+    let hash = hash_token(ticket);
+    let (_, found) = tickets.extract_if(|_, t| t.hash == hash).next()?;
+    (now < found.until).then_some(found.short_code)
+}
+
 #[cfg(test)]
 mod tests {
-    use std::time::Duration;
-
     use super::*;
+    use crate::config::Config;
+    use crate::wire::Color;
+
+    #[test]
+    fn tickets_work_once_and_in_time() {
+        let start = Instant::now();
+        let tickets = || {
+            let ticket = |hash: &str, short_code: &str| Ticket {
+                hash: hash_token(hash),
+                short_code: short_code.into(),
+                until: start + TICKET,
+            };
+            let (ann, bo) = (ticket("a", "AAAAAA"), ticket("b", "CCCCCC"));
+            HashMap::from([("1".to_owned(), ann), ("2".to_owned(), bo)])
+        };
+        let last = start + Duration::from_secs(300) - Duration::from_millis(1);
+        let mut open = tickets();
+        assert_eq!(take_ticket(&mut open, "c", last), None);
+        assert_eq!(take_ticket(&mut open, "b", last).unwrap(), "CCCCCC");
+        assert_eq!(take_ticket(&mut open, "b", last), None);
+        // The other one is not touched.
+        assert_eq!(take_ticket(&mut open, "a", last).unwrap(), "AAAAAA");
+        let mut late = tickets();
+        for ticket in ["a", "b"] {
+            assert_eq!(take_ticket(&mut late, ticket, start + TICKET), None);
+        }
+    }
+
+    /// Looks at the store itself.
+    #[tokio::test]
+    async fn stored_tickets() {
+        let dir = std::env::temp_dir().join(format!("aui-tickets-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let ctx = crate::build(Config::for_test(&dir)).await.unwrap();
+        let players = &ctx.players;
+        let address = IpAddr::from([192, 0, 2, 1]);
+        for (name, color) in [("Ann", Color::Red), ("Bo", Color::Blue)] {
+            let body = JoinBody {
+                code: ctx.game.read(|game| game.gm_game("", &|_| false).join_code),
+                name: name.into(),
+                color,
+            };
+            players.join(&ctx, &body, address).unwrap();
+        }
+        let rows = ctx.game.read(|game| game.gm_game("", &|_| false).players);
+        let (ann, bo) = (&rows[0].player.id, &rows[1].player.id);
+        let new_ticket = |id: &str| {
+            let url = players.move_ticket(&ctx, id).unwrap().url;
+            url.rsplit_once("?m=").unwrap().1.to_owned()
+        };
+        let holders = || -> Vec<PlayerId> { lock(&players.tickets).keys().cloned().collect() };
+
+        let ticket = new_ticket(ann);
+        {
+            let mut tickets = lock(&players.tickets);
+            let kept = tickets.get_mut(ann).unwrap();
+            assert_eq!(kept.hash, hash_token(&ticket));
+            assert_eq!(kept.short_code, rows[0].short_code);
+            kept.until = Instant::now();
+        }
+        // The next one sweeps out those that are too old.
+        let ticket = new_ticket(bo);
+        assert_eq!(holders(), [bo.as_str()]);
+
+        // The way of the GM stays open when somebody used the short code.
+        let by_code = players.relink(&ctx, &rows[1].short_code, address);
+        let by_ticket = players.relink_with_ticket(&ctx, &ticket).unwrap();
+        assert_eq!(players.player_for_token(Some(&by_code.unwrap())), None);
+        let moved = players.player_for_token(Some(&by_ticket));
+        assert_eq!(moved.as_ref(), Some(bo));
+        assert_eq!(holders(), [""; 0]);
+
+        for id in [ann, bo] {
+            new_ticket(id);
+        }
+        players.forget(ann);
+        assert_eq!(holders(), [bo.as_str()]);
+        crate::shutdown(&ctx).await;
+        drop(ctx);
+        let _ = std::fs::remove_dir_all(dir);
+    }
 
     #[test]
     fn tries_per_minute() {

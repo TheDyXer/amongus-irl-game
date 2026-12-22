@@ -1,0 +1,218 @@
+/* The sheets to print (design/mockups/Print.dc.html, Badge.dc.html): A4, black on white. */
+
+@page {
+  size: A4;
+  margin: 0;
+}
+
+.print-doc {
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 16px;
+  overflow-x: auto;
+}
+
+.print-link {
+  text-decoration: none;
+}
+
+.print-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  max-width: 210mm;
+  margin: 0 auto 16px;
+}
+
+.print-bar p {
+  flex: 1 1 200px;
+  margin: 0;
+  color: var(--c-muted);
+  font-size: 15px;
+}
+
+.print-page {
+  position: relative;
+  width: 210mm;
+  height: 297mm;
+  margin: 0 auto 16px;
+  overflow: hidden;
+  background: #ffffff;
+  color: #0b0e13;
+}
+
+.print-page.is-badges {
+  padding: 10mm 20mm;
+}
+
+.print-page p {
+  margin: 0;
+}
+
+.print-cond {
+  font-family: var(--f-ui);
+  font-weight: 800;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+}
+
+.print-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 6mm;
+  font-size: 16px;
+}
+
+.print-head .print-cond {
+  font-size: 20px;
+}
+
+.print-badges {
+  display: grid;
+  grid-template-columns: repeat(2, 80mm);
+  gap: 10mm;
+}
+
+.print-badge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  height: 100mm;
+  padding: 4mm;
+  border: 2px dashed #8a939e;
+  border-radius: 12px;
+}
+
+.print-badge-top {
+  align-self: stretch;
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  letter-spacing: 2px;
+}
+
+.print-badge-id {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 72px;
+  line-height: 1;
+}
+
+/* With the white zone round it; the code itself is about 46 mm, as on the sheet. */
+.print-badge-qr {
+  flex: none;
+  width: 57mm;
+  height: 57mm;
+}
+
+.print-badge p {
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+}
+
+/* House rules */
+.print-page.is-rules {
+  display: flex;
+  flex-direction: column;
+  padding: 15mm 17mm 14mm;
+}
+
+.print-rules-head {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding-bottom: 26px;
+  border-bottom: 5px solid #0b0e13;
+}
+
+.print-rules-head h1 {
+  margin: 0;
+  font-size: 66px;
+  line-height: 1;
+}
+
+.print-rules-head .print-cond {
+  font-size: 20px;
+}
+
+.print-rules {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  margin: 0;
+  padding: 30px 0 0;
+  counter-reset: rule;
+  list-style: none;
+}
+
+.print-rules li {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  font-size: 19px;
+  line-height: 1.4;
+  counter-increment: rule;
+}
+
+.print-rules li::before {
+  content: counter(rule);
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 3px solid #0b0e13;
+  border-radius: 50%;
+  font-family: var(--f-ui);
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.print-rules-foot {
+  padding-top: 18px;
+  border-top: 5px solid #0b0e13;
+  font-size: 26px;
+  letter-spacing: 2px;
+  text-align: center;
+}
+
+@media print {
+  :root:has(.print-doc),
+  :root:has(.print-doc) body {
+    min-height: 0;
+    background: #ffffff;
+    color-scheme: light;
+  }
+
+  .print-doc {
+    min-height: 0;
+    padding: 0;
+    overflow: visible;
+  }
+
+  .print-bar {
+    display: none;
+  }
+
+  .print-page {
+    /* A hair less than A4, so that rounding never adds an empty page. */
+    height: 296.5mm;
+    margin: 0;
+    break-after: page;
+    break-inside: avoid;
+  }
+
+  .print-page:last-child {
+    break-after: auto;
+  }
+}

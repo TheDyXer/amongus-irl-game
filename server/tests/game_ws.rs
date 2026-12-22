@@ -5,8 +5,13 @@ mod common;
 
 use std::time::Duration;
 
+use aui_server::DATABASE;
+use aui_server::auth::hash_token;
 use aui_server::game::{Cmd, PushKind};
-use aui_server::wire::{GamePhaseName, Lang, MeetingStage, PlayerMe, ViewName};
+use aui_server::storage::Storage;
+use aui_server::wire::{
+    GamePhaseName, Lang, MeetingStage, PlayerMe, PushSub, SetSettings, ViewName,
+};
 use axum::http::StatusCode;
 use base64::Engine;
 use base64::prelude::BASE64_URL_SAFE_NO_PAD;
@@ -104,6 +109,12 @@ async fn start(gm: &mut Page, settings: Value) {
     gm.until("the reveal", |v| v["game"]["phase"] == "reveal")
         .await;
     gm.until("the round", |v| v["game"]["phase"] == "playing")
+        .await;
+}
+
+/// The GM ends this stage of the meeting.
+async fn advance(gm: &mut Page, stage: &str) {
+    gm.act(json!({"type": "meeting_advance", "stage": stage}))
         .await;
 }
 
@@ -229,13 +240,20 @@ async fn join_errors() {
         ("code", wrong_code, 403, "err.bad_join_code"),
         ("code", "AAAAA", 403, "err.bad_join_code"),
         ("name", "ann", 409, "err.name_taken"),
-        ("color", "red", 409, "err.color_taken"),
         ("name", " ", 422, "err.name_invalid"),
         ("name", "ABCDEFGHIJK", 422, "err.name_invalid"),
         ("color", "gold", 400, "err.bad_request"),
     ] {
         assert_eq!(with(field, value).await, refusal(status, code), "{value}");
     }
+    // Only whoever has the right code hears which colours are left.
+    let (status, body) = with("color", "red").await;
+    let left = json!({"detail": "err.color_taken", "free_colors": COLORS[1..]});
+    assert_eq!((status, body), (409, left));
+    let mut stranger = right.clone();
+    (stranger["code"], stranger["color"]) = (json!(wrong_code), json!("red"));
+    let refused = answer(app.post_public("/api/join", &stranger)).await;
+    assert_eq!(refused, refusal(403, "err.bad_join_code"));
     // Nobody who was refused has a session, and the lower-case code works.
     assert_eq!(app.ctx.storage.list_players().len(), 1);
     let code = right["code"].as_str().unwrap().to_lowercase();
@@ -339,6 +357,10 @@ async fn relink_moves_the_session() {
     let page = app.player_page(&new).await;
     assert_eq!(page.view["me"], old.page.view["me"]);
     assert!(joined(&app, &other.cookie).await);
+    // The GM can see it.
+    let entry = app.game().log.pop().unwrap();
+    assert_eq!(entry.code, "game.log.relinked");
+    assert_eq!(entry.params["name"], "Ann");
 
     let taken = [&old.page.view, &other.page.view].map(|v| v["me"]["short_code"].clone());
     let free = ["AAAAAA", "CCCCCC", "DDDDDD"].map(|code| json!(code));
@@ -361,6 +383,156 @@ async fn relink_moves_the_session() {
     }
     let last = relink(right).header("CF-Connecting-IP", "192.0.2.19");
     assert_eq!(answer(last).await, refusal(429, "err.rate_limited"));
+}
+
+/// The GM asks for a ticket: the event, and the ticket in its address.
+async fn move_ticket(app: &TestApp, gm: &mut Page, id: &str) -> (Value, String) {
+    gm.act(json!({"type": "move_player", "player_id": id}))
+        .await;
+    let event = gm.event("move_ticket").await;
+    let page = format!("{}/join?m=", app.ctx.config.public_url);
+    let ticket = event["url"].as_str().unwrap().strip_prefix(&page);
+    let ticket = ticket.unwrap().to_owned();
+    (event, ticket)
+}
+
+fn relink(app: &TestApp, body: Value) -> RequestBuilder {
+    app.post_public("/api/player/relink", &body)
+}
+
+#[tokio::test]
+async fn ticket_moves_the_session_once() {
+    let app = app().await;
+    let mut gm = gm_page(&app).await;
+    let mut other_gm = gm_page(&app).await;
+    let mut wall = screen(&app, ViewName::Spectator).await;
+    let mut ann = app.player("Ann", "red").await;
+    let mut bo = app.player("Bo", "blue").await;
+    push_phone(&app, &ann, "a").await;
+    let on = |v: &Value| v["me"]["push"] == true;
+    ann.page.until("push on", on).await;
+
+    let before = app.ctx.wall.ms();
+    let (event, ticket) = move_ticket(&app, &mut gm, &ann.id).await;
+    let after = app.ctx.wall.ms();
+    assert_eq!(event["player_id"], ann.id.as_str());
+    let made_at = event["expires_at"].as_u64().unwrap() - 300_000;
+    assert!((before..=after).contains(&made_at), "{event}");
+    assert_eq!(ticket.len(), 43);
+    // Until it is used, nothing changes.
+    assert!(joined(&app, &ann.cookie).await);
+
+    for (body, status, code) in [
+        (json!({}), 400, "err.bad_request"),
+        (
+            json!({"ticket": ticket, "short_code": "AAAAAA"}),
+            400,
+            "err.bad_request",
+        ),
+        (json!({"ticket": "a".repeat(43)}), 403, "err.bad_ticket"),
+        (json!({"ticket": "a"}), 403, "err.bad_ticket"),
+    ] {
+        let refused = answer(relink(&app, body.clone())).await;
+        assert_eq!(refused, refusal(status, code), "{body}");
+    }
+    let response = relink(&app, json!({ "ticket": ticket }));
+    let response = response.send().await.unwrap();
+    assert_eq!(response.status(), 204);
+    let cookie = common::player_cookie(&response);
+    assert_eq!(ann.page.end().await, Some(4401));
+    assert!(!joined(&app, &ann.cookie).await);
+    assert!(!is_subscribed(&app, &ann.id));
+    let mut new = app.player_page(&cookie).await;
+    let mut me = ann.page.view["me"].clone();
+    me["push"] = json!(false);
+    new.until("the same player", |v| v["me"] == me).await;
+    let again = answer(relink(&app, json!({ "ticket": ticket }))).await;
+    assert_eq!(again, refusal(403, "err.bad_ticket"));
+    assert!(joined(&app, &cookie).await);
+
+    // Everybody hears of a change after it, so whatever they would have got is there.
+    let moved = |v: &Value| {
+        let mut log = v["game"]["log"].as_array().unwrap().iter();
+        log.any(|entry| entry["code"] == "game.log.moved" && entry["params"]["name"] == "Ann")
+    };
+    gm.until("the log", moved).await;
+    other_gm.until("the log", moved).await;
+    let profile = json!({"type": "set_profile", "name": "Cy", "color": "blue"});
+    bo.page.act(profile).await;
+    bo.page
+        .until("the new name", |v| v["me"]["name"] == "Cy")
+        .await;
+    let names = |v: &Value| v["body"]["game"]["overlay"]["players"][1]["name"] == "Cy";
+    wall.until("the new name", names).await;
+    let has_ticket = |m: &&Value| m.to_string().contains(&ticket);
+    for page in [&other_gm, &wall, &ann.page, &bo.page, &new] {
+        assert_eq!(page.seen.iter().find(has_ticket), None);
+    }
+    // Once, and in no view.
+    let mut told = gm.seen.iter().filter(has_ticket);
+    assert_eq!(told.next().unwrap()["e"], event);
+    assert_eq!(told.next(), None);
+    let saved: Value = app.ctx.storage.get_json("game").unwrap();
+    assert!(!saved.to_string().contains(&ticket));
+}
+
+#[tokio::test]
+async fn ticket_needs_no_free_try() {
+    let app = app().await;
+    let mut gm = gm_page(&app).await;
+    let ann = app.player("Ann", "red").await;
+    let bad = || json!({"ticket": "a".repeat(43)});
+    // They do not count...
+    for _ in 0..25 {
+        let refused = answer(relink(&app, bad())).await;
+        assert_eq!(refused, refusal(403, "err.bad_ticket"));
+    }
+    let own = &ann.page.view["me"]["short_code"];
+    let wrong = ["AAAAAA", "CCCCCC"].into_iter().find(|code| own != code);
+    let guess = |n: u8| {
+        let guess = relink(&app, json!({ "short_code": wrong }));
+        answer(guess.header("CF-Connecting-IP", format!("192.0.2.{n}")))
+    };
+    for n in 0..20 {
+        assert_eq!(guess(n).await, refusal(403, "err.bad_short_code"));
+    }
+    assert_eq!(guess(20).await, refusal(429, "err.rate_limited"));
+    // ...and nothing holds them up. A new ticket ends the one before.
+    let (_, first) = move_ticket(&app, &mut gm, &ann.id).await;
+    let (_, second) = move_ticket(&app, &mut gm, &ann.id).await;
+    let old = answer(relink(&app, json!({ "ticket": first }))).await;
+    assert_eq!(old, refusal(403, "err.bad_ticket"));
+    let moved = answer(relink(&app, json!({ "ticket": second }))).await;
+    assert_eq!(moved.0, 204);
+    assert!(!joined(&app, &ann.cookie).await);
+}
+
+#[tokio::test]
+async fn ticket_ends_with_the_session() {
+    let app = app().await;
+    let mut gm = gm_page(&app).await;
+    let mut players = lobby(&app, 6).await;
+    let nobody = json!({"type": "move_player", "player_id": "nobody"});
+    assert_eq!(gm.refused(nobody).await, "err.unknown_player");
+
+    let mut left = players.pop().unwrap();
+    let (_, ticket) = move_ticket(&app, &mut gm, &left.id).await;
+    left.page.act(json!({"type": "leave"})).await;
+    assert_eq!(left.page.end().await, Some(4401));
+    let refused = answer(relink(&app, json!({ "ticket": ticket }))).await;
+    assert_eq!(refused, refusal(403, "err.bad_ticket"));
+
+    // In a game the kicked player stays in the list.
+    app.ctx.game.apply(&app.ctx, Cmd::Start).unwrap();
+    let mut kicked = players.pop().unwrap();
+    let (_, ticket) = move_ticket(&app, &mut gm, &kicked.id).await;
+    let kick = json!({"type": "kick_player", "player_id": kicked.id});
+    gm.act(kick).await;
+    assert_eq!(kicked.page.end().await, Some(4401));
+    let refused = answer(relink(&app, json!({ "ticket": ticket }))).await;
+    assert_eq!(refused, refusal(403, "err.bad_ticket"));
+    let again = json!({"type": "move_player", "player_id": kicked.id});
+    assert_eq!(gm.refused(again).await, "err.bad_target");
 }
 
 /// Every guest on the home network has the same public address.
@@ -468,6 +640,8 @@ async fn round_over_sockets() {
     let mut players = lobby(&app, 5).await;
     let taken = players[0].page.scan(&app.badge_token(2)).await;
     assert_eq!(taken["outcome"], "badge_taken");
+    assert_eq!(taken["number"], 2);
+    assert_eq!(taken["player"]["id"], players[1].id.as_str());
     start(&mut gm, quick()).await;
     let (mut saboteur, mut crew) = by_role(&gm, players);
     for page in crew.iter_mut().map(|p| &mut p.page).chain([&mut wall]) {
@@ -506,7 +680,7 @@ async fn round_over_sockets() {
     wall.until("a meeting", |v| v["body"]["game"]["phase"] == "meeting")
         .await;
 
-    gm.act(json!({"type": "meeting_advance"})).await;
+    advance(&mut gm, "gather").await;
     let voting = |v: &Value| v["phase"]["stage"] == "voting";
     let target = all[0].id.clone();
     for (index, player) in all.iter_mut().enumerate() {
@@ -522,8 +696,8 @@ async fn round_over_sockets() {
             player.page.until("a vote", voted).await;
         }
     }
-    for _ in 0..2 {
-        gm.act(json!({"type": "meeting_advance"})).await;
+    for stage in ["results", "vote_out"] {
+        advance(&mut gm, stage).await;
     }
     for (index, player) in all.iter_mut().enumerate() {
         let ended = |v: &Value| v["phase"]["phase"] == "ended";
@@ -544,7 +718,12 @@ async fn round_over_sockets() {
             *phase == "ended" || m["v"]["body"]["game"]["phase"] == "ended"
         };
         let before: Vec<_> = page.seen.iter().take_while(|m| !is_end(m)).collect();
-        assert!(before.len() > 10);
+        // How many views that are depends on how fast the server was, but the meeting is in it.
+        let in_meeting = |m: &&Value| {
+            let phase = &m["v"]["phase"]["phase"];
+            *phase == "meeting" || m["v"]["body"]["game"]["phase"] == "meeting"
+        };
+        assert!(before.iter().any(in_meeting));
         let told = before.into_iter().find(|message| tells_a_secret(message));
         assert_eq!(told, None);
         for message in &page.seen {
@@ -574,8 +753,9 @@ async fn timer_lands_kill_without_clients() {
     let mut gm = gm_page(&app).await;
     let players = lobby(&app, 5).await;
     let mut settings = quick();
-    settings["kill_delay_min_s"] = json!(1);
-    settings["kill_delay_max_s"] = json!(1);
+    // Long enough to be seen, as in `stations`.
+    settings["kill_delay_min_s"] = json!(5);
+    settings["kill_delay_max_s"] = json!(5);
     start(&mut gm, settings).await;
     let (mut saboteur, mut crew) = by_role(&gm, players);
     let victim = &mut crew[0];
@@ -630,7 +810,7 @@ async fn restart_restores_game() {
     gm.act(json!({"type": "gm_call_meeting"})).await;
     let stage = |v: &Value| v["game"]["meeting"]["stage"].clone();
     gm.until("a meeting", |v| stage(v) == "gather").await;
-    gm.act(json!({"type": "meeting_advance"})).await;
+    advance(&mut gm, "gather").await;
     gm.until("the discussion", |v| stage(v) == "discussion")
         .await;
     let before = app.game();
@@ -671,7 +851,9 @@ async fn stations() {
     assert_eq!(comms.refused(fixed.clone()).await, "err.no_sabotage");
     assert_eq!(button.refused(call.clone()).await, "err.not_playing");
     let mut settings = quick();
-    settings["emergency_cooldown_s"] = json!(1);
+    // Longer than any save may hold up the server: a page never sees a state that ends before its
+    // view is sent.
+    settings["emergency_cooldown_s"] = json!(5);
     start(&mut gm, settings).await;
 
     // The end of the cooldown changes the view, and nobody sends anything.
@@ -737,8 +919,8 @@ async fn monitor_follows_game() {
     }
     // Back in the round the station still uses the cameras.
     gm.act(json!({"type": "clear_comms"})).await;
-    for _ in 0..4 {
-        gm.act(json!({"type": "meeting_advance"})).await;
+    for stage in ["gather", "voting", "results", "vote_out"] {
+        advance(&mut gm, stage).await;
     }
     for page in [&mut wall, &mut station] {
         page.until("watching again", normal).await;
@@ -797,9 +979,14 @@ async fn push_is_off_without_a_contact() {
         .restart_with(|config| config.vapid_subject.clear())
         .await;
     let url = format!("http://{}/api/push/key", app.public);
-    let key = answer(app.client.get(url).header(COOKIE, &ann.cookie)).await;
+    let key = answer(app.client.get(&url).header(COOKIE, &ann.cookie)).await;
     assert_eq!(key, refusal(404, "err.bad_request"));
     let sub = PushPhone::new("b").sub();
+    // Whether push is on is nobody else's business.
+    let subscribing = app.post_public("/api/push/subscribe", &sub);
+    for stranger in [app.client.get(&url), subscribing] {
+        assert_eq!(answer(stranger).await, refusal(401, "err.forbidden"));
+    }
     let refused = answer(subscribe(&app, &ann, &sub)).await;
     assert_eq!(refused, refusal(404, "err.bad_request"));
     app.ctx.push.send(&ann.id, PushKind::Killed, Lang::En);
@@ -857,13 +1044,40 @@ async fn subscribe_bad_endpoint() {
     push_phone(&app, &bob, "b").await;
 }
 
-/// A round of five with push messages for all: a kill, a report and the meeting. Returns the
-/// phones with the victim's first, and how long the answers to the two scans took.
-async fn round_with_push(app: &TestApp) -> (Vec<PushPhone>, [Duration; 2]) {
-    let mut gm = gm_page(app).await;
-    let players = lobby(app, 5).await;
-    start(&mut gm, quick()).await;
-    let (mut saboteur, mut crew) = by_role(&gm, players);
+/// A round of five whose reveal and cooldowns are over, because the server was off meanwhile.
+async fn round_without_waiting() -> (TestApp, Player, Vec<Player>) {
+    let app = app().await;
+    let mut gm = gm_page(&app).await;
+    let players = lobby(&app, 5).await;
+    let cookies: Vec<String> = players.into_iter().map(|player| player.cookie).collect();
+    let mut settings = quick();
+    settings["type"] = json!("set_game_settings");
+    gm.act(settings).await;
+    gm.act(json!({"type": "start_game"})).await;
+    gm.until("the reveal", |v| v["game"]["phase"] == "reveal")
+        .await;
+    drop(gm);
+    let app = app.restart_with(|config| {
+        let storage = Storage::open(&config.data_dir.join(DATABASE)).unwrap();
+        let mut game: Value = storage.get_json("game").unwrap();
+        // The end of the reveal, long ago; the cooldowns count from it.
+        game["ends_at"] = json!(1);
+        storage.set_json("game", &game);
+    });
+    let app = app.await;
+    let gm = gm_page(&app).await;
+    let players = join_all(cookies.into_iter().map(|cookie| app.player_again(cookie))).await;
+    let (saboteur, crew) = by_role(&gm, players);
+    (app, saboteur, crew)
+}
+
+/// Push messages for all, a kill, a report and the meeting. Returns the phones with the victim's
+/// first, and how long the answers to the two scans took.
+async fn round_with_push(
+    app: &TestApp,
+    mut saboteur: Player,
+    mut crew: Vec<Player>,
+) -> (Vec<PushPhone>, [Duration; 2]) {
     let mut phones = Vec::new();
     for player in crew.iter().chain([&saboteur]) {
         phones.push(push_phone(app, player, &player.id).await);
@@ -880,8 +1094,8 @@ async fn round_with_push(app: &TestApp) -> (Vec<PushPhone>, [Duration; 2]) {
 
 #[tokio::test]
 async fn payload_shape() {
-    let app = app().await;
-    let (phones, _) = round_with_push(&app).await;
+    let (app, saboteur, crew) = round_without_waiting().await;
+    let (phones, _) = round_with_push(&app, saboteur, crew).await;
     let got = app.push.take(6).await;
     let to = |phone: &PushPhone| {
         let mut messages: Vec<Value> = Vec::new();
@@ -919,19 +1133,32 @@ async fn payload_shape() {
 
 #[tokio::test]
 async fn hanging_sender_does_not_delay_the_game() {
-    let app = app().await;
+    let (app, saboteur, crew) = round_without_waiting().await;
     *app.push.answer.lock().unwrap() = None;
-    let (_, took) = round_with_push(&app).await;
+    // The other language than in `payload_shape`.
+    app.ctx.storage.update_settings(&SetSettings {
+        lang: Some(Lang::Hu),
+        volume: None,
+        cams_enabled: None,
+        torch_blink: None,
+    });
+    let (phones, took) = round_with_push(&app, saboteur, crew).await;
+    // A game that waited for the sender would need the 10 s after which a message is given up. The
+    // answer does come after a save, which takes its time on a busy disk.
     for took in took {
-        assert!(took < ms(200), "{took:?}");
+        assert!(took < Duration::from_secs(2), "{took:?}");
     }
-    app.push.take(6).await;
-    // Eight may be on their way at once; the others are dropped.
+    for message in app.push.take(6).await {
+        let mut phones = phones.iter();
+        let phone = phones.find(|phone| *message.uri() == *phone.endpoint);
+        assert_eq!(phone.unwrap().open(&message)["lang"], "hu");
+    }
+    // 32 may be on their way at once; the others are dropped.
     let id = &app.game().players[0].player.id;
-    for _ in 0..5 {
+    for _ in 0..30 {
         app.ctx.push.send(id, PushKind::Killed, Lang::En);
     }
-    app.push.take(2).await;
+    app.push.take(26).await;
 }
 
 #[tokio::test]
@@ -956,12 +1183,34 @@ async fn gone_deletes_subscription() {
     }
 }
 
+/// One that was saved when more was allowed, or by hand.
+#[tokio::test]
+async fn saved_endpoint_is_checked_again() {
+    let app = app().await;
+    let ann = app.player("Ann", "red").await;
+    let mut phone = push_phone(&app, &ann, "a").await;
+    let token = ann.cookie.strip_prefix("aui_player=").unwrap();
+    let mut save = |endpoint: &str| {
+        phone.endpoint = endpoint.into();
+        let sub: PushSub = serde_json::from_value(phone.sub()).unwrap();
+        let storage = &app.ctx.storage;
+        assert!(storage.save_push_sub(&ann.id, &hash_token(token), &sub));
+        app.ctx.push.send(&ann.id, PushKind::Killed, Lang::En);
+    };
+    save("https://evil.example/x");
+    save("http://fcm.googleapis.com/x");
+    // Only the one that is allowed gets through.
+    save("https://fcm.googleapis.com/x");
+    let got = app.push.take(1).await;
+    assert_eq!(got[0].uri(), "https://fcm.googleapis.com/x");
+}
+
 /// The old phone must not get what is meant for the new one, nor anybody who has left.
 #[tokio::test]
 async fn push_ends_with_the_session() {
     let app = app().await;
     let ann = app.player("Ann", "red").await;
-    let mut bob = app.player("Bob", "blue").await;
+    let bob = app.player("Bob", "blue").await;
     push_phone(&app, &ann, "a").await;
     push_phone(&app, &bob, "b").await;
     let short_code = &ann.page.view["me"]["short_code"];
@@ -974,6 +1223,23 @@ async fn push_ends_with_the_session() {
     // The old cookie cannot turn it on again.
     let again = answer(subscribe(&app, &ann, &PushPhone::new("a").sub())).await;
     assert_eq!(again, refusal(401, "err.forbidden"));
+
+    // Neither does whoever had this phone before get anything on it.
+    assert!(is_subscribed(&app, &bob.id));
+    let cy = app.player("Cy", "green").await;
+    push_phone(&app, &cy, "c").await;
+    let short_code = &bob.page.view["me"]["short_code"];
+    let relink = app.post_public("/api/player/relink", &json!({ "short_code": short_code }));
+    let response = relink.header(COOKIE, &cy.cookie).send().await.unwrap();
+    assert_eq!(response.status(), 204);
+    assert!(!is_subscribed(&app, &cy.id));
+    assert!(app.game().players.iter().all(|player| !player.push));
+    // A refused one changes nothing.
+    let mut bob = app.player_again(common::player_cookie(&response)).await;
+    push_phone(&app, &bob, "b").await;
+    let relink = app.post_public("/api/player/relink", &json!({"ticket": "a".repeat(43)}));
+    let refused = answer(relink.header(COOKIE, &bob.cookie)).await;
+    assert_eq!(refused, refusal(403, "err.bad_ticket"));
 
     assert!(is_subscribed(&app, &bob.id));
     bob.page.act(json!({"type": "leave"})).await;
@@ -1008,7 +1274,7 @@ async fn everybody_has_their_own_actions() {
         json!({"type": "new_lobby"}),
         json!({"type": "rotate_join_code"}),
         json!({"type": "gm_call_meeting"}),
-        json!({"type": "meeting_advance"}),
+        json!({"type": "meeting_advance", "stage": "voting"}),
         json!({"type": "gm_sabotage_comms"}),
         json!({"type": "clear_comms"}),
         json!({"type": "undo_kill", "player_id": id}),
@@ -1016,6 +1282,7 @@ async fn everybody_has_their_own_actions() {
         json!({"type": "link_badge", "player_id": id, "badge": 1}),
         json!({"type": "set_game_settings", "gather_s": 1}),
         json!({"type": "logout_sessions"}),
+        json!({"type": "move_player", "player_id": id}),
     ];
     let before = app.game();
     let page = &mut ann.page;

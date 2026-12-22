@@ -85,8 +85,10 @@ impl PhoneRelay {
             .pool_max_idle_per_host(0)
             .connect_timeout(config.timings.cam_connect_timeout)
             .read_timeout(config.timings.cam_read_timeout)
+            // The phones speak plain HTTP: no need for the certificates of the system.
+            .tls_certs_only([])
             .build()
-            .expect("a client without TLS always builds");
+            .expect("a client without certificates always builds");
         let connection = Connection {
             phone_id,
             config,

@@ -1,0 +1,9 @@
+{
+  "vote_out_saboteur": "{name} was a Saboteur.",
+  "vote_out_crew": "{name} was Crew.",
+  "vote_out_hidden": "{name} was voted out.",
+  "vote_out_skipped": "Nobody was voted out. (Skipped)",
+  "vote_out_tie": "Nobody was voted out. (Tie)",
+  "saboteurs_left_one": "{count} Saboteur is still on board.",
+  "saboteurs_left_other": "{count} Saboteurs are still on board."
+}

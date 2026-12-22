@@ -22,8 +22,8 @@
   "torch_unknown": "The flashlight state is unknown. Test or fix it on the camera card.",
   "bad_join_code": "That join code isn't right. Check the code on the TV.",
   "name_taken": "Someone already has that name. Pick another one.",
-  "name_invalid": "Use 1 to 10 characters: letters, digits, spaces and - _ . ' with at least one letter or digit.",
-  "color_taken": "Someone already has that color. Pick another one.",
+  "name_invalid": "Use 1 to 10 characters: letters, digits, emoji, spaces and - _ . ' with at least one letter, digit or emoji.",
+  "color_taken": "Someone already has that colour. Pick another one.",
   "lobby_full": "The lobby is full.",
   "game_running": "A game is running. Wait for the next lobby.",
   "not_in_lobby": "That only works in the lobby.",
@@ -43,7 +43,9 @@
   "comms_down": "Comms are down. Fix them first.",
   "not_voting": "Voting isn't open.",
   "already_voted": "You have already voted.",
+  "stage_over": "That stage is over already. Look which one runs now.",
   "bad_target": "That player can't be chosen.",
   "bad_short_code": "No player has that code.",
+  "bad_ticket": "This link has been used or is too old. Ask the game master for a new one.",
   "bad_push_endpoint": "This browser's notifications aren't supported."
 }

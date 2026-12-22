@@ -1,0 +1,418 @@
+{
+  "join_code": "VYUR",
+  "badges": [
+    {
+      "number": 1,
+      "token": "gngfyiq6zm7wdqem"
+    },
+    {
+      "number": 2,
+      "token": "rgnbz5znegleg4pm"
+    },
+    {
+      "number": 3,
+      "token": "j4kbptkih6ts6ubd"
+    },
+    {
+      "number": 4,
+      "token": "liqgftol5pbha6zi"
+    },
+    {
+      "number": 5,
+      "token": "jbmujgcogf2z3igw"
+    },
+    {
+      "number": 6,
+      "token": "zgt27dm334pthb6w"
+    },
+    {
+      "number": 7,
+      "token": "pagwci7u263aeuz7"
+    },
+    {
+      "number": 8,
+      "token": "qvfb5fhr2zkkubzk"
+    },
+    {
+      "number": 9,
+      "token": "cookeuef7z2yu62j"
+    },
+    {
+      "number": 10,
+      "token": "6ijnrcwgivrtj2ki"
+    },
+    {
+      "number": 11,
+      "token": "yp6xpvoszz57fdsp"
+    },
+    {
+      "number": 12,
+      "token": "622wgdzbeo4zfeth"
+    },
+    {
+      "number": 13,
+      "token": "x4y5t7kvwmmfmwtf"
+    },
+    {
+      "number": 14,
+      "token": "3zs3f5onbvegbaho"
+    },
+    {
+      "number": 15,
+      "token": "bsu7627jyasiv74j"
+    }
+  ],
+  "players": [
+    {
+      "id": "0",
+      "short_code": "CODE0",
+      "name": "P0",
+      "color": "red",
+      "badge": 1,
+      "push": false,
+      "role": "saboteur",
+      "death": {
+        "cause": "voted_out",
+        "seen": true
+      },
+      "body": false,
+      "pending_kill": null,
+      "kill_ready_at": null,
+      "meetings_left": 1
+    },
+    {
+      "id": "1",
+      "short_code": "CODE1",
+      "name": "P1",
+      "color": "orange",
+      "badge": 2,
+      "push": false,
+      "role": "saboteur",
+      "death": null,
+      "body": false,
+      "pending_kill": null,
+      "kill_ready_at": 1488000,
+      "meetings_left": 1
+    },
+    {
+      "id": "2",
+      "short_code": "CODE2",
+      "name": "P2",
+      "color": "yellow",
+      "badge": 3,
+      "push": false,
+      "role": "crew",
+      "death": {
+        "cause": "killed",
+        "seen": false
+      },
+      "body": true,
+      "pending_kill": null,
+      "kill_ready_at": null,
+      "meetings_left": 1
+    },
+    {
+      "id": "3",
+      "short_code": "CODE3",
+      "name": "P3",
+      "color": "lime",
+      "badge": 4,
+      "push": false,
+      "role": "crew",
+      "death": {
+        "cause": "killed",
+        "seen": false
+      },
+      "body": true,
+      "pending_kill": null,
+      "kill_ready_at": null,
+      "meetings_left": 0
+    },
+    {
+      "id": "4",
+      "short_code": "CODE4",
+      "name": "P4",
+      "color": "green",
+      "badge": 5,
+      "push": false,
+      "role": "crew",
+      "death": {
+        "cause": "killed",
+        "seen": false
+      },
+      "body": true,
+      "pending_kill": null,
+      "kill_ready_at": null,
+      "meetings_left": 1
+    },
+    {
+      "id": "5",
+      "short_code": "CODE5",
+      "name": "P5",
+      "color": "teal",
+      "badge": 6,
+      "push": false,
+      "role": "crew",
+      "death": null,
+      "body": false,
+      "pending_kill": null,
+      "kill_ready_at": null,
+      "meetings_left": 1
+    },
+    {
+      "id": "6",
+      "short_code": "CODE6",
+      "name": "P6",
+      "color": "sky",
+      "badge": 7,
+      "push": false,
+      "role": "crew",
+      "death": {
+        "cause": "kicked",
+        "seen": true
+      },
+      "body": false,
+      "pending_kill": null,
+      "kill_ready_at": null,
+      "meetings_left": 1
+    },
+    {
+      "id": "7",
+      "short_code": "CODE7",
+      "name": "P7",
+      "color": "blue",
+      "badge": 8,
+      "push": false,
+      "role": "crew",
+      "death": {
+        "cause": "killed",
+        "seen": false
+      },
+      "body": false,
+      "pending_kill": null,
+      "kill_ready_at": null,
+      "meetings_left": 1
+    }
+  ],
+  "settings": {
+    "saboteurs": 0,
+    "kill_cooldown_s": 60,
+    "kill_delay_min_s": 10,
+    "kill_delay_max_s": 20,
+    "emergency_meetings": 1,
+    "emergency_cooldown_s": 30,
+    "gather_s": 45,
+    "discussion_s": 90,
+    "voting_s": 60,
+    "reveal_role": true,
+    "anonymous_votes": false,
+    "sabotage_cooldown_s": 60,
+    "tasks_per_player": 4
+  },
+  "phase": "ended",
+  "ends_at": null,
+  "emergency_ready_at": 0,
+  "sabotage_ready_at": 0,
+  "comms_sabotaged": false,
+  "comms_seed": 0,
+  "meeting": null,
+  "outcome": {
+    "winner": "saboteurs",
+    "reason": "kills"
+  },
+  "log": [
+    {
+      "at": 1000000,
+      "code": "game.log.joined",
+      "params": {
+        "name": "P0"
+      }
+    },
+    {
+      "at": 1000000,
+      "code": "game.log.joined",
+      "params": {
+        "name": "P1"
+      }
+    },
+    {
+      "at": 1000000,
+      "code": "game.log.joined",
+      "params": {
+        "name": "P2"
+      }
+    },
+    {
+      "at": 1000000,
+      "code": "game.log.joined",
+      "params": {
+        "name": "P3"
+      }
+    },
+    {
+      "at": 1000000,
+      "code": "game.log.joined",
+      "params": {
+        "name": "P4"
+      }
+    },
+    {
+      "at": 1000000,
+      "code": "game.log.joined",
+      "params": {
+        "name": "P5"
+      }
+    },
+    {
+      "at": 1000000,
+      "code": "game.log.joined",
+      "params": {
+        "name": "P6"
+      }
+    },
+    {
+      "at": 1000000,
+      "code": "game.log.joined",
+      "params": {
+        "name": "P7"
+      }
+    },
+    {
+      "at": 1000000,
+      "code": "game.log.started",
+      "params": {
+        "players": "8",
+        "saboteurs": "2"
+      }
+    },
+    {
+      "at": 1068000,
+      "code": "game.log.kill",
+      "params": {
+        "killer": "P0",
+        "victim": "P7"
+      }
+    },
+    {
+      "at": 1068000,
+      "code": "game.log.death",
+      "params": {
+        "name": "P7"
+      }
+    },
+    {
+      "at": 1068000,
+      "code": "game.log.meeting",
+      "params": {
+        "name": "P3",
+        "reason": "button"
+      }
+    },
+    {
+      "at": 1070000,
+      "code": "game.log.vote",
+      "params": {
+        "name": "P0",
+        "target": "P6"
+      }
+    },
+    {
+      "at": 1070000,
+      "code": "game.log.vote",
+      "params": {
+        "name": "P1",
+        "target": "P2"
+      }
+    },
+    {
+      "at": 1070000,
+      "code": "game.log.vote",
+      "params": {
+        "name": "P2",
+        "target": "P0"
+      }
+    },
+    {
+      "at": 1070000,
+      "code": "game.log.vote",
+      "params": {
+        "name": "P3",
+        "target": "P0"
+      }
+    },
+    {
+      "at": 1070000,
+      "code": "game.log.vote",
+      "params": {
+        "name": "P4",
+        "target": ""
+      }
+    },
+    {
+      "at": 1070000,
+      "code": "game.log.kicked",
+      "params": {
+        "name": "P6"
+      }
+    },
+    {
+      "at": 1077000,
+      "code": "game.log.voted_out",
+      "params": {
+        "name": "P0"
+      }
+    },
+    {
+      "at": 1248000,
+      "code": "game.log.kill",
+      "params": {
+        "killer": "P1",
+        "victim": "P2"
+      }
+    },
+    {
+      "at": 1267743,
+      "code": "game.log.death",
+      "params": {
+        "name": "P2"
+      }
+    },
+    {
+      "at": 1338000,
+      "code": "game.log.kill",
+      "params": {
+        "killer": "P1",
+        "victim": "P3"
+      }
+    },
+    {
+      "at": 1357743,
+      "code": "game.log.death",
+      "params": {
+        "name": "P3"
+      }
+    },
+    {
+      "at": 1428000,
+      "code": "game.log.kill",
+      "params": {
+        "killer": "P1",
+        "victim": "P4"
+      }
+    },
+    {
+      "at": 1447743,
+      "code": "game.log.death",
+      "params": {
+        "name": "P4"
+      }
+    },
+    {
+      "at": 1447743,
+      "code": "game.log.ended",
+      "params": {
+        "winner": "saboteurs"
+      }
+    }
+  ]
+}

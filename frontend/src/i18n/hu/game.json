@@ -1,0 +1,9 @@
+{
+  "vote_out_saboteur": "{name} szabotőr volt.",
+  "vote_out_crew": "{name} a legénység tagja volt.",
+  "vote_out_hidden": "{name} játékost kiszavazták.",
+  "vote_out_skipped": "Senkit sem szavaztak ki. (Kihagyva)",
+  "vote_out_tie": "Senkit sem szavaztak ki. (Döntetlen)",
+  "saboteurs_left_one": "Még {count} szabotőr van a fedélzeten.",
+  "saboteurs_left_other": "Még {count} szabotőr van a fedélzeten."
+}

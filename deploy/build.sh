@@ -22,6 +22,24 @@ if ! printf '%s\n' "$cidr" | grep -Eq '^[0-9]+(\.[0-9]+){3}/[0-9]+$'; then
 fi
 
 docker compose build
+
+# A copy of the data before the new server starts: a newer server may change the database so that the
+# one before it refuses it. Only root reads the copies (PIN hash, sessions, push key). The last five stay.
+old=$(docker compose ps -aq app)
+if [ -n "$old" ]; then
+  docker compose stop app
+  mkdir -p backups
+  chmod 700 backups
+  copy="backups/data-$(date -u +%Y%m%dT%H%M%SZ).tar"
+  (umask 077; docker cp "$old:/app/data" - > "$copy") || {
+    rm -f "$copy"
+    docker compose start app
+    echo 'The copy of the data failed; the server from before runs again.' >&2
+    exit 1
+  }
+  ls -1t backups/data-*.tar | tail -n +6 | xargs -r rm --
+fi
+
 docker compose up -d --wait --wait-timeout 120 || { docker compose logs --tail 50 app; exit 1; }
 
 # The LAN port only: the public listener is for the tunnel on this machine. ufw skips a known rule.

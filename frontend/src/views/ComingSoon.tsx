@@ -5,7 +5,7 @@ import { Plate } from '../components/Plate';
 import { useT } from '../i18n';
 import './pairing.css';
 
-export type Soon = 'player' | 'badge' | 'task' | 'comms' | 'emergency' | 'missing';
+export type Soon = 'player' | 'badge' | 'task' | 'missing';
 
 /** A full-screen message on the backdrop (reserved pages, "opened elsewhere", loading). */
 export function Splash({ title, text, children }: { title: string; text?: string; children?: ReactNode }) {

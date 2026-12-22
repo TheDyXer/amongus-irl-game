@@ -83,6 +83,8 @@ def check_build_script(text):
         yield f'the firewall rules are {rules}, expected only {FIREWALL_RULE}'
     if '8741' in text:
         yield 'port 8741 must stay closed'
+    if not 0 <= text.find('docker cp ') < text.find('docker compose up '):
+        yield 'the data must be copied (docker cp) before the new server starts'
 
 
 def check_private(text):

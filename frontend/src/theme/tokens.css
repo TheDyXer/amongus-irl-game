@@ -24,11 +24,11 @@
   --c-orange: #f07d0d;
 
   /* Lilita One has no ő/ű (its latin-ext subset is only Š Ž Ł Ÿ ƒ): Luckiest Guy draws them. */
-  --f-splash: 'Luckiest Guy', 'Lilita One', sans-serif;
-  --f-title: 'Lilita One', 'Luckiest Guy', sans-serif;
-  --f-ui: 'Barlow Condensed', sans-serif;
-  --f-body: 'Barlow', sans-serif;
-  --f-mono: 'VT323', monospace;
+  --f-splash: 'Luckiest Guy', 'Lilita One', "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+  --f-title: 'Lilita One', 'Luckiest Guy', "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+  --f-ui: 'Barlow Condensed', "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+  --f-body: 'Barlow', "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+  --f-mono: 'VT323', "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", monospace;
 
   --w-outline: 3px;
   --r-card: 16px;

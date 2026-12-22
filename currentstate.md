@@ -1,38 +1,34 @@
-# Current state — Phase 1 built and running on the home network (updated 2026-12-22)
+# Current state — Phases 1 and 2 built and running on the home network (updated 2026-12-22)
 
 The project was paused on 2026-09-26 in the middle of Phase 1. On 2026-12-21 it was replanned in
 full: the server moves from Python to **Rust**, player phones get **https through a tunnel**, and
-all three phases now have a binding spec and a task-by-task build plan. On 2026-12-22 the game got
-**its own look and title, "Sus House"** (robot crew, Crew against Saboteur). Phase 1 is built
-(Tasks 1 to 13 of its plan, each reviewed), and it runs on the home server for the home network.
+all three phases have a binding spec and a task-by-task build plan. On 2026-12-22 the game got
+**its own look and title, "Sus House"** (robot crew, Crew against Saboteur). Phase 1 (cameras,
+pairing, console, deploy) and Phase 2 (the game itself) are built, each task reviewed, each phase
+reviewed as a whole, and both run on the home server for the home network.
 
 **What waits for the owner:**
-- the tunnel for the players' public address (Task 14, Steps 4 and 5): it needs the owner's
-  sign-in at the tunnel provider;
-- the GitHub overwrite (see "Git branches");
-- the test with real camera phones and the TV, following [docs/SETUP.md](docs/SETUP.md).
+- set the game master's PIN in the console (the one-time setup code is kept outside the repo; it
+  changes at every start of the server until a PIN is set);
+- the tunnel for the players' public address: it needs the owner's sign-in at the tunnel provider.
+  Until then no phone can join from the https address, so no camera scan and no alert on a phone;
+- the test with real phones, the TV and paper: [docs/TESTING-PHASE2.md](docs/TESTING-PHASE2.md)
+  (and [docs/SETUP.md](docs/SETUP.md) for the camera phones);
+- a yes before Phase 3 (the tasks), and the questions at the end of this file.
 
-**Next for the build:** Phase 2 (game core), task by task with a review each: plan
-`docs/superpowers/plans/2026-12-21-phase2-game-core.md` (read its "Rulings before the build"
-first). Phase 1's whole-phase review and its fix round are done and deployed. Ask the owner
-again before Phase 3.
+**Next for the build:** nothing until the owner is back. Then Phase 3, if they say yes: plan
+`docs/superpowers/plans/2026-12-21-phase3-tasks.md`.
 
-**Phase 2 so far (2026-12-22):** Tasks 1 to 5 of 14 are built and reviewed: the wire types, and the
-whole pure game engine in `server/src/game/` (lobby, badges, role dealing, badge scans, delayed
-kills, the win check, meetings and voting, comms sabotage, the views for players, screens and the
-game master, and randomized rule checks). Task 6 (player sessions, the game service, sockets and
-the timer) is being built: it is the first task that calls the engine. Nothing of Phase 2 is
-deployed. Rules decided during the build and written into `docs/CONTRACT-PHASE2.md`:
-
-- player names are 1 to 10 letters, digits, spaces or `- _ . '` (no emoji);
-- the vote-out shows the role when `reveal_role` is on;
-- a kicked player is not in the next lobby, and a finished game cannot be ended again;
-- a kick removes votes only while voting is open, and only a killed player waits on the death screen;
-- the game master's sabotage skips the cooldown, comms can be fixed during a meeting, and the end
-  of a game ends the sabotage;
-- the emergency station lists everyone whose death is not public yet.
-
-Accepted limits are in `docs/superpowers/plans/followups.md` (search for "Phase 2").
+**Phase 2 as built (2026-12-22):** players join from the TV's code with a name (emoji allowed) and
+one of 15 colours, link a printed badge by scanning it, get a role (Crew or Saboteur), and play:
+a Saboteur's scan of a badge kills after a hidden delay, a scan of a dead player's badge reports the
+body, the emergency station calls a button meeting, everybody votes on their phone, the comms
+sabotage is fixed at its station, and the round ends by votes, by kills or by the game master. The
+game master's console shows everything live and can call a meeting, skip a stage, kick, undo a
+kill (also after a round that kills ended), move a player to another phone with a one-time code,
+and print badges and house rules. Android phones can get an alert when they are killed or a
+meeting starts. Rules decided during the build are in `docs/CONTRACT-PHASE2.md`; what was left as
+it is, and why, is in `docs/superpowers/plans/followups.md`.
 
 ## Read in this order
 
@@ -56,10 +52,14 @@ server, theme, specs and mock-ups"), and `dev` has moved on from there.
 | `main` | The clean first commit. It moves only after the owner's real-device test of a phase. |
 | `dev` | The clean first commit plus everything built after it, one commit per task. |
 
-- **GitHub is not overwritten yet.** The owner chose "same repo, overwrite `main` and `dev`", but
-  the force-push was refused by the session's permission check and waits for the owner. Until it
-  is done, nothing can be pushed: local `dev` no longer shares history with the remote `dev`.
-- The full old history is kept outside the repository in a backup bundle, and locally under
+- **GitHub was overwritten on 2026-12-22** (the owner said yes): `main` and `dev` of the public
+  repository hold one snapshot commit. The local branch `public` mirrors what is on GitHub.
+  NEVER push a local branch directly: local `dev` has the detailed private history. To publish,
+  make a snapshot: `new=$(git commit-tree "HEAD^{tree}" -p public -m "...")`, then
+  `git update-ref refs/heads/public $new` and `git push origin public:refs/heads/dev` (to `main`
+  only after the owner's real-device test of that phase). Push through the GitHub CLI's sign-in
+  (`git -c credential.helper= -c credential.helper='!gh auth git-credential' push ...`); the
+  default helper waits for a window. The old histories are in two private bundle files and in
   `refs/backup/*` (never pushed). Commit ids in older notes refer to that history.
 - Before any push: scan every tracked file for private strings and for the old look (the lists
   are in the build ledger).
@@ -70,7 +70,9 @@ server, theme, specs and mock-ups"), and `dev` has moved on from there.
   TypeScript types, configuration and SQLite storage, PIN login and screen pairing, the camera
   relay, the camera manager with torch and discovery, the HTTP endpoints on two listeners, the
   `/ws` hub with views and actions, the `/ws/cams` frame sender with the GM debug stream, and an
-  end-to-end test over all of it. 298 Rust tests pass; `cargo fmt` and `cargo clippy` are clean.
+  end-to-end test over all of it. Phase 2 added the game engine in `server/src/game/` (pure rules:
+  no clock and no I/O inside), player sessions, the game service with its timer, and web push.
+  560 Rust tests pass; `cargo fmt` and `cargo clippy` are clean.
 - **Rule for every builder prompt** (after a test process grew to 42 GB on 2026-12-22): a test
   run started from a script has a 120 s limit and is killed with its process tree; no unlimited
   loops over test runs; a test client that reads a stream "to the end" has a byte or time limit.
@@ -79,19 +81,27 @@ server, theme, specs and mock-ups"), and `dev` has moved on from there.
   and a private access file).
 - **Front end** (React 19, TypeScript 5.9, Vite 8), in the Sus House look: the theme and
   components with the robot, the camera monitor (Security station, Spectator wall, kiosk start),
-  the pairing page, and the GM console with login and first-run setup. 92 tests pass; the type
-  check and the build are clean. It was run against the real server and compared with the sheets
-  (Task 13): accessibility audit 100 on `/` and `/gm`, no slow frames on the four-camera wall.
+  the pairing page, and the GM console with login and first-run setup. Phase 2 added the players'
+  phone app (`frontend/src/play/`), the TV overlays, the emergency and comms stations, the live
+  console and the print sheets. 244 tests pass; the type check and the build are clean. It was
+  looked at twice in a real browser at phone, TV and console sizes, in English and Hungarian
+  (accessibility audit 100 on the join page, the phone's game pages and the live console).
+- **End-to-end round** (`e2e/`, Playwright, its own package file): a game master, a TV and five
+  phones play whole rounds against the built server; it also covers undo after the end, moving to
+  another phone, and the in-page scanner with a fake camera. How to run it is in the header of
+  `e2e/round.spec.ts`. It runs on Chromium only; Safari's engine cannot join over plain http.
 - **Mock-ups:** 22 sheets in `design/mockups/`, all in the Sus House look and approved: the
   eleven September screens redrawn, ten new sheets for Phases 2 and 3, and the shared robot
   drawing `Crew.dc.html`. Every screen of the three phases has its sheet.
 - **Deploy:** `Dockerfile`, `compose.yaml`, `deploy/build.sh` and `scripts/deploy.py` (how to use
-  them: [docs/SETUP.md](docs/SETUP.md), section 1). Deployed on 2026-12-22 for the home network:
-  the LAN listener answers, and the public listener answers on the server only, with health,
-  `robots.txt` and the "coming soon" player pages; GM, pairing, camera and socket paths give 404
-  there. The one-time GM setup code is kept outside the repo for the owner; no PIN is set yet.
-- **Not checked by anyone yet:** real DroidCam phones (discovery, torch), a real TV, Safari, the
-  sounds by ear, and the browser's "save password" prompt on the PIN fields.
+  them: [docs/SETUP.md](docs/SETUP.md), section 1). Every update saves a copy of the game's data on
+  the server before the new version starts. Deployed on 2026-12-22 for the home network: the LAN
+  listener answers, and the public listener answers on the server only, with the player pages and
+  the player API; GM, pairing, camera and screen paths give 404 there. The one-time GM setup code
+  is kept outside the repo for the owner; no PIN is set yet.
+- **Not checked by anyone yet:** real DroidCam phones (discovery, torch), a real TV, any iPhone,
+  a real push alert, vibration, the sounds by ear, printed badges scanned from paper, and the
+  browser's "save password" prompt on the PIN fields.
 
 ## Things learned along the way (don't re-learn them)
 
@@ -121,5 +131,16 @@ server, theme, specs and mock-ups"), and `dev` has moved on from there.
 ## Open questions for the owner
 
 - Party date: not set yet.
-- The Hungarian strings are drafts; the owner should review them.
+- The Hungarian strings are drafts; the owner should review them. Three places to decide: "on
+  board" / "a fedélzeten" on the role reveal reads like a ship (change to "in the house"?); one
+  word for comms ("kommunikáció" on the console, "kapcsolat" on the phone); a shorter "HALOTT ·
+  NEM TALÁLTÁK MEG" in the console.
 - Which camera phones have DroidCam Pro (needed for the torch "watching" light)?
+- The Setup tab shows every player's rejoin code (as on the approved sheet). Hide them now that
+  the game master can move a player with a one-time code? Give a player a new code after a move?
+- Saves do not wait for the disk (a power cut can lose the last seconds; a crash loses nothing).
+  Keep it?
+- Built differently from the approved sheets: no "type the badge number" field on the phone, a
+  44 px bar above the phone's screens, a plain dotted backdrop instead of drifting stars, and
+  CALL MEETING in the console needs a second tap. OK?
+- If a party is held before Phase 3: six texts still mention tasks (listed in the follow-ups).

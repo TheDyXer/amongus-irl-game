@@ -22,7 +22,7 @@
   "torch_unknown": "A zseblámpa állapota ismeretlen. Teszteld vagy javítsd a kamera kártyáján.",
   "bad_join_code": "Hibás csatlakozási kód. Nézd meg a kódot a tévén.",
   "name_taken": "Ez a név már foglalt. Válassz másikat.",
-  "name_invalid": "1–10 karakter: betű, szám, szóköz és - _ . ' lehet benne, legalább egy betűvel vagy számmal.",
+  "name_invalid": "1–10 karakter: betű, szám, emoji, szóköz és - _ . ' lehet benne, legalább egy betűvel, számmal vagy emojival.",
   "color_taken": "Ez a szín már foglalt. Válassz másikat.",
   "lobby_full": "A váró megtelt.",
   "game_running": "Már megy egy játék. Várd meg a következő kört.",
@@ -43,7 +43,9 @@
   "comms_down": "A kommunikáció nem működik. Előbb javítsátok meg.",
   "not_voting": "Most nem lehet szavazni.",
   "already_voted": "Már szavaztál.",
+  "stage_over": "Az a szakasz már véget ért. Nézd meg, melyik megy most.",
   "bad_target": "Ez a játékos nem választható.",
   "bad_short_code": "Nincs játékos ezzel a kóddal.",
+  "bad_ticket": "Ezt a linket már felhasználták, vagy lejárt. Kérj újat a játékmestertől.",
   "bad_push_endpoint": "Ennek a böngészőnek az értesítései nem támogatottak."
 }

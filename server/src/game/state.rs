@@ -62,7 +62,10 @@ pub enum Cmd {
     },
     NewLobby,
     RotateJoinCode,
-    MeetingAdvance,
+    /// Only the stage that the GM saw: another one may run by now.
+    MeetingAdvance {
+        stage: MeetingStage,
+    },
     UndoKill {
         id: PlayerId,
     },
@@ -77,6 +80,14 @@ pub enum Cmd {
     SetPush {
         id: PlayerId,
         on: bool,
+    },
+    /// A ticket of the GM has moved the player to another phone.
+    Moved {
+        id: PlayerId,
+    },
+    /// The player's short code has moved them to another phone.
+    Relinked {
+        id: PlayerId,
     },
     /// Does everything that is due.
     Tick,
@@ -132,6 +143,10 @@ pub struct Meeting {
     /// In the order they came. Secret before `results`. Only votes by living players for living
     /// players or for skip: a kick takes the others out while voting runs.
     pub votes: Vec<GmVote>,
+    /// Whose vote a kick has taken away while `voting` ran, and who has not voted again. The others
+    /// must not see that before the meeting is over: it would tell for whom the vote was.
+    #[serde(default)]
+    pub revote: Vec<PlayerId>,
     /// Whom the votes picked. Fixed when `voting` ends, secret before `vote_out`.
     pub voted_out: Option<PlayerId>,
     /// Several players shared the first place. Fixed with `voted_out`.

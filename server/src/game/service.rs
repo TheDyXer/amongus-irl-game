@@ -197,9 +197,9 @@ mod tests {
     use crate::auth::{hash_token, new_token};
     use crate::config::Config;
     use crate::error::err;
-    use crate::game::play::tests::{T, at, kick, kill, playing};
+    use crate::game::play::tests::{T, advance, at, kick, kill, playing};
     use crate::players::COOKIE_PLAYER;
-    use crate::wire::{GamePhaseName, MeetingStage, PushSub};
+    use crate::wire::{GamePhaseName, MeetingStage, PushSub, WinReason};
 
     /// A server that finds `saved` in its data folder. The timer only runs at the start.
     async fn app(test: &str, saved: impl FnOnce(&Storage)) -> (Ctx, PathBuf) {
@@ -226,7 +226,7 @@ mod tests {
         let mut game = playing(1, 4);
         at(&mut game, T, Cmd::CallMeeting { caller: None });
         while game.meeting.as_ref().unwrap().stage != MeetingStage::Voting {
-            at(&mut game, T, Cmd::MeetingAdvance);
+            advance(&mut game, T);
         }
         game.ends_at = Some(now + 600_000);
         game
@@ -250,6 +250,20 @@ mod tests {
         assert_eq!(meeting.stage, MeetingStage::Results);
         assert_eq!(meeting.votes.len(), 1);
         assert_eq!(stored(&ctx), game);
+        end(ctx, &dir).await;
+    }
+
+    /// The GM presses just as the voting ends by itself: the press is not for the next stage.
+    #[tokio::test]
+    async fn late_advance_is_refused() {
+        let game = voting(Wall::new().ms());
+        let (ctx, dir) = app("late-advance", |s| s.set_json(GAME_KEY, &game)).await;
+        lock(&ctx.game.game).ends_at = Some(ctx.wall.ms() - 1);
+        let stage = MeetingStage::Voting;
+        let late = ctx.game.apply(&ctx, Cmd::MeetingAdvance { stage });
+        assert_eq!(late, Err(err("err.stage_over")));
+        let stage = ctx.game.read(|game| game.meeting.as_ref().unwrap().stage);
+        assert_eq!(stage, MeetingStage::Results);
         end(ctx, &dir).await;
     }
 
@@ -375,22 +389,27 @@ mod tests {
         end(ctx, &dir).await;
     }
 
-    /// A round that the first version saved. If this fails, the server cannot read the saved games
+    /// A game that the first version saved. If this fails, the server cannot read the saved games
     /// of an older build any more: at the upgrade every session ends and the badges get new tokens,
     /// so the printed ones stop working. A new field needs a serde default (and a line in the
-    /// file, or a second file); a renamed one an alias.
-    #[test]
-    fn first_snapshot_still_loads() {
-        let text = include_str!("../../tests/fixtures/game-snapshot-v1.json");
+    /// files, or another file); a renamed one an alias.
+    #[track_caller]
+    fn still_loads(text: &str) -> GameService {
         let saved: Value = serde_json::from_str(text).unwrap();
         let storage = Arc::new(Storage::open(Path::new(":memory:")).unwrap());
         storage.set_json(GAME_KEY, &saved);
         let service = GameService::load(storage.clone(), Wall::new());
         let kept: Option<Value> = storage.get_json(UNREADABLE_KEY);
         assert_eq!(kept, None);
+        let game = serde_json::to_value(service.read(Game::clone));
+        assert_eq!(game.unwrap(), saved);
+        service
+    }
 
+    #[test]
+    fn first_snapshot_still_loads() {
+        let service = still_loads(include_str!("../../tests/fixtures/game-snapshot-v1.json"));
         let game = service.read(Game::clone);
-        assert_eq!(serde_json::to_value(&game).unwrap(), saved);
         assert_eq!(game.phase, GamePhaseName::Playing);
         assert!(service.blocks_watching());
         assert_eq!((game.players.len(), game.badges.len()), (8, 15));
@@ -398,6 +417,19 @@ mod tests {
         assert!(game.players[2].body);
         assert_eq!(game.players[3].dying_at(), Some(1_107_486));
         assert_eq!(game.next_deadline(), Some(1_107_486));
+    }
+
+    /// One with votes and their result, and one that kills have ended.
+    #[test]
+    fn first_snapshots_of_a_meeting_and_an_end_still_load() {
+        let text = include_str!("../../tests/fixtures/game-snapshot-v1-vote-out.json");
+        let meeting = still_loads(text).read(|game| game.meeting.clone()).unwrap();
+        assert_eq!(meeting.stage, MeetingStage::VoteOut);
+        assert_eq!((meeting.votes.len(), meeting.revote.len()), (4, 1));
+        assert!(meeting.result.unwrap().voted_out.is_some());
+        let text = include_str!("../../tests/fixtures/game-snapshot-v1-ended.json");
+        let outcome = still_loads(text).read(|game| game.outcome.clone()).unwrap();
+        assert_eq!(outcome.reason, WinReason::Kills);
     }
 
     #[tokio::test]
@@ -412,7 +444,7 @@ mod tests {
         let sessions = |s: &Storage| {
             for (id, code) in [("0", "AAAAAA"), ("5", "CCCCCC"), ("9", "DDDDDD")] {
                 assert!(s.add_player(id, &format!("hash-{id}"), code));
-                s.save_push_sub(id, &sub);
+                s.save_push_sub(id, &format!("hash-{id}"), &sub);
                 assert!(s.push_sub(id).is_some());
             }
         };

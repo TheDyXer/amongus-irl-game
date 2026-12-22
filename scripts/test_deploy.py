@@ -123,6 +123,14 @@ class CheckDeploy(unittest.TestCase):
             self.assertIn(old, text)
             self.assertTrue(list(check_deploy.check_build_script(text.replace(old, new))), new)
 
+    def test_data_copy_comes_before_the_start(self):
+        text = (bundle.ROOT / 'deploy' / 'build.sh').read_text()
+        self.assertEqual(list(check_deploy.check_build_script(text)), [])
+        self.assertTrue(list(check_deploy.check_build_script(text.replace('docker cp ', 'true '))), 'no copy')
+        start = next(line for line in text.splitlines() if line.startswith('docker compose up '))
+        early = text.replace(start + '\n', '', 1).replace('docker compose build\n', f'docker compose build\n{start}\n', 1)
+        self.assertTrue(list(check_deploy.check_build_script(early)), 'started before the copy')
+
     def test_dockerfile(self):
         text = (bundle.ROOT / 'Dockerfile').read_text()
         self.assertEqual(list(check_deploy.check_dockerfile(text)), [])

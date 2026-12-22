@@ -3,7 +3,7 @@ import type { Action, ClientMsg, Lang, ServerEvent, ServerMsg, View } from './ty
 
 /** The single /ws client (docs/CONTRACT.md §4, §11): state push, actions, events, heartbeat, reconnect. */
 
-export type Role = 'device' | 'gm';
+export type Role = 'device' | 'gm' | 'player';
 /** Why the socket stopped for good: 4401 (not signed in for the role) or 4409 (opened elsewhere). */
 export type Ended = 'auth' | 'replaced';
 export interface ServerError {
@@ -18,9 +18,11 @@ export interface ServerState {
   lastError: ServerError | null;
   /** Estimated server epoch ms minus local epoch ms. */
   offset: number;
+  /** Sockets in a row that closed before they opened: the server is away, or it refused the upgrade (401). */
+  unopened: number;
 }
 
-export const INITIAL: ServerState = { view: null, connected: false, ended: null, lastError: null, offset: 0 };
+export const INITIAL: ServerState = { view: null, connected: false, ended: null, lastError: null, offset: 0, unopened: 0 };
 export const PING_MS = 20_000;
 export const DEAD_MS = 45_000;
 export const CONNECT_TIMEOUT_MS = 10_000;
@@ -29,6 +31,7 @@ const BACKOFF_MIN_MS = 500;
 const BACKOFF_MAX_MS = 8_000;
 const JITTER = 0.3;
 const TICK_MS = 5_000;
+const QUIET_MS = 5_000;
 
 // ------------------------------------------------------------------ pure parts (state.test.ts)
 
@@ -42,6 +45,11 @@ export function backoffDelay(attempt: number, rand: () => number = Math.random):
 export function retryPlan(attempt: number, connectedMs: number | null, rand?: () => number): { delay: number; attempt: number } {
   const n = connectedMs !== null && connectedMs >= STABLE_MS ? 0 : attempt;
   return { delay: backoffDelay(n, rand), attempt: n + 1 };
+}
+
+/** Whether a socket that said nothing since `heardAt` may be dead without a sign. */
+export function linkStale(heardAt: number, at: number): boolean {
+  return at - heardAt > QUIET_MS;
 }
 
 export function closeOutcome(code: number): Ended | 'retry' {
@@ -81,8 +89,17 @@ export function viewLang(view: View): Lang {
 }
 
 export function viewVolume(view: View): number | null {
-  if (view.kind === 'gm') return view.settings.volume;
-  return view.kind === 'screen' ? view.volume : null;
+  // No default: a new kind of view does not type-check until it is here.
+  switch (view.kind) {
+    case 'gm':
+      return view.settings.volume;
+    case 'screen':
+    case 'player':
+      return view.volume;
+    case 'hello':
+    case 'pairing':
+      return null;
+  }
 }
 
 export function newId(): string {
@@ -131,7 +148,7 @@ function open(): void {
   sock.onopen = () => {
     openedAt = lastRx = Date.now();
     pingAt = null;
-    commit({ ...state, connected: true });
+    commit({ ...state, connected: true, unopened: 0 });
   };
   sock.onmessage = (ev) => receive(ev.data);
   sock.onclose = (ev) => closed(ev.code);
@@ -141,6 +158,8 @@ function receive(data: unknown): void {
   lastRx = Date.now();
   const msg = parseServerMsg(data);
   if (!msg) return;
+  // A player whose session just ended may get the anonymous view before 4401: keep the last screen.
+  if (role === 'player' && msg.t === 'state' && msg.v.kind === 'hello') return;
   commit(reduce(state, msg, lastRx, pingAt));
   if (msg.t !== 'event') return;
   for (const handler of [...handlers]) {
@@ -162,7 +181,7 @@ function closed(code: number): void {
   }
   const plan = retryPlan(attempt, openedAt === null ? null : Date.now() - openedAt);
   attempt = plan.attempt;
-  commit({ ...state, connected: false });
+  commit({ ...state, connected: false, unopened: openedAt === null ? state.unopened + 1 : 0 });
   retry = setTimeout(open, plan.delay);
 }
 
@@ -192,7 +211,7 @@ export function connect(opts: { as: Role }): void {
   if (role === opts.as && state.ended === null) return;
   const keepView = role === opts.as;
   role = opts.as;
-  commit({ ...state, view: keepView ? state.view : null, connected: false, ended: null, lastError: null });
+  commit({ ...state, view: keepView ? state.view : null, connected: false, ended: null, lastError: null, unopened: 0 });
   start();
 }
 
@@ -201,6 +220,11 @@ export function reconnect(): void {
   if (role === null) return;
   commit({ ...state, connected: false, ended: null });
   start();
+}
+
+/** For a page that is shown again: takes a new socket at once when the old one is stale. */
+export function wake(): void {
+  if (linkStale(Math.max(lastRx, startedAt), Date.now())) reconnect();
 }
 
 /** Closes the socket for good (GM logout). */
@@ -230,7 +254,7 @@ function subscribe(listener: () => void): () => void {
   };
 }
 
-function snapshot(): ServerState {
+export function snapshot(): ServerState {
   return state;
 }
 
@@ -239,11 +263,12 @@ export function useServer(): {
   now: () => number;
   connected: boolean;
   ended: Ended | null;
+  unopened: number;
   send: (a: Action) => string | null;
   lastError: ServerError | null;
 } {
   const s = useSyncExternalStore(subscribe, snapshot);
-  return { view: s.view, now, connected: s.connected, ended: s.ended, send, lastError: s.lastError };
+  return { view: s.view, now, connected: s.connected, ended: s.ended, unopened: s.unopened, send, lastError: s.lastError };
 }
 
 const clockListeners = new Set<() => void>();

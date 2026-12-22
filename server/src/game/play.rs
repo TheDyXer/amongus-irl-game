@@ -6,7 +6,7 @@ use super::state::{Actor, Effect, Outcome, PendingKill, PlayerId, PushKind, To};
 use super::{Game, after};
 use crate::error::{ActionResult, err};
 use crate::wire::{
-    Death, DeathCause, Event, GamePhaseName, KilledEvent, MeetingStage, PublicPlayer, Role,
+    Death, DeathCause, Event, GamePhaseName, GmVote, KilledEvent, MeetingStage, PublicPlayer, Role,
     ScanOutcome, ScanResultEvent, SoundCue, SoundEvent, WinReason, Winner,
 };
 
@@ -66,7 +66,8 @@ impl Game {
         }
         // Row 8.
         if let Some(ready_at) = scanner.kill_ready_at.filter(|ready_at| *ready_at > now_ms) {
-            let cooldown = scan_result(&id, ScanOutcome::KillCooldown, None, Some(ready_at));
+            let cooldown =
+                scan_result(&id, ScanOutcome::KillCooldown, Some(public), Some(ready_at));
             return Ok(vec![cooldown]);
         }
         // Row 9.
@@ -139,18 +140,27 @@ impl Game {
         Ok(())
     }
 
+    /// A round that kills have ended goes on when nobody has won without this one. A round that
+    /// ended in another way stays as it is.
     pub(super) fn undo_kill(&mut self, id: &str, now_ms: u64) -> ActionResult<()> {
+        let outcome = self.outcome.as_ref();
+        let decided = outcome.is_some_and(|outcome| outcome.reason != WinReason::Kills);
         let player = self.player_mut(id)?;
         let death = player.death.as_ref();
         let killed = death.is_some_and(|death| death.cause == DeathCause::Killed);
-        if !killed && player.pending_kill.is_none() {
+        if decided || (!killed && player.pending_kill.is_none()) {
             return Err(err("err.bad_target"));
         }
         player.pending_kill = None;
         player.death = None;
         player.body = false;
-        let name = player.name.clone();
-        self.log(now_ms, "game.log.undo", &[("name", name)]);
+        let params = [("name", player.name.clone())];
+        self.log(now_ms, "game.log.undo", &params);
+        if self.phase == GamePhaseName::Ended && self.winner().is_none() {
+            self.outcome = None;
+            self.start_playing(now_ms);
+            self.log(now_ms, "game.log.reopened", &params);
+        }
         Ok(())
     }
 
@@ -175,8 +185,10 @@ impl Game {
         if let Some(meeting) = &mut self.meeting
             && meeting.stage == MeetingStage::Voting
         {
-            let votes = &mut meeting.votes;
-            votes.retain(|vote| vote.voter != id && vote.target.as_ref() != Some(&id));
+            let gone = |vote: &mut GmVote| vote.voter == id || vote.target.as_ref() == Some(&id);
+            let gone = meeting.votes.extract_if(.., gone);
+            meeting.revote.extend(gone.map(|vote| vote.voter));
+            meeting.revote.retain(|voter| *voter != id);
         }
         self.log(now_ms, "game.log.kicked", &[("name", name)]);
         let mut effects = vec![Effect::Gone { player: id }];
@@ -250,16 +262,21 @@ impl Game {
         if matches!(self.phase, GamePhaseName::Lobby | GamePhaseName::Ended) {
             return None;
         }
-        let saboteurs = self.living(Role::Saboteur);
-        let (winner, reason) = if saboteurs == 0 {
-            (Winner::Crew, WinReason::Votes)
-        } else if saboteurs >= self.living(Role::Crew) {
-            (Winner::Saboteurs, WinReason::Kills)
-        } else {
-            return None;
-        };
+        let (winner, reason) = self.winner()?;
         self.end(winner, reason);
         Some(winner)
+    }
+
+    /// The side that wins by the numbers of the living.
+    fn winner(&self) -> Option<(Winner, WinReason)> {
+        let saboteurs = self.living(Role::Saboteur);
+        if saboteurs == 0 {
+            Some((Winner::Crew, WinReason::Votes))
+        } else if saboteurs >= self.living(Role::Crew) {
+            Some((Winner::Saboteurs, WinReason::Kills))
+        } else {
+            None
+        }
     }
 
     pub(super) fn living(&self, role: Role) -> usize {
@@ -354,6 +371,13 @@ pub(super) mod tests {
     #[track_caller]
     pub fn at(game: &mut Game, now: u64, cmd: Cmd) -> Vec<Effect> {
         game.apply(cmd, now, &mut rng()).unwrap()
+    }
+
+    /// The GM ends the stage of the meeting that runs now.
+    #[track_caller]
+    pub fn advance(game: &mut Game, now: u64) -> Vec<Effect> {
+        let stage = game.meeting.as_ref().unwrap().stage;
+        at(game, now, Cmd::MeetingAdvance { stage })
     }
 
     /// Player `i` scans the badge of player `target`. The answer is the only effect, so nobody
@@ -516,6 +540,7 @@ pub(super) mod tests {
                 body: Some("1".into()),
                 splash_until: Some(LANDED + 4000),
                 votes: Vec::new(),
+                revote: Vec::new(),
                 voted_out: None,
                 tie: false,
                 result: None,
@@ -589,7 +614,8 @@ pub(super) mod tests {
     #[test]
     fn row_8_kill_cooldown() {
         let mut game = playing(1, 4);
-        let expected = answer(ScanOutcome::KillCooldown, None, Some(T));
+        let target = Some(game.players[1].public());
+        let expected = answer(ScanOutcome::KillCooldown, target, Some(T));
         for now in [PLAYING, T - 1] {
             only_answers(&mut game, 0, 1, now, &expected);
         }
@@ -733,14 +759,127 @@ pub(super) mod tests {
         at(&mut game, LANDED, Cmd::Tick);
         ok(&mut game, undo(1));
         assert_eq!(game.players[1], victim);
+    }
 
-        // A game that is over stays over.
+    fn last_codes(game: &Game, count: usize) -> Vec<&str> {
+        let log = &game.log[game.log.len() - count..];
+        log.iter().map(|entry| entry.code.as_str()).collect()
+    }
+
+    #[test]
+    fn undo_brings_back_a_round_that_kills_ended() {
         let mut game = playing(2, 3);
+        at(&mut game, T, sabotage(player(0)));
+        kill(&mut game, 0, 2, T);
+        // Still pending when the game ends, so it is dropped.
+        kill(&mut game, 1, 3, T + 1000);
+        at(&mut game, T + 600_000, Cmd::Tick);
+        ended(&game, Winner::Saboteurs, WinReason::Kills);
+
+        let now = T + 700_000;
+        assert_eq!(at(&mut game, now, undo(2)), []);
+        assert_eq!(game.phase, GamePhaseName::Playing);
+        assert_eq!((&game.outcome, &game.meeting), (&None, &None));
+        assert!(!game.comms_sabotaged);
+        for player in &game.players {
+            assert_eq!((&player.death, player.body), (&None, false));
+            assert_eq!(player.pending_kill, None);
+            let saboteur = player.role == Some(Role::Saboteur);
+            assert_eq!(player.kill_ready_at, saboteur.then_some(now + 60_000));
+        }
+        assert_eq!(game.emergency_ready_at, now + 30_000);
+        assert_eq!(game.sabotage_ready_at, now + 60_000);
+        assert_eq!(game.next_deadline(), Some(now + 30_000));
+        assert_eq!(last_codes(&game, 2), ["game.log.undo", "game.log.reopened"]);
+        let entry = game.log.last().unwrap();
+        assert_eq!((entry.at, entry.params["name"].as_str()), (now, "P2"));
+
+        // It can end like any other round.
+        kill(&mut game, 0, 2, now + 60_000);
+        at(&mut game, now + 80_000, Cmd::Tick);
+        ended(&game, Winner::Saboteurs, WinReason::Kills);
+    }
+
+    #[test]
+    fn undo_leaves_a_round_ended_that_is_still_won() {
+        let mut game = playing(2, 4);
         kill(&mut game, 0, 2, T);
         at(&mut game, LANDED, Cmd::Tick);
+        for (i, victim) in [(0, 3), (1, 4)] {
+            kill(&mut game, i, victim, T + 60_000);
+        }
+        // Both land: 2 saboteurs against 1 crew member.
+        at(&mut game, T + 60_000, Cmd::CallMeeting { caller: None });
+        ended(&game, Winner::Saboteurs, WinReason::Kills);
+
+        let mut expected = game.clone();
+        at(&mut game, T + 70_000, undo(3));
+        expected.players[3].death = None;
+        assert_eq!(last_codes(&game, 1), ["game.log.undo"]);
+        expected.log.clone_from(&game.log);
+        assert_eq!(game, expected);
+
+        // Without a saboteur the crew would have won, so that is no round to go on with.
+        let mut without = game.clone();
+        for i in [0, 1] {
+            ok(&mut without, kick(i));
+        }
+        ok(&mut without, undo(4));
+        assert_eq!(without.phase, GamePhaseName::Ended);
+        assert_eq!(without.outcome, game.outcome);
+
+        at(&mut game, T + 70_000, undo(4));
+        assert_eq!(game.phase, GamePhaseName::Playing);
+        assert_eq!(game.outcome, None);
+        // The first one was found dead by the meeting and stays so.
+        assert_eq!(game.players[2].death, dead(DeathCause::Killed));
+    }
+
+    #[test]
+    fn undo_after_another_end_is_refused() {
+        let mut game = playing(1, 5);
+        kill(&mut game, 0, 1, T);
+        at(&mut game, LANDED, Cmd::Tick);
+        // The kick of the only saboteur: `votes`.
+        let winner = Winner::Saboteurs;
+        for (cmd, reason) in [
+            (kick(0), WinReason::Votes),
+            (Cmd::End { winner }, WinReason::Gm),
+        ] {
+            let mut game = game.clone();
+            ok(&mut game, cmd);
+            assert_eq!(game.outcome.as_ref().unwrap().reason, reason);
+            fails(&mut game, undo(1), "err.bad_target");
+            fails(&mut game, undo(9), "err.unknown_player");
+        }
+
+        // The numbers decided, but a kick is no kill.
+        for i in [2, 3, 4] {
+            ok(&mut game, kick(i));
+        }
+        ended(&game, Winner::Saboteurs, WinReason::Kills);
+        for i in [0, 2, 4, 5] {
+            fails(&mut game, undo(i), "err.bad_target");
+        }
+        // The real one can be undone, also after a vote that decided by numbers.
+        ok(&mut game, undo(1));
+        assert_eq!(game.phase, GamePhaseName::Playing);
+        let mut game = playing(2, 4);
+        kill(&mut game, 0, 2, T);
+        at(&mut game, LANDED, Cmd::Tick);
+        at(&mut game, LANDED, Cmd::CallMeeting { caller: None });
+        for _ in 0..2 {
+            advance(&mut game, LANDED);
+        }
+        let (id, target) = ("0".into(), Some("3".into()));
+        at(&mut game, LANDED, Cmd::Vote { id, target });
+        for _ in 0..3 {
+            advance(&mut game, LANDED);
+        }
+        ended(&game, Winner::Saboteurs, WinReason::Kills);
+        fails(&mut game, undo(3), "err.bad_target");
         ok(&mut game, undo(2));
-        assert_eq!(game.players[2].death, None);
-        assert_eq!(game.phase, GamePhaseName::Ended);
+        assert_eq!(game.phase, GamePhaseName::Playing);
     }
 
     #[test]

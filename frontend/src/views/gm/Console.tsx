@@ -7,17 +7,29 @@ import { Toggle } from '../../components/Toggle';
 import { useT } from '../../i18n';
 import { Splash } from '../ComingSoon';
 import CamerasPanel from './CamerasPanel';
+import GameSettingsPanel from './GameSettingsPanel';
 import { ICON, Icon } from './icons';
+import LivePanel, { GameChips, LobbyChips } from './LivePanel';
 import { codeKey } from './logic';
+import MoveTicket from './MoveTicket';
 import NoticesPanel from './NoticesPanel';
 import { isQuiet } from './parts';
 import PhonesPanel from './PhonesPanel';
+import PlayersPanel from './PlayersPanel';
+import PrintPanel from './print/PrintPanel';
 import ScreensPanel from './ScreensPanel';
 import SecurityPanel from './SecurityPanel';
 
-type Tab = 'setup' | 'settings';
+type Tab = 'setup' | 'live' | 'print' | 'settings';
 
-/** The tab lives in the path (/gm, /gm/settings) so reloads and the back button keep it. */
+const TABS: Record<Tab, { path: string; title: string }> = {
+  setup: { path: '/gm', title: 'gm.nav_setup' },
+  live: { path: '/gm/live', title: 'gm.nav_live' },
+  print: { path: '/gm/print', title: 'gm.nav_print' },
+  settings: { path: '/gm/settings', title: 'gm.nav_settings' },
+};
+
+/** The tab lives in the path so reloads and the back button keep it. */
 function useTab(): [Tab, (tab: Tab) => void] {
   const [path, setPath] = useState(location.pathname);
   useEffect(() => {
@@ -26,11 +38,12 @@ function useTab(): [Tab, (tab: Tab) => void] {
     return () => removeEventListener('popstate', sync);
   }, []);
   const go = (tab: Tab) => {
-    const next = tab === 'settings' ? '/gm/settings' : '/gm';
+    const next = TABS[tab].path;
     if (next !== location.pathname) history.pushState(null, '', next);
     setPath(next);
   };
-  return [path.replace(/\/+$/, '') === '/gm/settings' ? 'settings' : 'setup', go];
+  const current = path.replace(/\/+$/, '');
+  return [(Object.keys(TABS) as Tab[]).find((tab) => TABS[tab].path === current) ?? 'setup', go];
 }
 
 export default function Console({ onLogout }: { onLogout: () => Promise<void> }) {
@@ -47,25 +60,33 @@ export default function Console({ onLogout }: { onLogout: () => Promise<void> })
     <div className="gm">
       <Sections tab={tab} go={go} />
       <main className="gm-main">
-        <Header view={view} title={t(tab === 'setup' ? 'gm.nav_setup' : 'gm.nav_settings')} />
-        {tab === 'setup' ? (
-          <div className="gm-cols">
-            {/* First where there is one column, the right one on a wide page: a screen that wants to pair waits. */}
-            <div className="gm-col is-right">
-              <ScreensPanel view={view} />
-              <NoticesPanel notices={view.notices} />
+        <Header view={view} tab={tab} />
+        {tab === 'setup' && (
+          <>
+            <div className="gm-cols">
+              {/* First where there is one column, the right one on a wide page: a screen that wants to pair waits. */}
+              <div className="gm-col is-right">
+                <ScreensPanel view={view} />
+                <NoticesPanel notices={view.notices} />
+              </div>
+              <div className="gm-col">
+                <CamerasPanel view={view} />
+                <PhonesPanel view={view} />
+              </div>
             </div>
-            <div className="gm-col">
-              <CamerasPanel view={view} />
-              <PhonesPanel view={view} />
+            <div className="gm-cols">
+              <PlayersPanel game={view.game} />
+              <GameSettingsPanel game={view.game} />
             </div>
-          </div>
-        ) : (
-          <SecurityPanel view={view} onLogout={onLogout} />
+          </>
         )}
+        {tab === 'live' && <LivePanel game={view.game} />}
+        {tab === 'print' && <PrintPanel />}
+        {tab === 'settings' && <SecurityPanel view={view} onLogout={onLogout} />}
       </main>
       <Settings view={view} />
       <Toasts />
+      <MoveTicket game={view.game} />
     </div>
   );
 }
@@ -84,8 +105,8 @@ function Sections({ tab, go }: { tab: Tab; go: (tab: Tab) => void }) {
       </div>
       <nav className="gm-nav" aria-label={t('gm.nav_label')}>
         <NavItem icon={ICON.setup} label={t('gm.nav_setup')} current={tab === 'setup'} onClick={() => go('setup')} />
-        <NavItem icon={ICON.live} label={t('gm.nav_live')} hint={t('gm.phase_2')} />
-        <NavItem icon={ICON.print} label={t('gm.nav_print')} hint={t('gm.phase_2')} />
+        <NavItem icon={ICON.live} label={t('gm.nav_live')} current={tab === 'live'} onClick={() => go('live')} />
+        <NavItem icon={ICON.print} label={t('gm.nav_print')} current={tab === 'print'} onClick={() => go('print')} />
         <NavItem icon={ICON.settings} label={t('gm.nav_settings')} current={tab === 'settings'} onClick={() => go('settings')} />
       </nav>
     </header>
@@ -122,27 +143,33 @@ function Settings({ view }: { view: GmView }) {
   );
 }
 
-function NavItem({ icon, label, hint, current = false, onClick }: { icon: string; label: string; hint?: string; current?: boolean; onClick?: () => void }) {
+function NavItem({ icon, label, current, onClick }: { icon: string; label: string; current: boolean; onClick: () => void }) {
   return (
-    <button type="button" className="gm-nav-btn" aria-current={current ? 'page' : undefined} disabled={!onClick} onClick={onClick}>
+    <button type="button" className="gm-nav-btn" aria-current={current ? 'page' : undefined} onClick={onClick}>
       <Icon d={icon} />
-      <span className="gm-nav-text">
-        <span>{label}</span>
-        {hint && <span className="gm-nav-hint">{hint}</span>}
-      </span>
+      <span className="gm-nav-text">{label}</span>
     </button>
   );
 }
 
-function Header({ view, title }: { view: GmView; title: string }) {
+function Header({ view, tab }: { view: GmView; tab: Tab }) {
   const t = useT();
   const online = view.devices.filter((d) => d.online).length;
   const assigned = view.cams.filter((c) => c.phone !== null);
   const live = assigned.filter((c) => c.signal === 'live').length;
   const camTone = assigned.length === 0 ? 'neutral' : live === assigned.length ? 'ok' : live === 0 ? 'danger' : 'warn';
+  const title = <h1 className="gm-head-title">{t(TABS[tab].title)}</h1>;
+  if (tab === 'live') {
+    return (
+      <header className="gm-head">
+        {title}
+        <GameChips game={view.game} />
+      </header>
+    );
+  }
   return (
     <header className="gm-head">
-      <h1 className="gm-head-title">{title}</h1>
+      {title}
       <span className="gm-chip is-mono">
         <Icon d={ICON.wifi} className="is-accent" />
         {view.server.address}
@@ -165,6 +192,7 @@ function Header({ view, title }: { view: GmView; title: string }) {
         {t(`gm.relay_${view.server.relay_mode}`)}
         <span className="gm-version">{t('gm.version', { version: view.server.version })}</span>
       </span>
+      {tab === 'setup' && <LobbyChips game={view.game} />}
     </header>
   );
 }

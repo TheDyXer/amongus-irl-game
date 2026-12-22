@@ -80,6 +80,16 @@ written in September still shows the old look; the front-end tasks of Phase 1 re
   killed with the phone locked, vote.
 - Phase 3: walk round the task spots and play each mini-game once.
 
+## Decisions of 2026-12-22: the owner's answers during the Phase 2 build
+
+| Topic | Decision |
+|---|---|
+| Emoji in names | Allowed. The exact rule is in `docs/CONTRACT-PHASE2.md` §8.1. |
+| Push contact | The game's own player address, as an https link. No email address is sent to the push services. It lives only in the server's private `.env`. |
+| Extras | All three are built: the game master can move a player to another phone; undo can bring back a round that kills ended; a kick during voting does not show whose vote went back (§8.2 to §8.4). |
+| Public repository | `main` and `dev` were replaced by one clean commit. From now on the public repository gets snapshot commits of the working tree; the detailed history stays private. |
+| Build speed | Several builders may work at the same time, each in its own git worktree, on tasks that do not share files. Every task still gets one review and one fix round. |
+
 ## Still open
 
 - The party date.

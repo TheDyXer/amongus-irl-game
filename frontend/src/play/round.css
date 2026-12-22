@@ -1,0 +1,571 @@
+/* Reveal and play screens of the phone (design/mockups PhoneReveal, PhonePlay, PhoneCrew,
+   PhoneSaboteur, PhoneGhost, PhoneComms). Two-class selectors beat components.css in any order. */
+
+/* Shared text */
+.round-label {
+  margin: 0;
+  color: var(--c-text-2);
+  font-family: var(--f-ui);
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.round-h2 {
+  margin: 0;
+  font-family: var(--f-ui);
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.round-text {
+  min-width: 0;
+  margin: 0;
+  color: var(--c-text-2);
+  font-size: 17px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+.round-text b {
+  color: var(--c-text);
+  font-weight: 700;
+}
+
+.round-small {
+  margin: 0;
+  color: var(--c-text-3);
+  font-size: 15px;
+  line-height: 1.35;
+  text-wrap: pretty;
+}
+
+.round-red,
+.round-text .round-red {
+  color: var(--c-saboteur);
+}
+
+.round-timer {
+  color: var(--c-yellow);
+  font-family: var(--f-mono);
+  font-size: 44px;
+  line-height: 1;
+}
+
+.round-pname {
+  min-width: 0;
+  overflow: hidden;
+  font-family: var(--f-ui);
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: 1px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.round-pop {
+  animation: pop 0.5s ease-out 0.15s both;
+}
+
+/* Reveal 1: HUSH! */
+.round-hush {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100%;
+  padding: 16px 16px calc(40px + env(safe-area-inset-bottom));
+  overflow: hidden;
+  background: #0d1230;
+  text-align: center;
+}
+
+.round-hush__art {
+  position: relative;
+  flex: none;
+  width: 190px;
+  height: 236px;
+  margin-top: auto;
+}
+
+/* Centred by margin: the sweep's transform belongs to its animation. */
+.round-radar {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 520px;
+  height: 520px;
+  margin: -260px 0 0 -260px;
+}
+
+.round-radar--sweep {
+  animation: round-spin 30s linear infinite;
+}
+
+.round-hush__robot {
+  position: relative;
+}
+
+.round-hush__mute {
+  position: absolute;
+  top: -26px;
+  right: max(-67px, calc(99px - 50vw)); /* never past the edge of a narrow phone */
+  width: 96px;
+  height: 96px;
+}
+
+.round-hush .round-hush__title {
+  position: relative;
+  margin: 36px 0 auto;
+  font-size: min(84px, 24vw);
+  line-height: 1;
+  letter-spacing: 3px;
+}
+
+.round-hush .round-hush__hint {
+  position: relative;
+  padding-top: 24px;
+  color: var(--c-text);
+}
+
+/* Reveal 2: the role */
+.round-reveal {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  height: 100%;
+  padding: 36px 16px 0;
+  overflow: hidden auto; /* the role pops past its size */
+  background: #0d1230;
+  text-align: center;
+}
+
+.round-reveal--saboteur {
+  background: #24091a;
+}
+
+.round-reveal > .round-label,
+.round-reveal__start .round-label {
+  color: var(--c-muted);
+}
+
+/* 17vw: the nine letters of LEGÉNYSÉG still fit a 320px phone. */
+.round-reveal .round-reveal__role {
+  margin: 0;
+  color: var(--c-accent);
+  font-size: min(64px, 17vw);
+  line-height: 1;
+  letter-spacing: 1px;
+}
+
+.round-reveal--saboteur .round-reveal__role {
+  color: var(--c-saboteur);
+}
+
+.round-reveal__line {
+  max-width: 100%;
+  margin: 0;
+  color: var(--c-text-2);
+  font-size: 20px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+/* The full 358px on a tall phone; on a short one what the bar and the texts (534px) leave, times its shape. */
+.round-stage {
+  position: relative;
+  flex: none;
+  width: clamp(160px, (100vh - 534px) * 1.23, min(100%, 358px));
+  width: clamp(160px, (100dvh - 534px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * 1.23, min(100%, 358px));
+  height: auto;
+}
+
+.round-stage > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.round-stage__names {
+  position: absolute;
+  top: 86%;
+  right: 0;
+  left: 0;
+  display: flex;
+  justify-content: center;
+}
+
+.round-stage__names .round-pname {
+  padding: 0 4px;
+}
+
+.round-reveal > .round-card {
+  text-align: left;
+}
+
+/* The reveal is too short to scroll in: the clock stays in view over the cards. */
+.round-reveal__start {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  align-self: stretch;
+  gap: 2px;
+  margin-top: auto;
+  padding-bottom: calc(24px + env(safe-area-inset-bottom));
+  background: inherit;
+}
+
+@media (max-height: 700px) {
+  .round-reveal {
+    gap: 10px;
+    padding-top: 14px;
+  }
+
+  .round-reveal__start {
+    padding-bottom: calc(10px + env(safe-area-inset-bottom));
+  }
+}
+
+/* Play screens: a scrolling body over the fixed SCAN bar. */
+.round-screen {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--c-bg);
+}
+
+.round-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 0;
+  padding: 18px 16px;
+  overflow-y: auto;
+}
+
+/* No transform, filter or z-index here: ScanButton opens a full-screen scanner from inside. */
+.round-scanbar {
+  flex: none;
+  padding: 12px 16px calc(16px + env(safe-area-inset-bottom));
+  background: var(--c-panel);
+  border-top: 3px solid var(--c-ink);
+}
+
+.round-scanbar > button {
+  width: 100%;
+}
+
+.round-card {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-self: stretch;
+  gap: 6px;
+  padding: 14px 16px;
+  background: var(--c-card);
+  border: 3px solid var(--c-ink);
+  border-radius: var(--r-card);
+}
+
+.round-card--red {
+  background: #2a0b0b;
+}
+
+.round-card--alert {
+  background: #1e1405;
+}
+
+.round-card__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+}
+
+/* Who am I */
+.round-who {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.round-who svg {
+  display: block;
+}
+
+.round-float {
+  flex: none;
+  animation: round-float 3.2s ease-in-out infinite alternate;
+}
+
+.round-who__text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+}
+
+.round-name {
+  max-width: 100%;
+  margin: 0;
+  overflow: hidden;
+  font-family: var(--f-ui);
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: 1px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pill.round-role {
+  flex: none;
+  border-color: var(--c-accent);
+  font-size: 16px;
+  letter-spacing: 2px;
+}
+
+.pill.round-role--saboteur {
+  --pill-bg: #2a0b0b;
+  --pill-fg: var(--c-saboteur);
+  border-color: var(--c-saboteur);
+}
+
+.pill.round-never {
+  --pill-bg: var(--c-panel);
+  --pill-fg: var(--c-text-3);
+  border-color: #6b7a90;
+  font-size: 13px;
+}
+
+.round-mates {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.round-mates svg {
+  flex: none;
+}
+
+/* Kill and sabotage tiles */
+.round-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.round-tile {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  align-self: stretch;
+  gap: 4px;
+  min-height: 132px;
+  padding: 12px 8px;
+  border: 3px solid var(--c-ink);
+  border-radius: 14px;
+  text-align: center;
+}
+
+.round-tile--cooling {
+  background: #1a1214;
+}
+
+.round-tile--cooling .round-timer {
+  font-size: 56px;
+}
+
+.round-tile--kill {
+  background: #3a0d0d;
+}
+
+.round-tile__title {
+  color: #ffffff;
+  font-family: var(--f-title);
+  font-size: 26px;
+  line-height: 28px;
+  text-transform: uppercase;
+}
+
+.round-tile--running {
+  background: #1e1405;
+}
+
+.round-tile--running .round-label {
+  color: var(--c-yellow);
+}
+
+.round-down {
+  color: var(--c-alert);
+  font-family: var(--f-mono);
+  font-size: 20px;
+  line-height: 1.1;
+  animation: round-blink 1s steps(2, jump-none) infinite;
+}
+
+.btn.round-tile--sabotage {
+  --btn-bg: var(--c-orange);
+  --btn-fg: #1a0d02;
+  gap: 4px;
+  min-height: 132px;
+  padding: 12px 8px 15px;
+  border-radius: 14px;
+  font-size: 22px;
+  line-height: 24px;
+  letter-spacing: 1px;
+}
+
+.btn.round-tile--sabotage svg {
+  width: 40px;
+  height: 40px;
+}
+
+/* Cooling down: dark instead of faded, so that the time stays readable. */
+.btn.round-tile--sabotage:disabled {
+  --btn-bg: #1e1405;
+  --btn-fg: var(--c-text-2);
+  opacity: 1;
+}
+
+.round-tile__state {
+  font-family: var(--f-body);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 19px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* COMMS SABOTAGED */
+.round-alert__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.round-alert__head svg {
+  flex: none;
+}
+
+.round-card .round-alert__title {
+  min-width: 0;
+  margin: 0;
+  color: var(--c-yellow);
+  font-size: min(30px, 9.2vw);
+  line-height: 1.15;
+}
+
+.round-card .round-alert__title--crew {
+  font-size: min(34px, 9.2vw);
+  letter-spacing: 1px;
+  animation: round-alarm 1s steps(1) infinite;
+}
+
+/* Ghost */
+.round-ghost {
+  align-items: center;
+  padding-top: 54px;
+  padding-bottom: calc(18px + env(safe-area-inset-bottom));
+}
+
+.round-ghost--comms {
+  padding-top: 28px;
+}
+
+.round-ghost__robot {
+  flex: none;
+  animation: round-float-far 3.2s ease-in-out infinite alternate;
+}
+
+.round-ghost__robot svg {
+  display: block;
+}
+
+.round-ghost .round-ghost__title {
+  margin: 0;
+  font-size: min(42px, 12vw);
+  letter-spacing: 2px;
+  text-align: center;
+}
+
+.round-ghost__who {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 100%;
+}
+
+.round-ghost__who .round-pname {
+  font-size: 24px;
+}
+
+/* A small phone: a dead Saboteur's button stays in view. */
+@media (max-height: 640px) {
+  .round-ghost {
+    gap: 10px;
+    padding-top: 20px;
+  }
+
+  .round-ghost__robot svg {
+    width: 80px;
+    height: auto;
+  }
+}
+
+@keyframes round-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes round-float {
+  to {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes round-float-far {
+  to {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes round-blink {
+  to {
+    opacity: 0.35;
+  }
+}
+
+@keyframes round-alarm {
+  50% {
+    color: var(--c-alert);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .round-pop,
+  .round-radar--sweep,
+  .round-float,
+  .round-ghost__robot,
+  .round-down,
+  .round-card .round-alert__title--crew {
+    animation: none;
+  }
+}

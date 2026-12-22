@@ -115,21 +115,8 @@
   color: var(--c-accent-ink);
 }
 
-.gm-nav-btn:disabled {
-  background: var(--c-panel);
-  color: var(--c-muted);
-  cursor: not-allowed;
-}
-
 .gm-nav-text {
-  display: flex;
-  flex-direction: column;
   min-width: 0;
-}
-
-.gm-nav-hint {
-  font-size: 13px;
-  letter-spacing: 1px;
 }
 
 .gm-side-foot {

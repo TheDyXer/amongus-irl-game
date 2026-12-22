@@ -3,4 +3,8 @@ import type { Color } from "./Color";
 import type { Death } from "./Death";
 import type { Role } from "./Role";
 
-export type Me = { id: string, name: string, color: Color, badge: number | null, short_code: string, role: Role | null, alive: boolean, death: Death | null, meetings_left: number, push: boolean, };
+export type Me = { id: string, name: string, color: Color, badge: number | null, short_code: string, role: Role | null, alive: boolean, death: Death | null, 
+/**
+ * Killed, and nobody has reported the body or called a meeting since.
+ */
+body: boolean, meetings_left: number, push: boolean, };
